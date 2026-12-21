@@ -1,0 +1,55 @@
+import { RefreshCw } from 'lucide-react'
+import { useState } from 'react'
+import Button from '../../../shared/components/ui/Button'
+import { useJobActions } from '../../../shared/hooks/useJobActions'
+import type { PdfFile, Run } from '../../../shared/models/api'
+import { errorMessage } from '../../../shared/utils/api/errorMessage'
+import { OVERVIEW_COPY } from '../constants/overviewCopy'
+import { useTextEdits } from '../stores/useTextEdits'
+import styles from '../DocumentOverviewPage.module.css'
+
+export type UpdatePdfBarProps = { file: PdfFile; run: Run }
+
+/** "3 pages edited · Update PDF": renders the edited pages again (PLAN.md §5.3). */
+const UpdatePdfBar = ({ file, run }: UpdatePdfBarProps) => {
+  const pendingPages = useTextEdits((state) => state.pendingPages)
+  const saving = useTextEdits((state) => Object.values(state.saves).includes('saving'))
+  const clearPages = useTextEdits((state) => state.clearPages)
+  const { render } = useJobActions()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  if (pendingPages.length === 0 && !error) return null
+
+  const update = () => {
+    const pages = pendingPages
+    setBusy(true)
+    setError(null)
+    render(file, run, pages)
+      .then(() => clearPages(pages))
+      .catch((caught: unknown) => setError(`${OVERVIEW_COPY.updateFailed}. ${errorMessage(caught)}`))
+      .finally(() => setBusy(false))
+  }
+
+  return (
+    <div className={styles.updateBar} role="region" aria-label={OVERVIEW_COPY.updatePdf}>
+      <span className={styles.updateText} role="status">
+        {error ?? (run.rendering ? OVERVIEW_COPY.updating : OVERVIEW_COPY.pagesEdited(pendingPages.length))}
+      </span>
+      {pendingPages.length > 0 ? (
+        <Button
+          variant="primary"
+          size="sm"
+          leadingIcon={<RefreshCw />}
+          loading={busy}
+          disabled={saving || run.rendering}
+          onClick={update}
+        >
+          {OVERVIEW_COPY.updatePdf}
+        </Button>
+      ) : null}
+    </div>
+  )
+}
+
+export default UpdatePdfBar

@@ -1,10 +1,10 @@
 import { Search } from 'lucide-react'
-import { useId, type InputHTMLAttributes } from 'react'
+import { useId, type ComponentProps } from 'react'
 import { cx } from '../../utils/cx'
 import styles from './Field.module.css'
 import Kbd from './Kbd'
 
-export type SearchFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> & {
+export type SearchFieldProps = Omit<ComponentProps<'input'>, 'type' | 'size'> & {
   label: string
   /** Visible keyboard hint, such as "⌘K". The shortcut itself is bound by the caller. */
   shortcut?: string

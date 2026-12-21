@@ -38,6 +38,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users/me/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show your storage and its limits
+         * @description `used_bytes` is what the quota counts: every file in full, even when its content is
+         *     shared, and edited PDFs. Uploads and renders that don't fit fail with `storage_full`.
+         *
+         *     `translated_bytes` and `in_progress_bytes` split the files by their latest run:
+         *     `completed`, and `queued` or `running`. The rest of the files' bytes have no run, or a
+         *     failed or canceled one.
+         */
+        get: operations["getStorageUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/me/delete": {
         parameters: {
             query?: never;
@@ -77,6 +102,8 @@ export interface paths {
          * @description After 5 wrong passwords in a row, sign-in is blocked for a while
          *     (`too_many_attempts`), longer after each further one. A username without an account
          *     answers the same way, so this does not tell which names exist.
+         *
+         *     A session lasts 7 days, or 90 days with `remember_me`.
          */
         post: operations["createSession"];
         delete?: never;
@@ -151,6 +178,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/llm-models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the chat models known for a provider
+         * @description Suggestions from the model catalogue installed with the server, for completing model names.
+         *     Any other model the provider offers can still be used.
+         */
+        get: operations["listLlmModels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/llm-settings": {
         parameters: {
             query?: never;
@@ -180,7 +228,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List your files, newest first */
+        /**
+         * List your files, newest first
+         * @description Each file comes with its latest run, so its status needs no other request.
+         */
         get: operations["listFiles"];
         put?: never;
         /**
@@ -192,8 +243,9 @@ export interface paths {
          *     When your account already has this exact PDF, that file is returned instead, with
          *     status 200. It keeps its first name.
          *
-         *     Refused when your files would take up more space than the server allows, or when
-         *     you have 10,000 of them (`storage_full`). Delete some first.
+         *     Refused when your files, and the PDFs rendered with your edits, would take up more
+         *     space than the server allows, or when you have 10,000 files (`storage_full`).
+         *     Delete some first.
          */
         post: operations["uploadFile"];
         delete?: never;
@@ -237,8 +289,37 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Download the original PDF */
+        /**
+         * Download the original PDF
+         * @description Send `Range` with one byte range, such as `bytes=0-65535`, to get only those bytes
+         *     (206). A `Range` with several ranges, or with none inside the PDF, gets the whole
+         *     PDF (200). Responses say `Accept-Ranges: bytes`.
+         */
         get: operations["downloadFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/files/{file_id}/thumbnail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get a picture of the first page
+         * @description A JPEG of the original's first page, at most 480 pixels wide, so lists need not
+         *     open every PDF. It is drawn on the first request and kept. When the page can't
+         *     be drawn the answer is 404.
+         */
+        get: operations["getFileThumbnail"];
         put?: never;
         post?: never;
         delete?: never;
@@ -326,6 +407,10 @@ export interface paths {
          * Cancel a run
          * @description A queued run is canceled at once. A running one stops shortly after, with a
          *     `run_canceled` event. Pages it already finished stay cached.
+         *
+         *     Canceling pages that are rendered again (`POST /runs/{run_id}/render`) ends that
+         *     with `run_completed` instead: the run stays completed and keeps its previous
+         *     result.
          */
         post: operations["cancelRun"];
         delete?: never;
@@ -371,9 +456,11 @@ export interface paths {
          *     then sends each event as it happens. Every message has the event's `sequence` as `id`,
          *     its `type` as `event`, and a `RunEvent` as JSON in `data`.
          *
-         *     The stream ends after `run_completed`, `run_failed` or `run_canceled`, and when your
-         *     session ends. After a disconnect, send the last `id` you received in `Last-Event-ID`
-         *     to continue from there.
+         *     The stream ends after `run_completed`, `run_failed` or `run_canceled` when no event
+         *     follows it, and when your session ends. Rendering pages again
+         *     (`POST /runs/{run_id}/render`) adds events after a run's `run_completed`. After a
+         *     disconnect, send the last `id` you received in `Last-Event-ID` to continue from
+         *     there.
          *
          *     Browsers' `EventSource` can't send the `Authorization` header. Read the stream with
          *     `fetch` instead.
@@ -402,12 +489,118 @@ export interface paths {
          *     is gone (`result_unavailable`). Running the file again recreates it. If you rerun the
          *     same PDF with the same settings and `no_cache`, the newer PDF is returned.
          *
+         *     Once pages were rendered again with your edits, that PDF is returned instead. While
+         *     pages are being rendered, the previous result is returned.
+         *
          *     A translated PDF is deleted after 90 days without use. Downloading it, or running
-         *     the same PDF with the same settings, counts as use.
+         *     the same PDF with the same settings, counts as use. The same goes for a PDF
+         *     rendered with your edits. When it is deleted, the run's result is the machine
+         *     translation again; your edits stay, and rendering again recreates it.
          */
         get: operations["downloadRunResult"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runs/{run_id}/pages/{page}/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: components["parameters"]["RunId"];
+                /** @description The page's number in the uploaded PDF. */
+                page: components["parameters"]["Page"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List the text blocks of a page, in reading order
+         * @description Answers 409 until the run completes (`result_not_ready`), 404 if what the run read
+         *     is gone (`result_unavailable`), and 404 for a page that the run did not translate.
+         *     A page without text has no blocks. Also works while pages are rendered again.
+         */
+        get: operations["listPageBlocks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runs/{run_id}/pages/{page}/blocks/{block_id}/edit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: components["parameters"]["RunId"];
+                /** @description The page's number in the uploaded PDF. */
+                page: components["parameters"]["Page"];
+                block_id: components["parameters"]["BlockId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace the translation of a block
+         * @description Saving the same text again changes nothing. Saving the machine translation
+         *     removes the edit. The PDF changes once its page is rendered again.
+         *
+         *     Answers like `listPageBlocks`, and 404 for a block that is not on this page.
+         */
+        put: operations["saveBlockEdit"];
+        post?: never;
+        /**
+         * Go back to the machine translation of a block
+         * @description Does nothing for a block without an edit. The PDF changes once its page is
+         *     rendered again.
+         *
+         *     Answers like `listPageBlocks`, and 404 for a block that is not on this page.
+         */
+        delete: operations["deleteBlockEdit"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runs/{run_id}/render": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: components["parameters"]["RunId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Render pages again with your edits
+         * @description Queues the rendering and returns at once. Only the `rendering` step runs again,
+         *     with the models the run used, and pages that were not chosen keep how they look
+         *     now.
+         *
+         *     Meanwhile the run is `queued` and then `running`, and the previous result stays
+         *     available. Follow it with the run's events: `run_queued`, then `step_started`,
+         *     `page_completed` and `step_completed` for `rendering`, then `run_completed`. The
+         *     rendering step then counts only the pages rendered again.
+         *
+         *     When the rendering fails, a `step_failed` event for `rendering` names the error,
+         *     and `run_completed` follows: the run stays completed with its previous result.
+         *
+         *     The PDF rendered with your edits counts toward your storage, like your files.
+         *
+         *     Refused before the run completes (`result_not_ready`), while it is queued or
+         *     running (`run_active`), when what the run read is gone (`result_unavailable`), for
+         *     a page that the run did not translate (`page_out_of_range`), when you have too
+         *     many unfinished runs (`too_many_active_runs`), and when your storage is full
+         *     (`storage_full`).
+         */
+        post: operations["renderRun"];
         delete?: never;
         options?: never;
         head?: never;
@@ -524,6 +717,11 @@ export interface components {
             username: string;
             /** Format: password */
             password: string;
+            /**
+             * @description Keep the session for 90 days instead of 7.
+             * @default false
+             */
+            remember_me: boolean;
         };
         AccountDeletion: {
             /** Format: password */
@@ -539,7 +737,10 @@ export interface components {
         };
         Session: {
             token: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 7 days after sign-in, or 90 days with `remember_me`.
+             */
             expires_at: string;
         };
         /**
@@ -586,11 +787,25 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        KnownLlmModel: {
+            /**
+             * @description The name to use as `model`, without a provider prefix.
+             * @example gpt-4o-mini
+             */
+            id: string;
+            /** @description Whether it reads images, which the LLM OCR engine needs. */
+            supports_vision: boolean;
+            /** @description Null when the catalogue does not say. */
+            context_window_tokens: number | null;
+            /** @description Null when the catalogue does not say. */
+            max_output_tokens: number | null;
+        };
         LlmStepSettings: {
             /** Format: uuid */
             credential_id: string;
             /**
-             * @description The provider's name for the model, without a provider prefix.
+             * @description The provider's name for the model. A leading provider prefix, such as `deepseek/` on a
+             *     DeepSeek credential, is ignored.
              * @example gpt-4o-mini
              */
             model: string;
@@ -625,6 +840,24 @@ export interface components {
             page_count: number;
             /** Format: date-time */
             created_at: string;
+            /** @description The file's newest run, or null when it has none. */
+            latest_run: components["schemas"]["Run"] | null;
+        };
+        /**
+         * @description The status of a file's latest run, or `none` for a file without runs.
+         * @enum {string}
+         */
+        FileRunState: "none" | "queued" | "running" | "completed" | "failed" | "canceled";
+        StorageUsage: {
+            file_count: number;
+            max_files: number;
+            page_count: number;
+            used_bytes: number;
+            max_bytes: number;
+            translated_bytes: number;
+            in_progress_bytes: number;
+            /** @description Edited PDFs of your runs. */
+            edited_bytes: number;
         };
         FilePage: {
             items: components["schemas"]["File"][];
@@ -687,7 +920,11 @@ export interface components {
              */
             llm: components["schemas"]["LlmSettings"] | null;
         };
-        /** @enum {string} */
+        /**
+         * @description A completed run is `queued` and `running` again while its pages are rendered
+         *     again, and then `completed` once more, also when that fails.
+         * @enum {string}
+         */
         RunStatus: "queued" | "running" | "completed" | "failed" | "canceled";
         /** @enum {string} */
         RunStepName: "ocr" | "translation" | "rendering";
@@ -715,12 +952,31 @@ export interface components {
          * @enum {string}
          */
         RunError: "credential_unavailable" | "endpoint_not_allowed" | "ocr_engine_unavailable" | "ocr_failed" | "translation_failed" | "rendering_failed" | "timed_out" | "worker_lost" | "internal_error";
+        /**
+         * @description What the model provider answered, when a step failed because of it. Provider messages are
+         *     never passed on, as they can quote the document.
+         *     - `provider_auth_failed`: the provider refused the API key, or the key may not use the model
+         *     - `model_not_found`: the provider does not offer that model
+         *     - `rate_limited`: too many requests, or the account ran out of credit
+         *     - `provider_unavailable`: the provider could not be reached, timed out or had an error
+         *     - `context_too_long`: a request did not fit the model's context window
+         *     - `content_refused`: the provider's content policy refused a request
+         *     - `request_rejected`: the provider refused a request for another reason
+         *     - `provider_error`: any other provider error
+         * @enum {string}
+         */
+        RunErrorCause: "provider_auth_failed" | "model_not_found" | "rate_limited" | "provider_unavailable" | "context_too_long" | "content_refused" | "request_rejected" | "provider_error";
         Run: {
             /** Format: uuid */
             id: string;
             /** Format: uuid */
             file_id: string;
             status: components["schemas"]["RunStatus"];
+            /**
+             * @description Whether the `queued` or `running` status is that of rendering pages again. The
+             *     run then has its previous result, so it can be shown as completed.
+             */
+            rendering: boolean;
             /** @description The options used. `llm` always holds the models the run uses. */
             options: components["schemas"]["RunOptions"];
             /**
@@ -728,14 +984,19 @@ export interface components {
              *     all are `completed`, with every page cached.
              */
             steps: components["schemas"]["RunStep"][];
-            /** @description Whether the whole PDF came from the cache. Null until completed. */
+            /** @description Whether the whole PDF came from the cache. Null until first completed. */
             cache_hit: boolean | null;
             error: components["schemas"]["RunError"] | null;
+            /** @description Set with some `error` values, when the model provider caused the failure. */
+            error_cause: components["schemas"]["RunErrorCause"] | null;
             /** Format: date-time */
             created_at: string;
             /** Format: date-time */
             started_at: string | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Null while the run, or the rendering of its pages again, is unfinished.
+             */
             finished_at: string | null;
         };
         RunPage: {
@@ -752,6 +1013,9 @@ export interface components {
             /**
              * @description `run_queued` can appear again later in a run, when its worker stopped or was
              *     lost. The steps then start over, and pages that were finished come from the cache.
+             *
+             *     After `run_completed`, rendering pages again adds `run_queued`, the events of the
+             *     `rendering` step and another `run_completed`, without `run_started`.
              * @enum {string}
              */
             type: "run_queued" | "run_started" | "run_retried" | "cache_hit" | "step_started" | "page_completed" | "step_completed" | "step_failed" | "run_completed" | "run_failed" | "run_canceled";
@@ -764,6 +1028,39 @@ export interface components {
             error: components["schemas"]["RunError"] | null;
             /** Format: date-time */
             created_at: string;
+        };
+        /** @description In PDF points (1/72 inch), from the top left corner of the page. */
+        BoundingBox: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        };
+        TextBlock: {
+            /** Format: uuid */
+            id: string;
+            /** @description The page's number in the uploaded PDF. */
+            page: number;
+            /** @description Position on the page in reading order, from 1. */
+            order: number;
+            /** @description The text as it was read. */
+            source_text: string;
+            /** @description Your edit, or else the machine translation. */
+            translated_text: string;
+            /** @description Whether `translated_text` is your edit. */
+            edited: boolean;
+            bbox: components["schemas"]["BoundingBox"];
+        };
+        BlockEdit: {
+            /** @description Plain text, not only spaces. Line breaks are kept. */
+            translated_text: string;
+        };
+        RenderRequest: {
+            /**
+             * @description Pages to render, by their number in the uploaded PDF. Null renders every page of the run.
+             * @default null
+             */
+            pages: number[] | null;
         };
         Series: {
             /** @example One Piece */
@@ -906,6 +1203,9 @@ export interface components {
         CredentialId: string;
         FileId: string;
         RunId: string;
+        BlockId: string;
+        /** @description The page's number in the uploaded PDF. */
+        Page: number;
         /** @description Most items to return. */
         Limit: number;
         /** @description The `next_cursor` of the previous page. */
@@ -961,6 +1261,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["User"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    getStorageUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Your storage. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageUsage"];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -1143,6 +1464,30 @@ export interface operations {
             409: components["responses"]["Conflict"];
         };
     };
+    listLlmModels: {
+        parameters: {
+            query: {
+                provider: components["schemas"]["LlmProvider"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Models, by name. Empty when the catalogue lists none, as for Ollama. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnownLlmModel"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
     getLlmSettings: {
         parameters: {
             query?: never;
@@ -1199,6 +1544,13 @@ export interface operations {
                 limit?: components["parameters"]["Limit"];
                 /** @description The `next_cursor` of the previous page. */
                 cursor?: components["parameters"]["Cursor"];
+                /** @description Only files whose name contains this text, ignoring case. */
+                q?: string;
+                /**
+                 * @description Only files whose latest run has one of these statuses. `none` matches files without
+                 *     runs. Repeat the parameter for several, such as `status=queued&status=running`.
+                 */
+                status?: components["schemas"]["FileRunState"][];
             };
             header?: never;
             path?: never;
@@ -1315,7 +1667,10 @@ export interface operations {
     downloadFile: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description One byte range. */
+                range?: string;
+            };
             path: {
                 file_id: components["parameters"]["FileId"];
             };
@@ -1324,6 +1679,41 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: components["responses"]["Pdf"];
+            /** @description The bytes of the PDF that the `Range` header asked for. */
+            206: {
+                headers: {
+                    /** @description The bytes sent and the size of the whole PDF, such as `bytes 0-99/5000`. */
+                    "Content-Range"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getFileThumbnail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The picture. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
         };
@@ -1520,6 +1910,126 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    listPageBlocks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: components["parameters"]["RunId"];
+                /** @description The page's number in the uploaded PDF. */
+                page: components["parameters"]["Page"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The blocks. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextBlock"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    saveBlockEdit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: components["parameters"]["RunId"];
+                /** @description The page's number in the uploaded PDF. */
+                page: components["parameters"]["Page"];
+                block_id: components["parameters"]["BlockId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockEdit"];
+            };
+        };
+        responses: {
+            /** @description The block, with its new text. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextBlock"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
+    deleteBlockEdit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: components["parameters"]["RunId"];
+                /** @description The page's number in the uploaded PDF. */
+                page: components["parameters"]["Page"];
+                block_id: components["parameters"]["BlockId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The block, with the machine translation. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextBlock"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    renderRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: components["parameters"]["RunId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenderRequest"];
+            };
+        };
+        responses: {
+            /** @description Rendering queued. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Run"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidRequest"];
         };
     };
     saveSeries: {

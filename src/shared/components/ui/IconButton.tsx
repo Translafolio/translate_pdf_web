@@ -1,8 +1,8 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import styles from './Button.module.css'
 import { buttonClasses, type ButtonSize, type ButtonVariant } from './buttonClasses'
 
-export type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
+export type IconButtonProps = Omit<ComponentProps<'button'>, 'children'> & {
   /** Accessible name. Required: the button shows only an icon. */
   label: string
   icon: ReactNode

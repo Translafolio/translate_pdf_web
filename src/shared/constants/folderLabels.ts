@@ -1,0 +1,32 @@
+export const FOLDER_LABELS = {
+  folders: 'Folders',
+  newFolder: 'New folder',
+  unsorted: 'Unsorted',
+  empty: 'No folders yet. Create one to group documents.',
+  localNote: 'Saved in this browser only.',
+  actionsFor: (name: string) => `Actions for folder ${name}`,
+  rename: 'Rename',
+  delete: 'Delete',
+  count: (count: number) => `${count} ${count === 1 ? 'document' : 'documents'}`,
+  createTitle: 'New folder',
+  renameTitle: 'Rename folder',
+  name: 'Name',
+  create: 'Create',
+  save: 'Save',
+  cancel: 'Cancel',
+  nameRequired: 'Enter a name.',
+  nameTooLong: (max: number) => `Use at most ${max} characters.`,
+  nameTaken: 'You already have a folder with that name.',
+  deleteTitle: 'Delete this folder?',
+  deleteText: (name: string, count: number) =>
+    count === 0
+      ? `“${name}” is empty.`
+      : `“${name}” holds ${count} ${count === 1 ? 'document' : 'documents'}. They stay in your library, unsorted.`,
+  deleteConfirm: 'Delete folder',
+  moveTitle: 'Move to folder',
+  moveText: (name: string) => `Choose where “${name}” goes.`,
+  moveLabel: 'Folder',
+  noFolder: 'No folder',
+  move: 'Move',
+  moveAction: 'Move to folder…',
+} as const

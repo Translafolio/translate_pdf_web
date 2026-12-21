@@ -3,17 +3,119 @@ import {
   createRoute,
   createRouter,
   lazyRouteComponent,
+  redirect,
 } from '@tanstack/react-router'
+import type { ComponentType } from 'react'
+import AppShell from '../shared/components/layout/AppShell'
+import { useSession } from '../shared/stores/useSession'
+import { safeRedirect } from '../shared/utils/safeRedirect'
+import AuthLayout from '../pages/auth/AuthLayout'
+import NotFoundPage from '../pages/not-found/NotFoundPage'
+import RouteErrorPage from '../pages/route-error/RouteErrorPage'
 import RootLayout from './RootLayout'
-import HomePage from '../pages/home/HomePage'
+import {
+  validateActivitySearch,
+  validateStorageSearch,
+  validateDashboardSearch,
+  validateDocumentsSearch,
+  validateWorkspaceSearch,
+  validateSignInSearch,
+} from './searchParams'
 
-const rootRoute = createRootRoute({ component: RootLayout })
+const isSignedIn = () => useSession.getState().session !== null
 
-const homeRoute = createRoute({
+const rootRoute = createRootRoute({ component: RootLayout, notFoundComponent: NotFoundPage })
+
+/** Signed-out pages. A signed-in visitor goes where they were headed, or home. */
+const authRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/',
-  component: HomePage,
+  id: 'auth',
+  component: AuthLayout,
+  beforeLoad: ({ search }) => {
+    if (!isSignedIn()) return
+    const target = safeRedirect((search as { redirect?: unknown }).redirect) ?? '/'
+    throw redirect({ href: target, replace: true })
+  },
 })
+
+const signInRoute = createRoute({
+  getParentRoute: () => authRoute,
+  path: '/login',
+  validateSearch: validateSignInSearch,
+  // Forms pull in zod and react-hook-form: load them only when signing in.
+  component: lazyRouteComponent(() => import('../pages/auth/SignInPage')),
+})
+
+const signUpRoute = createRoute({
+  getParentRoute: () => authRoute,
+  path: '/register',
+  component: lazyRouteComponent(() => import('../pages/auth/SignUpPage')),
+})
+
+/** Signed-in pages inside the app shell. Others are sent to sign in first. */
+const appRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'app',
+  component: AppShell,
+  beforeLoad: ({ location }) => {
+    if (isSignedIn()) return
+    throw redirect({ to: '/login', search: { redirect: location.href }, replace: true })
+  },
+})
+
+/** A page loaded on first visit, so the first screen only downloads what it shows. */
+const appChild = <const Path extends string>(path: Path, load: () => Promise<{ default: ComponentType }>) =>
+  createRoute({ getParentRoute: () => appRoute, path, component: lazyRouteComponent(load) })
+
+const dashboardRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/',
+  validateSearch: validateDashboardSearch,
+  component: lazyRouteComponent(() => import('../pages/dashboard/DashboardPage')),
+})
+const activityRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/activity',
+  validateSearch: validateActivitySearch,
+  component: lazyRouteComponent(() => import('../pages/activity/ActivityPage')),
+})
+const documentsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/documents',
+  validateSearch: validateDocumentsSearch,
+  component: lazyRouteComponent(() => import('../pages/documents/DocumentsPage')),
+})
+const documentRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/documents/$fileId',
+  component: lazyRouteComponent(() => import('../pages/document/DocumentOverviewPage')),
+})
+const workspaceRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/documents/$fileId/view',
+  validateSearch: validateWorkspaceSearch,
+  component: lazyRouteComponent(() => import('../pages/workspace/WorkspacePage')),
+})
+const storageRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/storage',
+  validateSearch: validateStorageSearch,
+  component: lazyRouteComponent(() => import('../pages/storage/StoragePage')),
+})
+const toolsRoute = appChild('/tools', () => import('../pages/tools/ToolsPage'))
+const ocrRoute = appChild('/tools/ocr', () => import('../pages/tools/ocr/OcrPage'))
+const imagesToPdfRoute = appChild('/tools/images-to-pdf', () => import('../pages/tools/images-to-pdf/ImagesToPdfPage'))
+const pdfToolsRoute = appChild('/tools/pdf', () => import('../pages/tools/pdf/PdfToolsPage'))
+const settingsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/settings',
+  beforeLoad: () => {
+    throw redirect({ to: '/settings/models', replace: true })
+  },
+})
+const modelsRoute = appChild('/settings/models', () => import('../pages/settings/models/ModelsSettingsPage'))
+const glossaryRoute = appChild('/settings/glossary', () => import('../pages/settings/glossary/GlossarySettingsPage'))
+const accountRoute = appChild('/settings/account', () => import('../pages/settings/account/AccountSettingsPage'))
 
 /**
  * Dev-only UI kit. The route is created inside the static DEV branch so that
@@ -29,9 +131,28 @@ const devRoutes = import.meta.env.DEV
     ]
   : []
 
-const routeTree = rootRoute.addChildren([homeRoute, ...devRoutes])
+const routeTree = rootRoute.addChildren([
+  authRoute.addChildren([signInRoute, signUpRoute]),
+  appRoute.addChildren([
+    dashboardRoute,
+    documentsRoute,
+    documentRoute,
+    workspaceRoute,
+    activityRoute,
+    storageRoute,
+    toolsRoute,
+    ocrRoute,
+    imagesToPdfRoute,
+    pdfToolsRoute,
+    settingsRoute,
+    modelsRoute,
+    glossaryRoute,
+    accountRoute,
+  ]),
+  ...devRoutes,
+])
 
-export const router = createRouter({ routeTree, defaultPreload: 'intent' })
+export const router = createRouter({ routeTree, defaultPreload: 'intent', defaultErrorComponent: RouteErrorPage })
 
 declare module '@tanstack/react-router' {
   interface Register {

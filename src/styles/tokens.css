@@ -131,9 +131,10 @@
   --dur-base: 180ms;
   --dur-slow: 280ms;
 
-  /* Layers */
-  --z-dropdown: 40;
-  --z-overlay: 50;
+  /* Layers. Selects, menus and popovers also open inside dialogs and drawers,
+     so they sit above them; a dialog always closes any open list first. */
+  --z-overlay: 40;
+  --z-dropdown: 50;
   --z-toast: 60;
   --z-tooltip: 70;
 }

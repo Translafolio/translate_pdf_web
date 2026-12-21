@@ -1,0 +1,70 @@
+.notice {
+  margin-top: var(--space-2);
+  color: var(--danger-fg);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.stepProgress {
+  margin-top: var(--space-1);
+}
+
+/* A collapsed toast, and the "+n more" pill */
+.pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  max-width: 100%;
+  margin-inline-start: auto;
+  padding: 6px var(--space-3) 6px 6px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-md), inset 0 0 0 1px rgb(115 137 237 / 0.12);
+  color: var(--color-text-strong);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  animation: pill-in var(--dur-base) var(--ease-bubble);
+}
+
+.pill:hover {
+  background: var(--brand-50);
+}
+
+.pillName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pillIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+}
+
+.pillIcon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.pillIcon[data-tone='success'] { background: var(--success-bg); color: var(--success-fg); }
+.pillIcon[data-tone='danger'] { background: var(--danger-bg); color: var(--danger-fg); }
+.pillIcon[data-tone='neutral'] { background: var(--neutral-bg); color: var(--neutral-fg); }
+
+.morePill {
+  padding-inline-start: var(--space-3);
+  color: var(--color-link);
+}
+
+@keyframes pill-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}

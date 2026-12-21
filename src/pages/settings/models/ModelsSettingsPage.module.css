@@ -1,0 +1,203 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 880px;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sectionHeader h2 {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-strong);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+/* Credential cards */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credential {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-xs), var(--highlight-inset);
+}
+
+.credentialText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.credentialName {
+  overflow: hidden;
+  color: var(--color-text-strong);
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.credentialMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.keyEnding {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.tlsOff {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--danger-fg);
+  font-weight: var(--weight-medium);
+}
+
+/* Credential dialog */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Routing */
+.routing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.routingRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-xs), var(--highlight-inset);
+}
+
+.routingHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.routingLabel {
+  color: var(--color-text-strong);
+  font-weight: var(--weight-semibold);
+}
+
+.routingFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .routingFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.limits {
+  grid-column: 1 / -1;
+}
+
+.limits summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  list-style: none;
+}
+
+.limits summary::-webkit-details-marker {
+  display: none;
+}
+
+.limits summary svg {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.limits[open] summary svg {
+  transform: rotate(90deg);
+}
+
+.limits summary:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.limitFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .limitFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.formActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.saved {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--success-fg);
+  font-size: var(--text-sm);
+}

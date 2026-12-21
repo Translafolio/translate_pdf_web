@@ -16,6 +16,8 @@ export type ToastProps = {
   /** Progress or details below the text. */
   children?: ReactNode
   actions?: ReactNode
+  /** Extra buttons in the top corner, before Dismiss, such as Collapse. */
+  controls?: ReactNode
   onDismiss?: () => void
 }
 
@@ -27,8 +29,8 @@ const TONE_ICON: Record<ToastTone, ReactNode> = {
 }
 
 /** One job card in the bottom-right stack. Live announcements go through ToastRegion. */
-const Toast = ({ title, description, tone = 'neutral', icon, children, actions, onDismiss }: ToastProps) => (
-  <article className={cx(styles.toast, styles[tone])}>
+const Toast = ({ title, description, tone = 'neutral', icon, children, actions, controls, onDismiss }: ToastProps) => (
+  <article className={cx(styles.toast, styles[tone])} data-controls={Boolean(controls && onDismiss)}>
     <span className={styles.icon} aria-hidden="true">
       {icon ?? TONE_ICON[tone]}
     </span>
@@ -36,15 +38,13 @@ const Toast = ({ title, description, tone = 'neutral', icon, children, actions, 
     {description ? <p className={styles.description}>{description}</p> : <span />}
     {children ? <div className={styles.body}>{children}</div> : null}
     {actions ? <div className={styles.actions}>{actions}</div> : null}
-    {onDismiss ? (
-      <IconButton
-        className={styles.dismiss}
-        label={UI_LABELS.dismiss}
-        variant="ghost"
-        size="sm"
-        icon={<X />}
-        onClick={onDismiss}
-      />
+    {controls || onDismiss ? (
+      <div className={styles.controls}>
+        {controls}
+        {onDismiss ? (
+          <IconButton label={UI_LABELS.dismiss} variant="ghost" size="sm" icon={<X />} onClick={onDismiss} />
+        ) : null}
+      </div>
     ) : null}
   </article>
 )

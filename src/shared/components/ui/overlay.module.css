@@ -21,6 +21,7 @@
 
 .selectContent {
   min-width: var(--radix-select-trigger-width);
+  max-width: max(var(--radix-select-trigger-width), min(400px, calc(100vw - 24px)));
   max-height: min(320px, var(--radix-select-content-available-height));
 }
 
@@ -46,6 +47,11 @@
   background: var(--color-surface-hover);
 }
 
+/* Inset, so the scrolling list doesn't clip the ring on its first and last items. */
+.item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--brand-500);
+}
+
 .item[data-disabled] {
   color: var(--color-text-disabled);
   cursor: not-allowed;
@@ -57,6 +63,20 @@
 
 .item[data-tone='danger'][data-highlighted] {
   background: var(--danger-bg);
+}
+
+.itemBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-block: 6px;
+}
+
+.itemDescription {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.35;
 }
 
 .itemIcon {
@@ -78,6 +98,14 @@
   display: inline-flex;
   margin-inline-start: auto;
   color: var(--color-accent);
+}
+
+.menuHeading {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 .separator {
@@ -161,6 +189,11 @@
   padding: var(--space-2) var(--space-6) var(--space-6);
 }
 
+/* Confirmations with nothing to show yet: keep only a gap above the footer. */
+.modalBody:empty {
+  padding-block: 0 var(--space-3);
+}
+
 .modalFooter {
   display: flex;
   flex-wrap: wrap;
@@ -220,4 +253,104 @@
     opacity: 0;
     transform: translateX(24px);
   }
+}
+
+/* Searchable lists: a select with a search field, and the model combobox */
+.searchContent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: max(var(--radix-popover-trigger-width), 240px);
+  max-width: max(var(--radix-popover-trigger-width), min(420px, calc(100vw - 24px)));
+  max-height: min(380px, var(--radix-popover-content-available-height));
+}
+
+.searchBox {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border-radius: 10px;
+  background: var(--color-surface-panel);
+  color: var(--color-text-muted);
+}
+
+.searchBox:focus-within {
+  box-shadow: inset 0 0 0 2px var(--brand-500);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  border: 0;
+  background: none;
+  color: var(--color-text-strong);
+  font: inherit;
+  outline: none;
+}
+
+/* The box around it shows the focus. */
+.searchInput:focus-visible {
+  box-shadow: none;
+}
+
+.searchList {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.searchOption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 38px;
+  padding: 6px var(--space-3);
+  border-radius: 10px;
+  color: var(--color-text-strong);
+  cursor: pointer;
+  user-select: none;
+}
+
+.searchOption[data-active] {
+  background: var(--color-surface-hover);
+  box-shadow: inset 0 0 0 2px var(--brand-500);
+}
+
+.searchOption[aria-disabled='true'] {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.searchOptionText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.searchOptionHint {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.searchCheck {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--color-accent);
+}
+
+.searchEmpty {
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
 }

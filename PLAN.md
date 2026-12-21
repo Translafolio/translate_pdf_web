@@ -19,7 +19,7 @@ update this file in the same change.
 | Feature | Backend | Plan |
 | --- | --- | --- |
 | Register, sign in, sign out, delete account | Real | Build against the API |
-| "Remember me" (90-day session) | Not yet | **Backend request** (§6.4); the checkbox ships once the API accepts it |
+| "Remember me" (90-day session) | Built, not deployed (§6.4.2) | Build against the API |
 | Upload PDF, list and delete files, download | Real | Build against the API |
 | Translate a document (all pages or chosen pages) | Real | Build against the API, with live progress |
 | Live run progress (SSE) and run history | Real | Build against the API |
@@ -29,7 +29,7 @@ update this file in the same change.
 | Images to PDF | Not yet | **Mock**, design complete |
 | PDF tools (merge, split, compress…) | Not yet | **Mock**, design complete |
 | Folders | Not in API | **Local-only** (browser storage) until the API has them |
-| Notion-style editing of the translated text | Not yet | **Backend request** (§6.4). Build against the proposed contract with a mock adapter, and switch to the real API when it lands |
+| Notion-style editing of the translated text | Built, not deployed (§6.4.1) | Build against the contract. A mock adapter covers servers without the endpoints |
 | Token usage | Not in API | **Mock**, clearly labeled |
 
 **Mock rule:** every mocked surface shows a visible `Preview` chip. Mock
@@ -355,20 +355,23 @@ progress live in **bottom-right toasts** that persist across routes.
 - A preview card with the first page and an "Open viewer" button.
 - **Runs:** a list of this file's runs (`GET /runs?file_id=`), each with a
   status chip, languages, duration, and Download/Cancel actions.
-- **Translated text editor** (needs the endpoints in §6.4.1; mock adapter
-  until then). The document reads like a Notion page:
+- **Translated text editor** (the endpoints in §6.4.1). The document reads
+  like a Notion page:
   - Text appears page by page under a small "Page 3" divider. Each text block
     from the latest completed run is an editable paragraph that grows with its
     content.
   - Hovering a block shows its source text in a muted line above it, so the
     user can compare.
+  - Each page's blocks load when its divider scrolls into view
+    (`listPageBlocks` reads one page at a time).
   - Edited blocks get a small `--peach-300` dot. A block being edited gets the
     `--highlight` wash from image 3.
   - Selecting a block shows the floating pill toolbar from image 4: "Revert to
-    machine translation", "Copy source", a "…" menu, and on the right the
-    AI-gradient button "Retranslate this block".
-  - v1 edits plain text only. Bold, italic and alignment appear only if the
-    renderer can apply them (§9).
+    machine translation", "Copy source" and a "…" menu. The AI-gradient
+    "Retranslate this block" button stays hidden: the API doesn't offer it
+    (§6.4.1).
+  - Edits are plain text with line breaks. The renderer can't apply bold,
+    italic or alignment (§9).
   - Saving is automatic, debounced 800ms per block, with a "Saved" / "Saving…" /
     "Couldn't save · Retry" indicator in the header. Unsaved text is never
     discarded on error.
@@ -500,8 +503,13 @@ A file has no status of its own, so the chip shows the latest run of that file.
 | `queued` | Queued | Warning |
 | `running` | Translating 30% | Info, with a mini progress bar |
 | `completed` | Translated · EN→KO | Success |
+| `queued` or `running` with `rendering: true` | Translated · Updating PDF 40% | Success, with a mini progress bar from the `rendering` step |
 | `failed` | Failed | Danger |
 | `canceled` | Canceled | Neutral |
+
+`Run.rendering` is `true` while edited pages are rendered again (§6.4.1). The
+run's result is still there, so the chip stays "Translated" and Download stays
+enabled. Check `rendering` before `status`.
 
 ### 6.2 Messages
 
@@ -518,8 +526,8 @@ for `credential_unavailable`, "Delete some files" for `storage_full`, and so on.
 | Owners, collaborators, comments | Single-user | Dropped; the feed uses own runs |
 | Storage quota % | No quota endpoint | §9 |
 | Token usage | Not exposed | Mock |
-| Text editing | PDFs only | Backend request, §6.4.1 |
-| Remember me | Fixed 7-day sessions | Backend request, §6.4.2 |
+| Text editing | Block endpoints, plain text only | Build against §6.4.1 |
+| Remember me | `remember_me` on sign-in | Built against §6.4.2 |
 | Pause/resume | Cancel only | Cancel only |
 | Server-side search | None | Client-side filter over loaded pages |
 | Glossary list | Write-only | Forms only |
@@ -527,43 +535,97 @@ for `credential_unavailable`, "Delete some files" for `storage_full`, and so on.
 
 ### 6.4 Backend requests (for `translate_pdf_api`)
 
-These requests describe what the frontend needs. Names and shapes are a
-proposal; the backend owns the final contract in `openapi.yaml`. When the
-contract lands, regenerate the types (`gen:api`) and update this section.
+All five are answered. §6.4.3 to §6.4.5 were built in the API on its
+`feature/text-edits` branch (uncommitted) after Phase 3, and the frontend uses
+them. The contract is the source of
+truth: `../translate_pdf_api/openapi/openapi.yaml` (the "Editing" tag and
+`POST /sessions`). Regenerate the types with `gen:api` before building against
+it.
 
 #### 6.4.1 Editing the translated text
 
-1. **Read the text blocks of a run, page by page.**
-   - Proposed: `GET /runs/{run_id}/pages/{page}/blocks`, or the same for a
-     range of pages, with pagination.
-   - Each block needs: a stable `id`, the `page`, a reading `order`, the
-     `source_text`, the `translated_text`, an `edited` flag, and its box on the
-     page (`bbox` in page units, so the viewer can highlight it).
-   - Answers 409 `result_not_ready` until the run is completed.
-2. **Save an edit.**
-   - Proposed: `PATCH /runs/{run_id}/blocks/{block_id}` with
-     `{ translated_text }`.
-   - Returns the block. Saving the same text twice is harmless.
-3. **Revert a block** to the machine translation.
-   - Proposed: `DELETE /runs/{run_id}/blocks/{block_id}/edit`, or `PATCH` with
-     `translated_text: null`.
-4. **Re-render the edited pages.**
-   - Proposed: `POST /runs/{run_id}/render` with an optional `pages` list.
-   - It should reuse the existing run events, with a `rendering` step and
-     `page_completed`, so the toast and the SSE reader need no new logic.
-   - Afterwards, `GET /runs/{run_id}/result` returns the updated PDF.
-5. **Optional: retranslate one block** with the configured translation model.
-   - Proposed: `POST /runs/{run_id}/blocks/{block_id}/retranslate`.
-   - Powers the AI button in the floating toolbar. Hide the button if the
-     endpoint isn't built.
+**Status:** in the API's contract and source on its `feature/text-edits`
+branch, together with SDK support on the SDK's branch of the same name.
+Committed locally, not merged. Running on the local dev stack (port 3000), per
+the backend session; the frontend checks it in Phase 4. Types are generated
+(`TextBlock`, `BoundingBox`, `BlockEdit`, `RenderRequest` in
+[src/shared/models/api.ts](src/shared/models/api.ts)).
 
-Questions for the backend:
+**Endpoints.** All need the bearer token, and answer 404 for another user's
+run.
 
-- Do edits belong to the run, or to the account's translation cache? If they
-  belong to the cache, a later run of the same PDF with the same settings
-  would keep them.
-- What happens to edits on a `no_cache` rerun?
-- Can the renderer apply inline formatting (§9)?
+| Operation | Request | Answer |
+| --- | --- | --- |
+| `listPageBlocks` | `GET /runs/{run_id}/pages/{page}/blocks` | 200 `TextBlock[]` in reading order. A page without text gives `[]` |
+| `saveBlockEdit` | `PUT /runs/{run_id}/pages/{page}/blocks/{block_id}/edit` with `{ translated_text }` | 200 `TextBlock` |
+| `deleteBlockEdit` | `DELETE /runs/{run_id}/pages/{page}/blocks/{block_id}/edit` | 200 `TextBlock` with the machine translation |
+| `renderRun` | `POST /runs/{run_id}/render` with `{ pages?: number[] \| null }` | 202 `Run`, with `rendering: true` |
+
+- `page` is the page number in the uploaded PDF, from 1 to 1500. Edits are
+  nested under their page, so the API reads only that page.
+- `TextBlock`: `id`, `page`, `order` (from 1), `source_text`,
+  `translated_text`, `edited`, and `bbox` (`x`, `y`, `width`, `height` in PDF
+  points from the page's top-left corner).
+- `BlockEdit.translated_text`: 1–10,000 characters with at least one that isn't
+  whitespace. Line breaks are allowed; other control characters are not.
+- Saving the same text again changes nothing. Saving the machine translation
+  removes the edit (`edited: false`). Revert does nothing for a block without an
+  edit, so a retry is harmless.
+- `RenderRequest.pages`: omit it or send `null` for every page, or send 1–1500
+  unique page numbers.
+
+**Errors to map** (§6.2):
+
+| Code | Status | When | UI |
+| --- | --- | --- | --- |
+| `result_not_ready` | 409 | The run hasn't completed | Hide the editor until it completes |
+| `result_unavailable` | 404 | What the run read is gone | "Run the file again" |
+| `not_found` | 404 | A page the run didn't translate, a block not on that page, or an impossible page number | Reload the page's blocks |
+| `run_active` | 409 | Render while the run is queued or running | Disable "Update PDF" while `rendering` |
+| `page_out_of_range` | 422 | Render pages the run didn't translate (named in `errors[].field = "pages"`) | Only offer translated pages |
+| `too_many_active_runs` | 409 | Render with too many unfinished runs | Same message as for a new run |
+| `storage_full` | 409 | Render when storage is full | "Delete some files" |
+
+**Rendering again.**
+
+- Only the `rendering` step runs, with the run's own models. Pages that weren't
+  chosen keep their current look.
+- The run's events continue on the same run: `run_queued`, then
+  `step_started`, `page_completed` and `step_completed` for `rendering`, then
+  `run_completed`. There is no `run_started`, so OCR and translation keep their
+  step state, and the rendering step counts only the pages rendered again.
+- **Failure:** `step_failed` for `rendering` with its `error`, then
+  `run_completed`. The run stays completed with its previous result. Show the
+  error in the toast, not on the status chip.
+- **Cancel** (`POST /runs/{run_id}/cancel`) also ends with `run_completed`. The
+  rendering step then shows `stopped`, and the previous result stays.
+- While it renders, `GET /runs/{run_id}/result` returns the previous PDF.
+  Afterwards it returns the edited PDF.
+- **Streaming:** a re-render adds events after the run's `run_completed`. Open
+  the stream again with `Last-Event-ID` set to the last sequence you saw, and it
+  sends only the new events. A stream that is open when the new events arrive
+  delivers them too, because the server only ends a stream when nothing follows
+  an ending event.
+
+**Decisions** (the answers to the earlier questions):
+
+- **Edits belong to the run**, not to the account's translation cache. Other
+  runs of the same PDF don't see them, and later runs start from the machine
+  translation. Deleting the run, its file or the account deletes them.
+- **A `no_cache` rerun** with the same settings replaces the machine translation
+  that all of the user's runs of that PDF show, as it already does for their
+  result. Block IDs depend on the page, the position and the source text, so
+  blocks read the same way keep their edits. Blocks read differently get new
+  IDs: their old edits no longer apply, and they show the new machine
+  translation.
+- **No inline formatting.** An edit is plain text. Bold, italic, alignment, font
+  and size come from the block's original lettering (§9).
+- **Storage:** the edited PDF counts toward the user's storage, like files, and
+  is deleted after 90 days without use (rendering or downloading counts as use).
+  The edits stay, so rendering again recreates it.
+- **Retranslate one block is not built.** It would need a new SDK operation and
+  an LLM call from the API's sandboxed worker. Hide the AI button in the
+  floating toolbar.
 
 #### 6.4.2 Remember me
 
@@ -572,6 +634,68 @@ Questions for the backend:
   `SESSION_LIFETIME` of 7 days.
 - `Session.expires_at` already reports the result, so the frontend needs
   nothing else.
+- **Status:** in the API's contract and source on its `feature/text-edits`
+  branch (committed locally, not merged). Running on the local dev stack
+  (port 3000) and verified there: 90 days with `remember_me`, 7 without. The
+  frontend uses it (Phase 2).
+
+#### 6.4.3 Search, status and latest run on the file list
+
+**Why:** the API has no search, and nothing ties a file to its latest run. To
+show a status chip per file and to filter, the frontend reads the whole
+library (at most 5,000 files, 25 requests of 200) and an index of recent runs
+(at most 1,000, 5 requests of 200), and joins them in the browser. Past those
+caps, older files show no status and searches miss them.
+
+- `GET /files` gains query parameters:
+  - `q`: case-insensitive substring of `name`.
+  - `status`: `original` (no run), `running` (latest run `queued` or
+    `running`), `translated` (latest run `completed`, including while it
+    re-renders), `failed` (latest run `failed`). Canceled runs count as
+    `original` unless an earlier run completed; the backend may pick a simpler
+    rule as long as it is documented, and the chip (§6.1) will follow it.
+  - Both combine with `limit` and `cursor`, newest first, as today.
+- Each `PdfFile` gains `latest_run: Run | null`, the file's newest run, with
+  the same shape as `GET /runs/{id}`.
+- **Status:** built as described: `status` takes the run statuses plus
+  `none`, repeated for several. The documents page sends `q` and `status`, and
+  chips read `latest_run`; the library read, the run index and both caps are
+  gone.
+
+#### 6.4.4 Storage usage and quota
+
+**Why:** the storage gauge (§5.1, §9 Q4) should show used space against a
+limit. The API has a per-file limit (`file_too_large`) but no per-user quota,
+and the frontend adds up file sizes itself, which misses result PDFs and
+edited PDFs (§6.4.1 counts them toward storage).
+
+- `GET /users/me/usage` returns:
+  - `used_bytes`: everything that counts toward the quota (uploads, results,
+    edited PDFs).
+  - `quota_bytes`: the user's limit, or `null` for none.
+  - `file_count` and `page_count`.
+  - Optionally `by_status`: bytes of uploads whose latest run is `translated`,
+    `running` or `original`, so the gauge's split stays server-side.
+- Uploads, runs and renders that would exceed the quota fail with a Problem
+  of type `storage_quota_exceeded` (status 413 or 422, with `used_bytes` and
+  `quota_bytes` in the body), before any work starts.
+- **Status:** built as `GET /users/me/usage`, returning `file_count`,
+  `max_files`, `page_count`, `used_bytes`, `max_bytes`, `translated_bytes`,
+  `in_progress_bytes` and `edited_bytes`. The API already enforced the quota
+  as `storage_full` (413), so no new error was needed. The gauge shows used of
+  quota and warns at 90% of either limit.
+
+#### 6.4.5 Range requests on file content (nice to have)
+
+- `GET /files/{id}/content` answers a `Range: bytes=0-99` request with the
+  whole file (200); `GET /runs/{id}/result` likely does too (untested).
+  Supporting `Range` and `Accept-Ranges: bytes` (206 Partial Content) would
+  let pdf.js fetch only the first page for thumbnails, and stream large PDFs
+  in the Phase 4 viewer.
+- **Status:** built for `GET /files/{id}/content`: one range gets 206 with
+  `Content-Range`; several ranges, or one outside the file, get the whole PDF.
+  Not for `/runs/{id}/result`, which builds the PDF through the SDK on every
+  request.
 
 ---
 
@@ -605,9 +729,13 @@ Zustand.
 
 ### 7.3 Infrastructure notes
 
-- **Dev proxy:** add `server.proxy: { '/v1': 'http://127.0.0.1:8000' }` to
-  [vite.config.ts](vite.config.ts). The API listens there in docker-compose and
-  sets no CORS headers, so production needs the same-origin reverse proxy too.
+- **Dev proxy:** `server.proxy` forwards `/v1` to `http://127.0.0.1:8000` in
+  [vite.config.ts](vite.config.ts), the API's docker-compose default. When the
+  API is published elsewhere (for example `SERVER_PORT=3000`), set
+  `VITE_API_PROXY_TARGET=http://127.0.0.1:3000` in a gitignored `.env.local`
+  (read through `loadEnv`) or in the shell for one run. The
+  API sets no CORS headers, so production needs the same-origin reverse proxy
+  too.
 - **Type generation:** add a `gen:api` script that runs `openapi-typescript`
   against `../translate_pdf_api/openapi/openapi.yaml` and writes
   `src/shared/models/api.gen.ts`.
@@ -695,67 +823,308 @@ Components live in [src/shared/components/ui/](src/shared/components/ui/).
 **Done when:** `/_kit` matches the references' feel and every interactive
 component works by keyboard.
 
-### Phase 2: auth and shell
+### Phase 2: auth and shell ✅
 
-- [ ] Login and register pages, and a session store persisted in
+- [x] Login and register pages, and a session store persisted in
       `localStorage`, with an expiry check on load, a timer that signs out at
-      `expires_at`, and sign-out shared across tabs.
-- [ ] "Remember me" checkbox, sending `remember_me` once §6.4.2 is in the API.
-      Hide it until then.
-- [ ] AppShell: glass frame, rail, collapsible context panel, top bar, and the
-      responsive variants (drawer, bottom tab bar).
-- [ ] Route guards, the 401 redirect, and the avatar menu with sign out.
+      `expires_at`, and sign-out shared across tabs
+      ([src/app/SessionSync.tsx](src/app/SessionSync.tsx)). Signing in, up or
+      out clears the query cache.
+- [x] "Remember me" checkbox. `remember_me` is sent only when ticked, so
+      sign-in keeps working against servers built before §6.4.2. Such a server
+      rejects the ticked box, and the form says so.
+- [x] AppShell ([src/shared/components/layout/](src/shared/components/layout/)):
+      glass frame, rail, context panel per section, top bar with ⌘K / Ctrl K
+      search, an inline panel at ≥1280px (its state is remembered), a drawer
+      below that, and a bottom tab bar below 768px.
+- [x] Route guards with a validated `?redirect=` (only same-site paths), the
+      401 → sign-in redirect with an "ended session" notice, and the avatar
+      menu with sign out.
+- [x] Placeholder pages for every route that later phases fill.
+- Deferred to Phase 3: the rail's ✦ Translate button, which needs the
+  translate dialog, and real notifications behind the bell.
 
-### Phase 3: documents and the core flow
+### Phase 3: documents and the core flow ✅
 
-- [ ] Documents list with cursor pagination, search, and a status chip per file.
-- [ ] Translate dialog with upload (XHR progress), then create run, then the toast.
-- [ ] Jobs store, SSE stream reader with reconnect, polling fallback, and
-      resume on load.
-- [ ] Row actions: download original and translation, delete with confirmation
-      (`run_active` blocks deletion).
-- [ ] Dashboard: greeting, quick actions, recent documents with pdf.js
-      thumbnails, the table, the activity feed, and the storage gauge.
+- [x] Documents list ([src/pages/documents/](src/pages/documents/)) with cursor
+      pagination ("Load more"), status filters, `?q` search bound to the top
+      bar, drag-and-drop onto the page, and a status chip per file (§6.1).
+      The API filters by name and status (§6.4.3).
+- [x] Translate dialog
+      ([src/shared/components/translate/](src/shared/components/translate/)):
+      upload with XHR progress, then create the run, then the toast. It
+      remembers the language pair and options, validates page ranges, and
+      blocks submit with a link to model settings when `GET /llm-settings` is
+      404.
+- [x] Jobs store ([src/shared/stores/useJobs.ts](src/shared/stores/useJobs.ts))
+      and the run follower
+      ([src/shared/utils/runs/followRun.ts](src/shared/utils/runs/followRun.ts)):
+      SSE with `Last-Event-ID`, reconnect with backoff from 1 s to 30 s, a
+      45 s idle watchdog (the API sends a keep-alive every 15 s, so a silent
+      connection is dead), polling every 3 s on 429 `too_many_streams`, and
+      resume of active runs on load. Toasts: at most 3 visible, collapse to a
+      pill, auto-dismiss after 8 s once finished, and a live-region
+      announcement.
+- [x] Row actions: open, translate, download original and translation, delete
+      with confirmation (`run_active` blocks deletion and the dialog says so).
+- [x] Dashboard: greeting, `?period` (week or month), quick actions, recent
+      documents with pdf.js thumbnails, a compact table, the activity feed and
+      the storage gauge.
+- [x] The rail's ✦ Translate button, a ✦ tab in the bottom bar, and real
+      notifications behind the bell (finished runs since the bell was last
+      opened, kept per user).
+- Deviations:
+  - The Tools tab left the bottom bar, as §4.3 lists it (Home, Documents, ✦,
+    Activity, Settings).
+  - The dashboard has no separate "Upload" button: "New translation" and
+    drag-and-drop cover it.
+  - The per-run model override in "Advanced options" moves to Phase 5, with
+    the model settings.
+  - `/documents/$fileId` is a placeholder until Phase 4.
+- Notes:
+  - pdf.js loads its CMaps, standard fonts and wasm from the bundle
+    ([src/shared/utils/pdf/pdfBinaryData.ts](src/shared/utils/pdf/pdfBinaryData.ts)).
+    Without the CMaps, Japanese, Chinese and Korean thumbnails render blank.
+  - Thumbnails download the whole PDF, because the API has no Range support,
+    so they render only when visible and skip files over 15 MB (§6.4.5).
+  - After Phase 3, §6.4.3 and §6.4.4 replaced the run index and the library
+    read, so no cap is left.
+  - Checked in Chrome and Firefox 162: table and card layouts switch at the
+    same widths, and thumbnails render. Safari is untested.
+  - Verified against the local API with a mock LLM in front of it. No real
+    model run was streamed through the UI.
 
-### Phase 4: workspace and overview
+### Phase 4: workspace and overview ✅
 
-- [ ] PDF viewer: lazy pages, zoom, page navigation, thumbnails, keyboard.
-- [ ] Translate popover: whole document or current page.
-- [ ] Run side panel, Original/Translated/Split views with synced scrolling,
+- [x] PDF viewer: lazy pages, zoom, page navigation, thumbnails, keyboard.
+- [x] Translate popover: whole document or current page.
+- [x] Run side panel, Original/Translated/Split views with synced scrolling,
       and the status bar.
-- [ ] Notion-style overview page: properties, runs list, preview card.
-- [ ] Send the §6.4 requests to the backend, and agree on the contract before
+- [x] Notion-style overview page: properties, runs list, preview card.
+- [x] Send the §6.4 requests to the backend, and agree on the contract before
       building the editor.
-- [ ] Translated text editor against the agreed contract: a block-model mock
-      adapter in `src/mocks/` until the endpoints exist, autosave, the floating
-      toolbar, and the "Update PDF" re-render through the toast.
+- [x] Translated text editor against §6.4.1: autosave, the floating toolbar
+      without Retranslate, and the "Update PDF" re-render through the toast.
 
-### Phase 5: settings
+Notes:
 
-- [ ] Credentials CRUD with provider-specific validation and the TLS warning.
-- [ ] Model routing form (`PUT /llm-settings`) and the "no settings yet"
+- **Deviation:** no block-model mock adapter in `src/mocks/`. The backend now
+  has the §6.4.1 endpoints, so the editor talks to them directly.
+- The workspace is `/documents/$fileId/view?view&page&zoom&run`. 100% zoom fits
+  the canvas, up to 820 px per sheet. Split view puts each original page and
+  its translation in one row, so they scroll together. Pages that a run of
+  chosen pages skipped show "Not translated in this run".
+- Sheets that haven't drawn yet take the shape of page 1, so opening at
+  `?page=50` lands on page 50. The thumbnail rail is windowed; only about 13
+  rows are mounted for a 207-page PDF. Canvases far from the screen free their
+  bitmaps.
+- Edited pages are remembered per run in `localStorage` until "Update PDF"
+  renders them. While pages render again, the viewer keeps the previous result
+  and opens the new one when the render finishes.
+- Verified in Chrome against the API with a local fake LLM:
+  - The overview loads, editing a block autosaves, and "Update PDF" re-renders
+    the page with the edit.
+  - In the workspace: views, zoom with Ctrl+, keys, thumbnails, typed page
+    numbers, and translating the current page from the popover.
+  - The run panel shows live steps and history.
+  - The narrow layout works.
+
+### Phase 5: settings ✅
+
+- [x] Credentials CRUD with provider-specific validation and the TLS warning.
+- [x] Model routing form (`PUT /llm-settings`) and the "no settings yet"
       callouts.
-- [ ] Account page: delete the account after confirming the password.
+- [x] Account page: delete the account after confirming the password.
 
-### Phase 6: activity (advanced)
+Notes:
 
-- [ ] Tasks table with live progress and cancel.
-- [ ] Pages per day and completed runs charts from `GET /runs`.
-- [ ] Token usage mock with a `Preview` chip.
+- **Credentials:**
+  - The API needs a key for every provider except Ollama, and Ollama needs a
+    base URL. When editing, an empty key keeps the stored one.
+  - "Verify TLS" only works with a base URL. Turning it off shows the
+    interception warning, and the card then says "TLS not verified".
+  - API errors land on their fields: `credential_name_taken` on the name,
+    `api_key_required` on the key, `endpoint_not_allowed` on the base URL.
+  - If a delete is refused with `credential_in_use`, the dialog explains why
+    and disables the button.
+- **Routing:**
+  - Rows for Default, Translation, OCR, Layout and Font selection. The optional
+    rows have a "Use the default model" toggle; when it is on, the step goes to
+    the API as null.
+  - Token limits are folded away. The max output must be less than the context
+    window.
+  - The page warns when no settings are saved yet, and the first credential is
+    preselected.
+- **Account:**
+  - A wrong password answers 401 `invalid_login`, which the API client used to
+    treat as an ended session. That one code no longer signs you out.
+  - After a deletion, sign-in says "Your account and everything in it were
+    deleted."
+- **Per-run model:** the translate dialog's Advanced options can use another
+  credential and model for one run (`RunOptions.llm.default`). The Phase 3 notes
+  had moved this here.
+- Verified in Chrome against the API: add, duplicate name, TLS warning, an
+  in-use delete and a delete; routing validation and save, checked through
+  `GET /llm-settings`; a wrong password; and deleting a throwaway account.
 
-### Phase 7: mocks and extras
+### Phase 6: activity (advanced) ✅
 
-- [ ] Folders, local-only: tree, create, rename, delete, move a document, counts.
-- [ ] OCR, Images to PDF and PDF tools mock flows.
-- [ ] Glossary forms.
+- [x] Tasks table with live progress and cancel.
+- [x] Pages per day and completed runs charts from `GET /runs`.
+- [x] Token usage mock with a `Preview` chip.
 
-### Phase 8: polish
+Notes:
 
-- [ ] Accessibility pass: contrast (§3.1), focus order, a skip link, live
+- `GET /runs` has no status or date filter, so the page reads the last 30 days
+  in pages of 200, up to 2,000 runs, and filters in the browser. A note appears
+  when the period had more runs than that.
+- The status filter (All, In progress, Failed) is `?status=` and matches the
+  shell's panel links.
+- **Tasks:**
+  - Duration counts up while a run is active.
+  - Pages show the step in progress, then the rendered total.
+  - Tracking shows a progress ring and the round dark stop button.
+- **Charts:**
+  - Pages per day covers the last 14 days, by finish time, with today
+    highlighted.
+  - Completed runs covers 30 days.
+  - The area chart's plot is now kept inside its column, and it labels about
+    seven dates.
+- Verified in Chrome: a 207-page run shows its ring and is canceled from the
+  stop button (the API then reports it canceled). The filters, both charts, the
+  preview card and the narrow card layout work.
+
+### Phase 7: mocks and extras ✅
+
+- [x] Folders, local-only: tree, create, rename, delete, move a document, counts.
+- [x] OCR, Images to PDF and PDF tools mock flows.
+- [x] Glossary forms.
+
+Notes:
+
+- **Folders** live in `localStorage` per account
+  (`shared/utils/storage/folderStorage.ts`), and other tabs follow through the
+  `storage` event.
+  - Folders are flat, not a tree, until the API has them. "Unsorted" lists the
+    documents that are in no folder.
+  - A document can be moved from its actions menu or its overview. Deleting a
+    folder keeps its documents, and deleting a document removes it from its
+    folder.
+  - `/documents?folder=` filters the list. A folder's documents are read by id,
+    so a folder shows the same documents whatever the list's paging.
+- **Tool mocks** are in `src/mocks/toolsMock.ts`. They only wait and return
+  sample results; files never leave the browser. Every mocked screen shows a
+  Preview chip and says it returns sample results.
+  - The tools hub opens the real translate dialog and links to the three mocks.
+  - OCR has a dropzone, engine and quality. The sample text can be copied or
+    downloaded.
+  - Images to PDF lists images with thumbnails, reorder, rotate and remove, and
+    shows a live page preview. Page setup covers size, orientation and margin.
+    "Create PDF" and "Create & translate" end in a preview notice. Object URLs
+    are revoked when an image is removed or the page closes.
+  - PDF tools has six cards: Merge, Split, Compress, Rotate, Reorder and
+    Extract pages. Each opens a dialog with files, its own setting (page ranges
+    and new order are validated), then a run and a preview notice.
+- **Glossary** uses the real API: `POST /series` (title, other titles) and
+  `POST /glossary-terms` (series, source language, term, kind, translations).
+  Zod schemas mirror openapi.yaml's limits.
+  - The API cannot list or remove entries, so the page warns that entries are
+    shared with everyone.
+  - A "Saved on this device" card records what this browser saved, per
+    account. Its series titles are suggested in the term form, because a series
+    only matches when its title is exact.
+  - Feature request for the API: `GET /series` and `GET /glossary-terms`.
+- **Fix:** with the React Compiler, react-hook-form's `reset()` dropped the
+  memoized input refs. The field then kept its text but submitted empty, and
+  the next save failed. Resets now pass `keepFieldsRef: true`. This also
+  affected the model routing form after a save.
+- Verified in Chrome: every mock flow, including revoked object URLs, merge
+  needing two files and a duplicate page in a reorder. Glossary validation,
+  duplicate target languages, saving a series and a term against the API, the
+  saved list and the suggestions, two routing saves in a row, and no
+  horizontal overflow at 390 px. The test series was deleted from the
+  database afterwards.
+
+### Phase 8: polish ✅
+
+- [x] Accessibility pass: contrast (§3.1), focus order, a skip link, live
       regions, reduced motion.
-- [ ] Animation tuning, empty-state illustrations, error copy review.
-- [ ] Dark theme, if chosen in §9. Tokens are semantic, so this is a second
-      token set.
+- [x] Animation tuning, empty-state illustrations, error copy review.
+- [ ] Dark theme, if chosen in §9. **Not chosen:** §9.7 is still "light only",
+      so it is not built. Tokens are semantic, so dark is a second token set
+      when wanted.
+- [x] Bundle size: every route page is lazy now.
+
+Notes:
+
+- **Accessibility:** axe-core 4.14 (run by hand, not a dependency) finds no
+  violations on any page, signed in or out, or with the translate, credential
+  or PDF tool dialogs open.
+  - An open actions menu is reported because Radix hides the rest of the page
+    while the menu holds focus. That is the intended modal-menu pattern.
+  - Contrast: axe checks plain text. White text on the AI gradient was set in
+    Phase 1 (`--gradient-ai-strong`, every stop at least 4.6:1).
+  - Keyboard: "Skip to content" is the first Tab stop, is visible when
+    focused, and moves focus into `main`. Radix keeps focus in a dialog when
+    its step changes.
+  - Live regions: `InlineAlert` uses `role="alert"` for errors and
+    `role="status"` for other tones, and job toasts have a status region.
+  - Motion: a global reduced-motion rule shortens every animation and
+    transition, and no motion is driven from JavaScript.
+- **New states:**
+  - A "Page not found" page replaces the router's bare text.
+  - A "This page could not open" state, with Reload and Home, appears inside
+    the shell when a page chunk fails to load (checked by blocking a chunk).
+- **Layout:** no page scrolls sideways at 390 px. The dashboard's recent row
+  is a snap scroller on purpose.
+- **Bundle:** the entry chunk is 588 kB (192 kB gzipped), down from 845 kB
+  (274 kB). It is now React, TanStack Router and Query, and the Radix
+  primitives the shell uses. zod is a shared 130 kB chunk loaded with the
+  first form. pdf.js (`pdf`, 444 kB) loads only with a PDF view. Vite's 500 kB
+  warning remains for these two framework chunks.
+
+### After v1: feedback round 1 ✅
+
+- [x] **Failed runs say why.** The API adds `Run.error_cause`, the provider's
+      answer (refused key, unknown model, rate limit…), mapped from LiteLLM's
+      errors in the SDK adapter. The document's runs, the Activity table, the
+      workspace and the toasts show it, with a link to model settings when the
+      fix is there.
+- [x] **Doubled provider prefix.** A model saved as `deepseek/…` was sent as
+      `deepseek/deepseek/…`. The API now drops a leading provider prefix.
+- [x] **Model autocomplete.** New `GET /llm-models?provider=` lists LiteLLM's
+      known chat models (`known_models` in the SDK). Routing rows and the
+      per-run model field suggest them, say whether each reads images, and
+      warn when an OCR model can't. Free text still works.
+- [x] **Searchable selects.** Lists over 8 options, and any `searchable`
+      select, open with a search field.
+- [x] **Translate form.**
+  - The OCR engine is out of Advanced. It defaults to "Your model (LLM)", and
+    each engine says what it suits.
+  - Pages: all, a range (from and to), or specific pages (a comma list),
+    checked against the document's page count.
+  - The document is either a new drop (default) or one of yours, picked from
+    a searchable list. Picking one creates the run without uploading.
+- [x] **Storage page** (`/storage`, linked from the library nav, the home
+      shortcuts and the dashboard's storage panel): the quota as a bar, the
+      totals, and every document with its size and share. It can be sorted by
+      size, date, name or pages, and searched by name, with both kept in the
+      URL; rows can be deleted. Sizes are the original PDFs. The API has no
+      per-document size for edited PDFs, so those show only in the totals.
+- [x] **Previewer.** Pages draw through one queue (3 at a time), with the
+      reading canvas ahead of the thumbnails.
+- [x] **PDF loading, round 2.** Byte ranges made scans slow. Before page 1,
+      pdf.js checks the last page, which walks the page tree one object at a
+      time, and scans keep each page object next to its image. That cost one
+      round trip per page: 202 requests and 50 MB to open a 200-page scan.
+  - The viewer now streams the PDF in one request (8 s → 1.5 s to the first
+    page, locally).
+  - Lists and the document page use `GET /files/{file_id}/thumbnail`, a JPEG
+    of page 1. The API draws it in a sandboxed process on the first request
+    and keeps it in `file_contents.thumbnail` (7.5 s → 0.3 s, no PDF
+    download).
+  - Run events no longer refresh the file and run lists on every replayed
+    event, only when the status changes.
 
 ---
 
@@ -766,10 +1135,12 @@ component works by keyboard.
    lasts 7 days, or 90 days with "Remember me" (§5.8, §6.4.2).
 3. ~~**Notion-style editing**~~ **Decided:** real editing of the translated text
    through new backend endpoints (§5.3, §6.4.1).
-   - Still open: may blocks carry inline formatting (bold, italic, alignment)?
-     That depends on whether the renderer can apply it. Until then, plain text.
-4. **Storage gauge:** the API exposes no quota. Show used space only, ask the
-   backend for a quota field, or use a configured constant?
+   - ~~Inline formatting~~ **Decided:** plain text only. Bold, italic and
+     alignment come from the source lettering, and the renderer can't apply
+     them per edit (§6.4.1).
+4. ~~**Storage gauge**~~ **Decided:** ask the backend for a per-user quota and
+   usage endpoint (§6.4.4). Until it exists, the gauge shows used space only,
+   split into translated, in progress and not translated (Phase 3).
 5. **Product name and logo:** "Translafolio" (as in the API's repo URL)? The
    name is needed for the shell, auth and `<title>`. *Until decided:*
    "Translafolio" in `APP_NAME`

@@ -1,5 +1,6 @@
 import { Mail } from 'lucide-react'
 import { useState } from 'react'
+import Checkbox from '../../../shared/components/ui/Checkbox'
 import Dropzone from '../../../shared/components/ui/Dropzone'
 import PasswordField from '../../../shared/components/ui/PasswordField'
 import SearchField from '../../../shared/components/ui/SearchField'
@@ -48,6 +49,7 @@ const FieldsSection = () => {
         checked={verifyTls}
         onCheckedChange={setVerifyTls}
       />
+      <Checkbox label="Remember me" description="Stay signed in for 90 days instead of 7." />
       <StepSlider
         label="OCR quality"
         options={[...OCR_QUALITY_OPTIONS]}

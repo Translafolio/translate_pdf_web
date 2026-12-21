@@ -1,0 +1,58 @@
+import { History } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
+import type { RunStatusFilter } from '../../../app/searchParams'
+import Button from '../../../shared/components/ui/Button'
+import EmptyState from '../../../shared/components/ui/EmptyState'
+import InlineAlert from '../../../shared/components/ui/InlineAlert'
+import Skeleton from '../../../shared/components/ui/Skeleton'
+import { errorMessage } from '../../../shared/utils/api/errorMessage'
+import { ACTIVITY_COPY } from '../constants/activityCopy'
+import type { useRunHistory } from '../hooks/useRunHistory'
+import { filterRuns } from '../utils/activityStats'
+import styles from '../ActivityPage.module.css'
+import TasksTable from './TasksTable'
+
+export type TasksSectionProps = {
+  history: ReturnType<typeof useRunHistory>
+  status: RunStatusFilter | undefined
+  now: number
+}
+
+/** The tasks table with its loading, error and empty states. */
+const TasksSection = ({ history, status, now }: TasksSectionProps) => {
+  const navigate = useNavigate({ from: '/activity' })
+  if (history.isPending) return <Skeleton height={240} radius="var(--radius-lg)" />
+  if (history.error || !history.runs) {
+    return (
+      <InlineAlert
+        tone="danger"
+        title={ACTIVITY_COPY.failed}
+        action={<Button size="sm" onClick={history.refetch}>{ACTIVITY_COPY.retry}</Button>}
+      >
+        {errorMessage(history.error)}
+      </InlineAlert>
+    )
+  }
+  const runs = filterRuns(history.runs, status)
+  if (history.runs.length === 0) {
+    return <EmptyState icon={<History />} title={ACTIVITY_COPY.empty} description={ACTIVITY_COPY.emptyText} />
+  }
+  if (runs.length === 0) {
+    return (
+      <EmptyState
+        icon={<History />}
+        title={ACTIVITY_COPY.emptyFiltered}
+        description={ACTIVITY_COPY.emptyFilteredText}
+        action={<Button onClick={() => void navigate({ search: {}, replace: true })}>{ACTIVITY_COPY.showAll}</Button>}
+      />
+    )
+  }
+  return (
+    <>
+      {history.complete ? null : <p className={styles.muted}>{ACTIVITY_COPY.partial(history.runs.length)}</p>}
+      <TasksTable runs={runs} now={now} onCanceled={history.refetch} />
+    </>
+  )
+}
+
+export default TasksSection

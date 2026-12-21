@@ -1,0 +1,16 @@
+import PageHeader from '../../../shared/components/layout/PageHeader'
+import DangerZone from './components/DangerZone'
+import ProfileCard from './components/ProfileCard'
+import { ACCOUNT_COPY } from './constants/accountCopy'
+import styles from './AccountSettingsPage.module.css'
+
+/** Profile, sign out and account deletion (PLAN.md §5.6). */
+const AccountSettingsPage = () => (
+  <div className={styles.page}>
+    <PageHeader title={ACCOUNT_COPY.title} description={ACCOUNT_COPY.description} />
+    <ProfileCard />
+    <DangerZone />
+  </div>
+)
+
+export default AccountSettingsPage

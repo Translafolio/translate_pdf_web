@@ -1,9 +1,9 @@
 import { CircleAlert } from 'lucide-react'
-import { useId, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useId, type ComponentProps, type ReactNode } from 'react'
 import { cx } from '../../utils/cx'
 import styles from './Field.module.css'
 
-export type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
+export type TextFieldProps = Omit<ComponentProps<'input'>, 'size'> & {
   label: string
   /** Keeps the label for screen readers only. */
   hideLabel?: boolean

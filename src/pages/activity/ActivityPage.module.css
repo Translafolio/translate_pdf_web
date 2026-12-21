@@ -1,0 +1,183 @@
+.page {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sectionHeader h2,
+.cardHeader h2 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.fileLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.fileLink:hover {
+  color: var(--color-link);
+  text-decoration: underline;
+}
+
+/* Tracking: ring and the round dark stop button (image 10) */
+.tracking {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.ringText {
+  font-size: 10px;
+  font-weight: var(--weight-semibold);
+}
+
+.stop {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-surface-inverse);
+  color: var(--color-text-on-inverse);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-bubble);
+}
+
+.stop:hover {
+  transform: scale(1.06);
+}
+
+.stop:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Charts */
+.charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+@container (min-width: 900px) {
+  .charts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-sm), var(--highlight-inset);
+}
+
+.cardHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Token usage (mock) */
+.usage {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.usage th,
+.usage td {
+  padding: var(--space-2) var(--space-2);
+  text-align: start;
+}
+
+.usage thead th {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.usage tbody th {
+  font-weight: var(--weight-medium);
+}
+
+.usage tbody tr + tr {
+  border-top: 1px solid var(--color-line);
+}
+
+.usage td:last-child {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.usageBar {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-panel);
+}
+
+.usageBar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gradient-ai);
+}
+
+.statusCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  max-width: 260px;
+}

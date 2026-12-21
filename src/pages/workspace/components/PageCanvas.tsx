@@ -1,0 +1,89 @@
+import type { PDFDocumentProxy } from 'pdfjs-dist'
+import { useEffectEvent, useLayoutEffect, type RefObject } from 'react'
+import type { WorkspaceView } from '../../../app/searchParams'
+import { useElementWidth } from '../../../shared/hooks/useElementWidth'
+import { WORKSPACE_COPY } from '../constants/workspaceCopy'
+import { useVisiblePage } from '../hooks/useVisiblePage'
+import { sheetWidth } from '../utils/sheetWidth'
+import styles from '../WorkspacePage.module.css'
+import PageSlot from './PageSlot'
+
+export type PageCanvasProps = {
+  scrollRef: RefObject<HTMLDivElement | null>
+  view: WorkspaceView
+  pageCount: number
+  original: PDFDocumentProxy | null
+  translated: PDFDocumentProxy | null
+  /** Original page number → page number in the translated PDF. */
+  translatedPage: ReadonlyMap<number, number>
+  /** The first page's height ÷ width, for sheets not drawn yet. */
+  aspect: number | null
+  zoom: number
+  /** The current page, kept in view when the layout changes. */
+  page: number
+  onPageInView: (page: number) => void
+  onRestore: (page: number) => void
+}
+
+/**
+ * The pages on the canvas, one row per original page. Split view puts the
+ * original and its translation in the same row, so both scroll together.
+ */
+const PageCanvas = ({
+  scrollRef,
+  view,
+  pageCount,
+  original,
+  translated,
+  translatedPage,
+  aspect,
+  zoom,
+  page,
+  onPageInView,
+  onRestore,
+}: PageCanvasProps) => {
+  const canvasWidth = useElementWidth(scrollRef)
+  const width = sheetWidth(canvasWidth, view === 'split' ? 2 : 1, zoom)
+  const pages = Array.from({ length: pageCount }, (_, index) => index + 1)
+  const showOriginal = view !== 'translated'
+  const showTranslated = view !== 'original'
+
+  useVisiblePage(scrollRef, pageCount, onPageInView)
+
+  // Opens at the URL's page, and keeps the current page in view when zoom, the view or the page shape changes.
+  const restore = useEffectEvent(() => onRestore(page))
+  useLayoutEffect(() => {
+    restore()
+  }, [width, view, aspect])
+
+  return (
+    <div ref={scrollRef} className={styles.canvas} tabIndex={0} role="region" aria-label={WORKSPACE_COPY.pages}>
+      {pages.map((number) => (
+        <div key={number} className={styles.pageRow} data-page={number}>
+          {showOriginal ? (
+            <PageSlot
+              document={original}
+              pageNumber={number}
+              width={width}
+              aspect={aspect}
+              label={WORKSPACE_COPY.originalPage(number)}
+              pill={number}
+            />
+          ) : null}
+          {showTranslated ? (
+            <PageSlot
+              document={translated}
+              pageNumber={translatedPage.get(number) ?? null}
+              width={width}
+              aspect={aspect}
+              label={WORKSPACE_COPY.translatedPage(number)}
+              pill={number}
+            />
+          ) : null}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export default PageCanvas

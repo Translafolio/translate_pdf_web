@@ -1,0 +1,226 @@
+.page {
+  container-type: inline-size;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.main,
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* 2/3 main + 1/3 aside when there is room (PLAN.md §4.3) */
+@container (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    align-items: start;
+  }
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.periodSelect {
+  width: 150px;
+}
+
+/* Quick actions (image 0, restyled light) */
+.quickGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (max-width: 520px) {
+  .quickGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.quickAction {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-xs), var(--highlight-inset);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.quickAction:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md), var(--highlight-inset);
+}
+
+.quickIcon {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+}
+
+.quickIcon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.quickIcon[data-tint='ai'] { background: var(--gradient-ai); color: #fff; }
+.quickIcon[data-tint='mint'] { background: var(--tint-mint-bg); color: var(--tint-mint-fg); }
+.quickIcon[data-tint='sand'] { background: var(--tint-sand-bg); color: var(--tint-sand-fg); }
+.quickIcon[data-tint='lavender'] { background: var(--tint-lavender-bg); color: var(--tint-lavender-fg); }
+
+.quickTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-strong);
+  font-weight: var(--weight-semibold);
+}
+
+.quickText {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Recent documents */
+.recentRow {
+  display: grid;
+  /* About four cards across; more scroll sideways. */
+  grid-auto-columns: minmax(168px, calc((100% - 3 * var(--space-3)) / 4));
+  grid-auto-flow: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 2px 2px var(--space-2);
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+}
+
+.recentCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-xs), var(--highlight-inset);
+  scroll-snap-align: start;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.recentCard:hover,
+.recentCard:focus-within {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md), var(--highlight-inset);
+}
+
+/* The page sits below the status chip, like a sheet in a tray. */
+.recentThumbnail {
+  align-items: start;
+  padding: var(--space-8) var(--space-3) 0;
+}
+
+.recentThumbnail img {
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-xs);
+}
+
+.recentStatus {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  max-width: calc(100% - var(--space-6));
+}
+
+.recentName {
+  overflow: hidden;
+  padding-inline: var(--space-1);
+  color: var(--color-text-strong);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The whole card follows the name's link. */
+.recentName::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+}
+
+.recentName:focus-visible {
+  outline: none;
+}
+
+.recentCard:has(.recentName:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.recentTime {
+  padding-inline: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.panelLink {
+  color: var(--color-link);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.panelLink:hover {
+  text-decoration: underline;
+}
+
+.skeletonRow {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.skeletonStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.note {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}

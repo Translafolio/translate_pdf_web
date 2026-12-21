@@ -18,13 +18,21 @@ export type MenuProps = {
   trigger: ReactNode
   items: MenuItem[]
   align?: 'start' | 'center' | 'end'
+  /** Non-interactive content above the items, such as who is signed in. */
+  heading?: ReactNode
 }
 
-const Menu = ({ trigger, items, align = 'end' }: MenuProps) => (
+const Menu = ({ trigger, items, align = 'end', heading }: MenuProps) => (
   <DropdownMenu.Root>
     <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
     <DropdownMenu.Portal>
       <DropdownMenu.Content align={align} sideOffset={6} collisionPadding={12} className={styles.content}>
+        {heading ? (
+          <>
+            <DropdownMenu.Label className={styles.menuHeading}>{heading}</DropdownMenu.Label>
+            <DropdownMenu.Separator className={styles.separator} />
+          </>
+        ) : null}
         {items.map((item) => (
           <Fragment key={item.id}>
             {item.separatorBefore ? <DropdownMenu.Separator className={styles.separator} /> : null}

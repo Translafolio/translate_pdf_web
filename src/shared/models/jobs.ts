@@ -1,0 +1,41 @@
+import type { PdfFile, Run, RunOptions } from './api'
+
+/** Where a job's PDF comes from: a new upload, or a file the account already has. */
+export type JobSource = { kind: 'upload'; file: File } | { kind: 'stored'; file: PdfFile }
+
+export type JobFailure = {
+  message: string
+  /** The fix is in the model settings, so the toast links there. */
+  needsSettings: boolean
+}
+
+/** One translation the user started, shown as a toast until dismissed (PLAN.md §5.2). */
+export type Job = {
+  id: string
+  fileName: string
+  fileId: string | null
+  /** Null for jobs restored after a reload: only their run is known. */
+  source: JobSource | null
+  options: RunOptions | null
+  /** Bytes sent so far, while the PDF uploads. */
+  upload: { loaded: number; total: number } | null
+  run: Run | null
+  /** A follower reads the run's events until its stream ends. */
+  following: boolean
+  /** Why uploading or starting the run failed. A failed run carries its own error. */
+  failure: JobFailure | null
+  /** A problem that doesn't end the job, such as a download that failed. */
+  notice: string | null
+  collapsed: boolean
+}
+
+export type JobStage =
+  | 'uploading'
+  | 'starting'
+  | 'queued'
+  | 'running'
+  | 'updating'
+  | 'completed'
+  | 'failed'
+  | 'canceled'
+  | 'error'

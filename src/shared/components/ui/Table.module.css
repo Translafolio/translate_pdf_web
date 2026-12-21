@@ -1,6 +1,11 @@
 .wrapper {
-  container-type: inline-size;
+  container: table / inline-size;
   min-width: 0;
+}
+
+/* Fewer columns fit a narrower container before turning into cards. */
+.wrapper[data-density='compact'] {
+  container-name: table-compact;
 }
 
 .table {
@@ -51,8 +56,66 @@
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
-/* Narrow containers: each row becomes a card, cells show their header. */
-@container (max-width: 640px) {
+/* Narrow containers: each row becomes a card, cells show their header.
+   The same rules apply at two widths; a comma list of containers isn't supported everywhere yet. */
+@container table (max-width: 640px) {
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-card);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .table td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    height: auto;
+    padding: 0;
+    border: 0;
+    grid-column: 1 / -1;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+
+  .table td[data-primary='true'] {
+    grid-column: 1;
+    font-size: var(--text-base);
+  }
+
+  .table td[data-primary='true']::before,
+  .table td[data-actions='true']::before {
+    content: none;
+  }
+
+  .table td[data-actions='true'] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@container table-compact (max-width: 420px) {
   .table thead {
     position: absolute;
     width: 1px;

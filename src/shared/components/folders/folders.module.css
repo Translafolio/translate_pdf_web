@@ -1,0 +1,68 @@
+.moveForm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.moveForm > :first-child {
+  align-self: stretch;
+}
+
+.folderRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.folderRow > a {
+  flex: 1;
+  min-width: 0;
+  padding-inline-end: 40px;
+}
+
+.folderName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folderMenu {
+  position: absolute;
+  inset-inline-end: var(--space-1);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.folderRow:hover .folderMenu,
+.folderRow:focus-within .folderMenu,
+.folderMenu:has([data-state='open']) {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .folderMenu {
+    opacity: 1;
+  }
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.folderRow:hover .count,
+.folderRow:focus-within .count {
+  visibility: hidden;
+}
+
+@media (hover: none) {
+  .count {
+    visibility: hidden;
+  }
+}
+
+.addButton {
+  margin-inline-start: auto;
+}

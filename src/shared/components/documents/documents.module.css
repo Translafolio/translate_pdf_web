@@ -1,0 +1,155 @@
+/* Status chip progress */
+.chipProgress {
+  display: inline-block;
+  width: 32px;
+  height: 4px;
+  margin-inline-start: 2px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.7);
+}
+
+.chipProgressFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentcolor;
+  transition: width var(--dur-slow) var(--ease-out);
+}
+
+/* Table cells */
+.nameCell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.fileIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+
+.fileIcon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.nameLink {
+  overflow: hidden;
+  color: var(--color-text-strong);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nameLink:hover {
+  color: var(--color-link);
+  text-decoration: underline;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Thumbnails */
+.thumbnail {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-canvas);
+  color: var(--ink-300);
+}
+
+.thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.thumbnail > svg {
+  width: 28px;
+  height: 28px;
+}
+
+.thumbnailSkeleton {
+  position: absolute;
+  inset: 0;
+}
+
+/* Drop anywhere */
+.dropArea {
+  position: relative;
+  min-height: 100%;
+}
+
+.dropOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-content: center;
+  gap: var(--space-2);
+  border: 2px dashed var(--brand-400);
+  border-radius: var(--radius-lg);
+  background: rgb(241 242 246 / 0.88);
+  backdrop-filter: blur(4px);
+  text-align: center;
+  pointer-events: none;
+  animation: drop-in var(--dur-base) var(--ease-out);
+}
+
+.dropOverlay svg {
+  justify-self: center;
+  width: 32px;
+  height: 32px;
+  color: var(--brand-500);
+}
+
+.dropTitle {
+  color: var(--color-text-strong);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.dropText {
+  color: var(--color-text-muted);
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Why a run failed, under its status */
+.failureReason {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  color: var(--danger-fg);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.failureLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-strong);
+  font-weight: var(--weight-medium);
+}

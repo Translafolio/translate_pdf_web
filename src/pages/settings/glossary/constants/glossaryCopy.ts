@@ -1,0 +1,77 @@
+export const GLOSSARY_COPY = {
+  title: 'Glossary',
+  description: 'Series and the terms they should always translate the same way.',
+  sharedTitle: 'Shared with everyone on this server',
+  sharedNote:
+    'Series and terms are used by every account. Saved entries cannot be listed or removed here yet, so check the spelling before saving.',
+  seriesTitle: 'Add a series',
+  seriesText: 'Register a title, or add other names it is known by. Pick the series when you translate to use its glossary.',
+  seriesName: 'Title',
+  seriesNameHint: 'As it appears on the cover, e.g. One Piece.',
+  aliases: 'Other titles',
+  aliasesHint: 'Translated or alternative titles. They are added to the ones already known.',
+  alias: (index: number) => `Other title ${index}`,
+  addAlias: 'Add title',
+  removeAlias: (index: number) => `Remove other title ${index}`,
+  saveSeries: 'Save series',
+  seriesSaved: (title: string) => `“${title}” was saved.`,
+  termTitle: 'Add a term',
+  termText: 'A name or word and how it is translated in each language. Later runs of the series use it.',
+  termSeries: 'Series',
+  termSeriesHint: 'An unknown series is registered.',
+  sourceLanguage: 'Source language',
+  sourceTerm: 'Term',
+  sourceTermHint: 'Exactly as it is written in the source, e.g. エルバフ.',
+  kind: 'Kind',
+  translations: 'Translations',
+  translationsHint: 'One per target language.',
+  targetLanguage: (index: number) => `Target language ${index}`,
+  translation: (index: number) => `Translation ${index}`,
+  addTranslation: 'Add translation',
+  removeTranslation: (index: number) => `Remove translation ${index}`,
+  saveTerm: 'Save term',
+  termSaved: (term: string) => `“${term}” was saved. Later runs of the series will use it.`,
+  saveFailed: 'Could not save',
+  languagesLoading: 'Loading languages…',
+  languagePlaceholder: 'Choose a language',
+  languagesFailed: 'Could not load the languages',
+  retry: 'Retry',
+  savedTitle: 'Saved on this device',
+  savedText: 'What you saved from this browser, so you can reuse the exact series titles.',
+  savedSeries: 'Series',
+  savedSeriesEmpty: 'No series saved yet.',
+  savedTerms: 'Terms',
+  savedTermsEmpty: 'No terms saved yet.',
+  savedTermMeta: (series: string, languages: number) =>
+    `${series} · ${languages} ${languages === 1 ? 'translation' : 'translations'}`,
+} as const
+
+export const GLOSSARY_ERRORS = {
+  titleRequired: 'Enter the title.',
+  titleTooLong: 'Use 255 characters or fewer.',
+  aliasRequired: 'Enter the title or remove this row.',
+  aliasTooLong: 'Use 255 characters or fewer.',
+  tooManyAliases: 'Add up to 50 titles at a time.',
+  seriesRequired: 'Enter the series.',
+  languageRequired: 'Choose a language.',
+  termRequired: 'Enter the term.',
+  termTooLong: 'Use 255 characters or fewer.',
+  translationRequired: 'Enter the translation.',
+  translationTooLong: 'Use 255 characters or fewer.',
+  translationsRequired: 'Add at least one translation.',
+  tooManyTranslations: 'Add up to 60 translations.',
+  duplicateLanguage: 'This language is already used above.',
+} as const
+
+export const TERM_KINDS = [
+  { value: 'character', label: 'Character' },
+  { value: 'place', label: 'Place' },
+  { value: 'organization', label: 'Organization' },
+  { value: 'technique', label: 'Technique' },
+  { value: 'item', label: 'Item' },
+  { value: 'other', label: 'Other' },
+] as const
+
+/** openapi.yaml: Series.aliases maxItems, GlossaryTerm.translations maxProperties. */
+export const MAX_ALIASES = 50
+export const MAX_TRANSLATIONS = 60

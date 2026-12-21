@@ -1,0 +1,30 @@
+/**
+ * TanStack Query keys. Nested under a few roots so one invalidation reaches
+ * every view of the same data: invalidating `files` refreshes the documents
+ * list, the dashboard and the storage gauge together.
+ */
+import type { FileRunState } from '../../models/api'
+
+/** The filters of a file list, normalized so equal filters share a cache entry. */
+export type FileQuery = { q?: string; status?: FileRunState[] }
+
+export const queryKeys = {
+  currentUser: ['users', 'me'] as const,
+  files: ['files'] as const,
+  filePages: (query: FileQuery, pageSize: number) => ['files', 'pages', query, pageSize] as const,
+  /** Every file, for pickers and the storage page. */
+  allFiles: ['files', 'all'] as const,
+  storageUsage: ['files', 'usage'] as const,
+  file: (fileId: string) => ['files', 'detail', fileId] as const,
+  runs: ['runs'] as const,
+  recentRuns: ['runs', 'recent'] as const,
+  fileRuns: (fileId: string) => ['runs', 'file', fileId] as const,
+  pageBlocks: (runId: string, page: number) => ['runs', 'blocks', runId, page] as const,
+  languages: ['languages'] as const,
+  llmSettings: ['llm-settings'] as const,
+  credentials: ['llm-credentials'] as const,
+  knownModels: (provider: string) => ['llm-models', provider] as const,
+  thumbnail: (fileId: string) => ['thumbnail', fileId] as const,
+  /** Series and terms saved from this browser; the API has no list for them. */
+  savedGlossary: (userId: string) => ['glossary', 'saved', userId] as const,
+}

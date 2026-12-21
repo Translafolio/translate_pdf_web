@@ -21,12 +21,14 @@ export type TableProps<Row> = {
   columns: TableColumn<Row>[]
   rows: Row[]
   getRowKey: (row: Row) => string
+  /** Compact tables have few columns, so they stay tables in narrower containers. */
+  density?: 'regular' | 'compact'
   className?: string
 }
 
 /** A data table that becomes a list of cards when its container is narrow. */
-const Table = <Row,>({ caption, columns, rows, getRowKey, className }: TableProps<Row>) => (
-  <div className={cx(styles.wrapper, className)}>
+const Table = <Row,>({ caption, columns, rows, getRowKey, density = 'regular', className }: TableProps<Row>) => (
+  <div className={cx(styles.wrapper, className)} data-density={density}>
     <table className={styles.table}>
       <caption className="visually-hidden">{caption}</caption>
       <thead>

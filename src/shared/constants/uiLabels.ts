@@ -11,4 +11,7 @@ export const UI_LABELS = {
   dropzoneOrMultiple: 'or drag them here',
   dismiss: 'Dismiss',
   moreActions: 'More actions',
+  searchIn: (label: string) => `Search ${label.toLowerCase()}`,
+  noMatches: 'No matches',
+  suggestions: (label: string) => `${label} suggestions`,
 } as const

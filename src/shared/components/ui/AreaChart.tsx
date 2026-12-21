@@ -18,6 +18,9 @@ export type AreaChartProps = {
 
 type Point = { x: number; y: number }
 
+/** About this many x-axis labels fit; the others stay as empty slots. */
+const MAX_X_LABELS = 7
+
 const niceMax = (value: number) => {
   if (value <= 0) return 1
   const magnitude = 10 ** Math.floor(Math.log10(value))
@@ -59,6 +62,7 @@ const AreaChart = ({
   }))
   const line = smoothPath(points)
   const area = points.length > 0 ? `${line} L 100 100 L 0 100 Z` : ''
+  const labelStep = Math.max(1, Math.ceil(data.length / MAX_X_LABELS))
   const highlightIndex = data.findIndex((datum) => datum.id === highlightId)
   const activeIndex = hoverIndex ?? (highlightIndex >= 0 ? highlightIndex : null)
   const activePoint = activeIndex === null ? null : points[activeIndex]
@@ -106,8 +110,8 @@ const AreaChart = ({
           ) : null}
         </div>
         <div className={styles.xAxis}>
-          {data.map((datum) => (
-            <span key={datum.id}>{datum.label}</span>
+          {data.map((datum, index) => (
+            <span key={datum.id}>{index % labelStep === 0 || index === data.length - 1 ? datum.label : ''}</span>
           ))}
         </div>
       </div>

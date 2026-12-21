@@ -91,10 +91,22 @@
   margin-top: var(--space-3);
 }
 
-.dismiss {
+.toast[data-controls='true'] {
+  padding-inline-end: 84px;
+}
+
+/* The corner controls only sit beside the title row. */
+.toast[data-controls='true'] .body,
+.toast[data-controls='true'] .actions {
+  margin-inline-end: calc(var(--space-4) - 84px);
+}
+
+.controls {
   position: absolute;
   top: var(--space-3);
   right: var(--space-3);
+  display: flex;
+  gap: 2px;
 }
 
 @keyframes toast-in {

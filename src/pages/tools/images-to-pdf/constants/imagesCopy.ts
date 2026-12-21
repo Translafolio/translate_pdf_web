@@ -1,0 +1,36 @@
+export const IMAGES_COPY = {
+  title: 'Images to PDF',
+  description: 'Import, arrange and combine images into one PDF.',
+  previewNote: 'Preview: arranging works, but the PDF itself is created once the server supports it.',
+  images: 'Images',
+  add: 'Add images',
+  dropTitle: 'Drop images here',
+  dropText: 'PNG, JPEG or WebP. Add as many as you like.',
+  empty: 'No images yet.',
+  moveUp: (name: string) => `Move ${name} up`,
+  moveDown: (name: string) => `Move ${name} down`,
+  rotate: (name: string) => `Rotate ${name}`,
+  remove: (name: string) => `Remove ${name}`,
+  select: (name: string, index: number) => `Page ${index}: ${name}`,
+  page: 'Page preview',
+  pageOf: (index: number, count: number) => `Page ${index} of ${count}`,
+  rotateSelected: 'Rotate',
+  settings: 'Page setup',
+  size: 'Page size',
+  orientation: 'Orientation',
+  portrait: 'Portrait',
+  landscape: 'Landscape',
+  margin: 'Margin',
+  margins: { none: 'None', small: 'Small', large: 'Large' },
+  create: 'Create PDF',
+  createTranslate: 'Create & translate',
+  creating: 'Creating…',
+  created: (count: number) =>
+    `Preview complete: ${count} ${count === 1 ? 'page was' : 'pages were'} arranged. Creating the PDF file arrives with server support.`,
+} as const
+
+export const PAGE_SIZES = [
+  { value: 'a4', label: 'A4 (210 × 297 mm)', aspect: 297 / 210 },
+  { value: 'letter', label: 'Letter (8.5 × 11 in)', aspect: 11 / 8.5 },
+  { value: 'legal', label: 'Legal (8.5 × 14 in)', aspect: 14 / 8.5 },
+] as const

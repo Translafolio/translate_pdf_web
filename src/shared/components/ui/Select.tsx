@@ -4,12 +4,18 @@ import { useId } from 'react'
 import { cx } from '../../utils/cx'
 import styles from './Field.module.css'
 import overlay from './overlay.module.css'
+import SearchSelect from './SearchSelect'
 
 export type SelectOption = {
   value: string
   label: string
+  /** A line under the label in the list, such as what the option is good for. */
+  description?: string
   disabled?: boolean
 }
+
+/** Longer lists open with a search field. */
+const SEARCH_THRESHOLD = 8
 
 export type SelectProps = {
   label: string
@@ -22,9 +28,15 @@ export type SelectProps = {
   error?: string
   disabled?: boolean
   className?: string
+  /** Always open with a search field, however short the list. */
+  searchable?: boolean
 }
 
-const Select = ({
+const Select = ({ searchable = false, ...props }: SelectProps) =>
+  searchable || props.options.length > SEARCH_THRESHOLD ? <SearchSelect {...props} /> : <ListSelect {...props} />
+
+/** A short list, picked from directly. */
+const ListSelect = ({
   label,
   hideLabel = false,
   options,
@@ -71,7 +83,12 @@ const Select = ({
                   disabled={option.disabled}
                   className={overlay.item}
                 >
-                  <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>
+                  <span className={overlay.itemBody}>
+                    <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>
+                    {option.description ? (
+                      <span className={overlay.itemDescription}>{option.description}</span>
+                    ) : null}
+                  </span>
                   <RadixSelect.ItemIndicator className={overlay.itemIndicator}>
                     <Check />
                   </RadixSelect.ItemIndicator>
