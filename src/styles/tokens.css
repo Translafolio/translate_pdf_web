@@ -1,0 +1,139 @@
+/*
+ * Design tokens. Values and contrast ratios are documented in PLAN.md §3.
+ * Components use the semantic tokens (--color-*), so a dark theme only has to
+ * redefine that layer.
+ */
+:root {
+  /* Brand: periwinkle */
+  --brand-50: #f3f5fe;
+  --brand-100: #e7ecfd;
+  --brand-200: #cbd5fa;
+  --brand-300: #adbff6;
+  --brand-400: #9cb4f6;
+  --brand-500: #7389ed;
+  --brand-600: #5468d8;
+  --brand-700: #4a5dcb;
+  --brand-800: #3f51b5;
+
+  /* Warm accent */
+  --peach-400: #f0a866;
+  --peach-300: #e4a872;
+  --coral-400: #de8a96;
+  --pink-400: #d87eae;
+  --highlight: #f6dcc6;
+  --gradient-ai-soft: linear-gradient(135deg, #f0a866, #de8a96 55%, #d87eae);
+  --gradient-ai: linear-gradient(135deg, #e8914f, #d46a7c 50%, #c45e98);
+  /* For white text: every stop is at least 4.6:1. --gradient-ai is for a centered glyph only. */
+  --gradient-ai-strong: linear-gradient(135deg, #c2513f, #b94a5c 50%, #a8447f);
+
+  /* Neutrals */
+  --ink-900: #282c2c;
+  --ink-700: #3b3f40;
+  --ink-600: #585c5c;
+  --ink-500: #666973;
+  --ink-300: #c9cbd2;
+  --line: #e9ebf0;
+
+  /* Status: text / background / dot */
+  --info-fg: #4a5dcb;
+  --info-bg: #e7ecfd;
+  --info-dot: #7389ed;
+  --success-fg: #34732a;
+  --success-bg: #e6f6e1;
+  --success-dot: #9cd88a;
+  --warning-fg: #9a5b22;
+  --warning-bg: #fdf1e6;
+  --warning-dot: #e4a872;
+  --neutral-fg: #5e616b;
+  --neutral-bg: #eff0f4;
+  --neutral-dot: #c9cbd2;
+  --danger-fg: #b42339;
+  --danger-bg: #fdecee;
+  --danger-dot: #de3048;
+
+  /* Pastel tints: background / text */
+  --tint-sage-bg: #dce8e4;
+  --tint-sage-fg: #46574f;
+  --tint-mint-bg: #e8f8e4;
+  --tint-mint-fg: #3e6b34;
+  --tint-sand-bg: #ece4de;
+  --tint-sand-fg: #6b5646;
+  --tint-lavender-bg: #e7ecfd;
+  --tint-lavender-fg: #4a5dcb;
+  --tint-blush-bg: #fbe8ec;
+  --tint-blush-fg: #9c3a55;
+
+  /* Semantic layer */
+  --color-text: var(--ink-600);
+  --color-text-strong: var(--ink-900);
+  --color-text-muted: var(--ink-500);
+  --color-text-disabled: var(--ink-300);
+  --color-link: var(--brand-700);
+  --color-accent: var(--brand-500);
+  --color-primary: var(--brand-600);
+  --color-primary-hover: var(--brand-700);
+  --color-primary-active: var(--brand-800);
+  --color-line: var(--line);
+  --color-surface-backdrop: #b2c2f8;
+  --color-surface-canvas: #f1f2f6;
+  --color-surface-panel: #f6f8fa;
+  --color-surface-card: #ffffff;
+  --color-surface-hover: var(--brand-50);
+  --color-surface-selected: var(--brand-100);
+  --color-surface-glass: rgb(255 255 255 / 0.35);
+  --color-surface-inverse: #3c3c40;
+  --color-text-on-inverse: #ffffff;
+
+  /* Radius: inner = outer − padding */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  /* Elevation: brand-tinted, diffuse */
+  --shadow-xs: 0 1px 2px rgb(40 52 110 / 0.06);
+  --shadow-sm: 0 2px 8px -2px rgb(60 80 170 / 0.1);
+  --shadow-md: 0 8px 24px -8px rgb(60 80 170 / 0.18);
+  --shadow-lg: 0 24px 56px -16px rgb(60 80 170 / 0.28);
+  --highlight-inset: inset 0 1px 0 rgb(255 255 255 / 0.8);
+  --focus-ring: 0 0 0 2px #fff, 0 0 0 4px var(--brand-500);
+
+  /* Spacing: 4px base */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Type */
+  --font-sans: "Outfit Variable", "Outfit", system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bubble: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 280ms;
+
+  /* Layers */
+  --z-dropdown: 40;
+  --z-overlay: 50;
+  --z-toast: 60;
+  --z-tooltip: 70;
+}

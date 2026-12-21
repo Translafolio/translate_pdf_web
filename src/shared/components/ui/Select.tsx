@@ -1,0 +1,98 @@
+import * as RadixSelect from '@radix-ui/react-select'
+import { Check, ChevronDown } from 'lucide-react'
+import { useId } from 'react'
+import { cx } from '../../utils/cx'
+import styles from './Field.module.css'
+import overlay from './overlay.module.css'
+
+export type SelectOption = {
+  value: string
+  label: string
+  disabled?: boolean
+}
+
+export type SelectProps = {
+  label: string
+  hideLabel?: boolean
+  options: SelectOption[]
+  value?: string
+  onValueChange: (value: string) => void
+  placeholder?: string
+  hint?: string
+  error?: string
+  disabled?: boolean
+  className?: string
+}
+
+const Select = ({
+  label,
+  hideLabel = false,
+  options,
+  value,
+  onValueChange,
+  placeholder,
+  hint,
+  error,
+  disabled,
+  className,
+}: SelectProps) => {
+  const triggerId = useId()
+  const hintId = `${triggerId}-hint`
+  const errorId = `${triggerId}-error`
+  const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined
+
+  return (
+    <div className={cx(styles.field, className)}>
+      <label htmlFor={triggerId} className={cx(styles.label, hideLabel && 'visually-hidden')}>
+        {label}
+      </label>
+      <RadixSelect.Root value={value} onValueChange={onValueChange} disabled={disabled}>
+        <RadixSelect.Trigger
+          id={triggerId}
+          className={cx(styles.control, styles.selectTrigger)}
+          data-invalid={Boolean(error)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+        >
+          <span className={styles.selectValue}>
+            <RadixSelect.Value placeholder={placeholder} />
+          </span>
+          <RadixSelect.Icon className={styles.adornment}>
+            <ChevronDown />
+          </RadixSelect.Icon>
+        </RadixSelect.Trigger>
+        <RadixSelect.Portal>
+          <RadixSelect.Content position="popper" sideOffset={6} className={cx(overlay.content, overlay.selectContent)}>
+            <RadixSelect.Viewport className={overlay.selectViewport}>
+              {options.map((option) => (
+                <RadixSelect.Item
+                  key={option.value}
+                  value={option.value}
+                  disabled={option.disabled}
+                  className={overlay.item}
+                >
+                  <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>
+                  <RadixSelect.ItemIndicator className={overlay.itemIndicator}>
+                    <Check />
+                  </RadixSelect.ItemIndicator>
+                </RadixSelect.Item>
+              ))}
+            </RadixSelect.Viewport>
+          </RadixSelect.Content>
+        </RadixSelect.Portal>
+      </RadixSelect.Root>
+      {hint ? (
+        <p id={hintId} className={styles.hint}>
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={errorId} className={styles.error}>
+          {error}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+export default Select

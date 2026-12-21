@@ -1,0 +1,38 @@
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border-radius: 50%;
+  font-size: calc(var(--avatar-size) * 0.42);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  text-transform: uppercase;
+  position: relative;
+}
+
+.sm { --avatar-size: 24px; }
+.md { --avatar-size: 36px; }
+.lg { --avatar-size: 48px; }
+
+.sage { background: var(--tint-sage-bg); color: var(--tint-sage-fg); }
+.mint { background: var(--tint-mint-bg); color: var(--tint-mint-fg); }
+.sand { background: var(--tint-sand-bg); color: var(--tint-sand-fg); }
+.lavender { background: var(--tint-lavender-bg); color: var(--tint-lavender-fg); }
+.blush { background: var(--tint-blush-bg); color: var(--tint-blush-fg); }
+
+.badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 28%;
+  height: 28%;
+  min-width: 7px;
+  min-height: 7px;
+  border: 2px solid var(--color-surface-card);
+  border-radius: 50%;
+  background: var(--danger-dot);
+  box-sizing: content-box;
+  translate: 20% -10%;
+}

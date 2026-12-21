@@ -1,0 +1,107 @@
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--color-surface-canvas);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: var(--weight-medium);
+  box-shadow: inset 0 -1px 0 var(--color-line);
+}
+
+.skeleton {
+  display: block;
+  border-radius: var(--radius-xs);
+  background: linear-gradient(90deg, #eceef3 0%, #f6f7fa 40%, #eceef3 80%) 0 0 / 300% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-10) var(--space-6);
+  text-align: center;
+}
+
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--space-1);
+  border-radius: 22px;
+  background: var(--color-surface-card);
+  color: var(--color-accent);
+  box-shadow: var(--shadow-md), var(--highlight-inset);
+}
+
+.emptyIcon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.emptyTitle {
+  font-size: var(--text-md);
+}
+
+.emptyDescription {
+  max-width: 36ch;
+  color: var(--color-text-muted);
+}
+
+.emptyAction {
+  margin-top: var(--space-2);
+}
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+}
+
+.alertIcon {
+  display: inline-flex;
+  padding-top: 1px;
+}
+
+.alertIcon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.alertBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.alertTitle {
+  font-weight: var(--weight-semibold);
+}
+
+.alertText {
+  color: var(--color-text-strong);
+}
+
+.alertAction {
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.alert.info { background: var(--info-bg); color: var(--info-fg); }
+.alert.success { background: var(--success-bg); color: var(--success-fg); }
+.alert.warning { background: var(--warning-bg); color: var(--warning-fg); }
+.alert.danger { background: var(--danger-bg); color: var(--danger-fg); }

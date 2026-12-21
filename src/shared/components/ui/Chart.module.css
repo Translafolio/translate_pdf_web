@@ -1,0 +1,254 @@
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* Gauge */
+.gauge {
+  position: relative;
+  width: min(100%, 260px);
+  margin-inline: auto;
+}
+
+.gaugeTrack {
+  stroke: var(--color-line);
+}
+
+.gaugeCenter {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.gaugeValue {
+  color: var(--color-text-strong);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.gaugeCaption {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-xs), var(--highlight-inset);
+  list-style: none;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.legendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.legendValue {
+  margin-inline-start: auto;
+  color: var(--color-text-strong);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bar chart */
+.bars {
+  display: grid;
+  grid-template-columns: repeat(var(--bar-count), 1fr);
+  height: var(--chart-height, 200px);
+}
+
+.barColumn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.barPlot {
+  position: relative;
+  flex: 1;
+  margin-inline: 6px;
+  border-inline-end: 1px dotted var(--ink-300);
+}
+
+.barColumn:first-child .barPlot {
+  border-inline-start: 1px dotted var(--ink-300);
+}
+
+.barLine {
+  position: absolute;
+  inset-inline: 4px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-inverse);
+}
+
+.barFill {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, var(--brand-500) 0%, var(--brand-400) 35%, rgb(156 180 246 / 0.08) 100%);
+  box-shadow: inset 0 3px 0 var(--brand-600);
+}
+
+.barValue {
+  position: absolute;
+  inset-inline: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  translate: 0 -100%;
+  padding-bottom: 6px;
+}
+
+.barColumn[data-highlighted='true'] .barValue {
+  color: var(--color-text-strong);
+  font-weight: var(--weight-semibold);
+}
+
+.barLabel {
+  padding-top: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.barColumn[data-highlighted='true'] .barLabel {
+  color: var(--color-text-strong);
+  font-weight: var(--weight-medium);
+}
+
+/* Area chart */
+.area {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 var(--space-3);
+}
+
+.yAxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--chart-height, 200px);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Zero-height labels center on their grid line. */
+.yAxis > span {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 0;
+}
+
+.plot {
+  position: relative;
+  height: var(--chart-height, 200px);
+  touch-action: pan-y;
+}
+
+.gridLines {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.gridLine {
+  border-top: 1px dotted var(--ink-300);
+}
+
+.plotSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.areaLine {
+  fill: none;
+  stroke: var(--brand-500);
+  stroke-width: 2.5;
+}
+
+.guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-inline-start: 1.5px dashed var(--ink-300);
+  translate: -50% 0;
+}
+
+.point {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--color-surface-inverse);
+  box-shadow: var(--shadow-sm);
+  translate: -50% -50%;
+  transition: left var(--dur-base) var(--ease-out), top var(--dur-base) var(--ease-out);
+}
+
+.bubble {
+  position: absolute;
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-on-inverse);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  translate: -50% calc(-100% - 14px);
+  transition: left var(--dur-base) var(--ease-out), top var(--dur-base) var(--ease-out);
+}
+
+.bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  rotate: 45deg;
+  translate: -50% 0;
+}
+
+.xAxis {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  padding-top: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
