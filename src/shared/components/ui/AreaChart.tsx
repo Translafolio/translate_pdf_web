@@ -66,7 +66,11 @@ const AreaChart = ({
   const highlightIndex = data.findIndex((datum) => datum.id === highlightId)
   const activeIndex = hoverIndex ?? (highlightIndex >= 0 ? highlightIndex : null)
   const activePoint = activeIndex === null ? null : points[activeIndex]
-  const tickValues = Array.from({ length: ticks + 1 }, (_, index) => Math.round((yMax / ticks) * (ticks - index)))
+  // Whole numbers: a low maximum has fewer of them than grid lines.
+  const tickCount = Math.max(1, Math.min(ticks, Math.floor(yMax)))
+  const tickValues = Array.from({ length: tickCount + 1 }, (_, index) =>
+    Math.round((yMax / tickCount) * (tickCount - index)),
+  )
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (data.length === 0) return
