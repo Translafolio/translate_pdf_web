@@ -432,7 +432,13 @@ export interface paths {
         get: operations["getTextExtraction"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete a text extraction and its text
+         * @description The file and its other extractions stay, and so does the token usage. What was read
+         *     also stays in your cache, which only your own runs use, until you delete your account.
+         *     Refused while the extraction is queued or running (`run_active`).
+         */
+        delete: operations["deleteTextExtraction"];
         options?: never;
         head?: never;
         patch?: never;
@@ -496,7 +502,7 @@ export interface paths {
         /**
          * Get the text that was read, in page order
          * @description Answers 409 until the extraction completes (`result_not_ready`). The text is kept
-         *     until you delete the file.
+         *     until you delete the extraction or the file.
          */
         get: operations["listExtractedPages"];
         put?: never;
@@ -2457,6 +2463,29 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    deleteTextExtraction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                extraction_id: components["parameters"]["ExtractionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Text extraction deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     cancelTextExtraction: {

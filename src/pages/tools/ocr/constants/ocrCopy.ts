@@ -32,7 +32,7 @@ export const OCR_COPY = {
   recent: 'Recent extractions',
   recentFailed: "Couldn't load your recent extractions",
   recentEmpty: 'Nothing extracted yet',
-  recentEmptyText: 'The texts you extract stay here until you delete their document.',
+  recentEmptyText: 'The texts you extract stay here until you delete them or their document.',
   showMore: 'Show more',
   retry: 'Try again',
   unknownFile: 'Document',
@@ -66,7 +66,7 @@ export const EXTRACTION_COPY = {
   cancel: 'Cancel',
   cancelFailed: "Couldn't cancel",
   notFoundTitle: 'Text extraction not found',
-  notFoundText: 'Its document may have been deleted, or the link is wrong.',
+  notFoundText: 'It or its document may have been deleted, or the link is wrong.',
   backToOcr: 'Extract another text',
   loadFailed: "Couldn't load this text extraction",
   retry: 'Try again',
@@ -114,4 +114,13 @@ export const EXTRACTION_COPY = {
   emptyPage: 'No text on this page.',
   more: 'Load more pages',
   shown: (shown: number, total: number) => `Showing ${shown} of ${pages(total)}`,
+} as const
+
+export const DELETE_EXTRACTION_COPY = {
+  open: 'Delete',
+  title: 'Delete this extracted text?',
+  description: "The text will be removed from your account. Your document stays. This can't be undone.",
+  confirm: 'Delete text',
+  cancel: 'Keep it',
+  failed: "Couldn't delete the text",
 } as const

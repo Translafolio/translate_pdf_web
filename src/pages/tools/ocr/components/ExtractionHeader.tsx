@@ -8,6 +8,7 @@ import { EXTRACTION_COPY } from '../constants/ocrCopy'
 import styles from '../ExtractionPage.module.css'
 import { isExtractionSettled } from '../utils/extractionEvents'
 import { extractionStatus } from '../utils/extractionStatus'
+import DeleteExtractionDialog from './DeleteExtractionDialog'
 
 export type ExtractionHeaderProps = {
   extraction: TextExtraction
@@ -54,6 +55,7 @@ const ExtractionHeader = ({ extraction, file, canceling, onCancel }: ExtractionH
             <Languages aria-hidden="true" size={18} />
             {EXTRACTION_COPY.translate}
           </Link>
+          {isExtractionSettled(extraction) ? <DeleteExtractionDialog extractionId={extraction.id} /> : null}
         </div>
       </div>
     </header>
