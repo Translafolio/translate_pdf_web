@@ -8,10 +8,13 @@ export type PageNavigatorProps = {
   page: number
   pageCount: number
   onGoTo: (page: number) => void
+  /** Goes to the page shown before or after; null when there is none. */
+  onPrevious: (() => void) | null
+  onNext: (() => void) | null
 }
 
 /** `‹ [ 1 ] of 40 ›`. Typing a number and pressing Enter jumps there. */
-const PageNavigator = ({ page, pageCount, onGoTo }: PageNavigatorProps) => {
+const PageNavigator = ({ page, pageCount, onGoTo, onPrevious, onNext }: PageNavigatorProps) => {
   const [draft, setDraft] = useState<string | null>(null)
 
   const commit = (event?: FormEvent) => {
@@ -28,8 +31,8 @@ const PageNavigator = ({ page, pageCount, onGoTo }: PageNavigatorProps) => {
         variant="ghost"
         label={WORKSPACE_COPY.previousPage}
         icon={<ChevronLeft />}
-        disabled={page <= 1}
-        onClick={() => onGoTo(page - 1)}
+        disabled={onPrevious === null}
+        onClick={() => onPrevious?.()}
       />
       <input
         className={styles.pageInput}
@@ -46,8 +49,8 @@ const PageNavigator = ({ page, pageCount, onGoTo }: PageNavigatorProps) => {
         variant="ghost"
         label={WORKSPACE_COPY.nextPage}
         icon={<ChevronRight />}
-        disabled={page >= pageCount}
-        onClick={() => onGoTo(page + 1)}
+        disabled={onNext === null}
+        onClick={() => onNext?.()}
       />
     </form>
   )

@@ -8,6 +8,7 @@ import { useWorkspaceKeys } from '../hooks/useWorkspaceKeys'
 import { useWorkspaceState } from '../hooks/useWorkspaceState'
 import styles from '../WorkspacePage.module.css'
 import PageCanvas from './PageCanvas'
+import PartialRunBar from './PartialRunBar'
 import RunPanel from './RunPanel'
 import StatusBar from './StatusBar'
 import ThumbnailRail from './ThumbnailRail'
@@ -36,16 +37,16 @@ const Workspace = ({ file }: { file: PdfFile }) => {
   const scrollToPage = (page: number) => {
     scrollRef.current?.querySelector(`[data-page="${page}"]`)?.scrollIntoView({ block: 'start' })
   }
-  const goTo = (page: number) => {
-    const target = Math.min(Math.max(page, 1), pageCount)
-    state.setPage(target)
-    scrollToPage(target)
+  // A page that was hidden isn't there yet: the canvas scrolls to it once it is.
+  const goTo = (page: number) => scrollToPage(state.goTo(page))
+  const step = (direction: 1 | -1) => {
+    const target = state.neighbor(direction)
+    if (target !== null) goTo(target)
   }
 
-
   useWorkspaceKeys({
-    previousPage: () => goTo(state.page - 1),
-    nextPage: () => goTo(state.page + 1),
+    previousPage: () => step(-1),
+    nextPage: () => step(1),
     zoomIn: state.zoomIn,
     zoomOut: state.zoomOut,
   })
@@ -57,6 +58,7 @@ const Workspace = ({ file }: { file: PdfFile }) => {
         file={file}
         state={state}
         onGoTo={goTo}
+        onStep={step}
         panelOpen={panelOpen}
         onTogglePanel={() => setPanelChoice(!panelOpen)}
         onDownloadOriginal={(target) => void downloads.original(target)}
@@ -68,12 +70,20 @@ const Workspace = ({ file }: { file: PdfFile }) => {
         onRetryOpen={() => setAttempt(attempt + 1)}
         rendering={Boolean(run?.rendering) && state.view !== 'original'}
       />
+      {state.partial && state.view !== 'original' ? (
+        <PartialRunBar
+          translated={state.translatedPages}
+          pageCount={pageCount}
+          showAll={state.showAll}
+          onShowAllChange={state.setShowAll}
+        />
+      ) : null}
       <div className={styles.body} data-panel={panelOpen || undefined}>
-        <ThumbnailRail document={original} pageCount={pageCount} page={state.page} onSelect={goTo} />
+        <ThumbnailRail document={original} pageCount={pageCount} page={state.page} translated={state.partial ? state.translatedPages : null} onSelect={goTo} onStep={step} />
         <PageCanvas
           scrollRef={scrollRef}
           view={state.view}
-          pageCount={pageCount}
+          pages={state.pages}
           original={original}
           translated={translated}
           translatedPage={translatedPage}

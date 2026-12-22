@@ -53,8 +53,11 @@ const positiveInteger = (value: unknown, max: number): number | undefined => {
   return typeof number === 'number' && Number.isInteger(number) && number >= 1 && number <= max ? number : undefined
 }
 
-/** The workspace's view, page and zoom live in the URL (PLAN.md §4.1). */
-export type WorkspaceSearch = { view?: WorkspaceView; page?: number; zoom?: number; run?: string }
+/**
+ * The workspace's view, page and zoom live in the URL (PLAN.md §4.1). `all`
+ * also shows the pages that the shown run didn't translate.
+ */
+export type WorkspaceSearch = { view?: WorkspaceView; page?: number; zoom?: number; run?: string; all?: true }
 export const validateWorkspaceSearch = (search: Record<string, unknown>): WorkspaceSearch => {
   const zoom = positiveInteger(search.zoom, 1000)
   return {
@@ -62,6 +65,7 @@ export const validateWorkspaceSearch = (search: Record<string, unknown>): Worksp
     page: positiveInteger(search.page, 1500),
     zoom: zoom !== undefined && (ZOOM_LEVELS as readonly number[]).includes(zoom) ? zoom : undefined,
     run: nonEmptyString(search.run),
+    all: search.all === true ? true : undefined,
   }
 }
 

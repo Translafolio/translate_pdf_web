@@ -8,14 +8,15 @@ const THRESHOLDS = [0, 0.1, 0.25, 0.5, 0.75, 1]
  */
 export const useVisiblePage = (
   container: RefObject<HTMLElement | null>,
-  pageCount: number,
+  /** Identifies the rows, so new ones are watched too. */
+  rows: string,
   onPage: (page: number) => void,
 ) => {
   const report = useEffectEvent(onPage)
 
   useEffect(() => {
     const root = container.current
-    if (!root || pageCount === 0) return
+    if (!root || rows === '') return
     const ratios = new Map<number, number>()
     const observer = new IntersectionObserver(
       (entries) => {
@@ -38,5 +39,5 @@ export const useVisiblePage = (
     )
     for (const row of root.querySelectorAll('[data-page]')) observer.observe(row)
     return () => observer.disconnect()
-  }, [container, pageCount])
+  }, [container, rows])
 }

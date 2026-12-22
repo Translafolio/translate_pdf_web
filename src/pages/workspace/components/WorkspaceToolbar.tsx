@@ -17,6 +17,7 @@ export type WorkspaceToolbarProps = {
   file: PdfFile
   state: WorkspaceState
   onGoTo: (page: number) => void
+  onStep: (direction: 1 | -1) => void
   panelOpen: boolean
   onTogglePanel: () => void
   onDownloadOriginal: (file: PdfFile) => void
@@ -34,6 +35,7 @@ const WorkspaceToolbar = ({
   file,
   state,
   onGoTo,
+  onStep,
   panelOpen,
   onTogglePanel,
   onDownloadOriginal,
@@ -54,7 +56,13 @@ const WorkspaceToolbar = ({
       </span>
     </div>
     <ZoomControl state={state} />
-    <PageNavigator page={state.page} pageCount={file.page_count} onGoTo={onGoTo} />
+    <PageNavigator
+      page={state.page}
+      pageCount={file.page_count}
+      onGoTo={onGoTo}
+      onPrevious={state.neighbor(-1) === null ? null : () => onStep(-1)}
+      onNext={state.neighbor(1) === null ? null : () => onStep(1)}
+    />
     <SegmentedControl
       label={WORKSPACE_COPY.view}
       options={viewOptions(state.translatedRun !== null)}

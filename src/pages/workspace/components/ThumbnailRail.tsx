@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import PdfPage from '../../../shared/components/pdf/PdfPage'
@@ -14,14 +15,17 @@ export type ThumbnailRailProps = {
   document: PDFDocumentProxy | null
   pageCount: number
   page: number
+  /** The pages the shown run translated, to stand out; null when it translated all. */
+  translated: number[] | null
   onSelect: (page: number) => void
+  onStep: (direction: 1 | -1) => void
 }
 
 /**
  * Page thumbnails. Only the rows near the visible part are mounted, so a
  * long PDF stays light (PLAN.md §5.4).
  */
-const ThumbnailRail = ({ document, pageCount, page, onSelect }: ThumbnailRailProps) => {
+const ThumbnailRail = ({ document, pageCount, page, translated, onSelect, onStep }: ThumbnailRailProps) => {
   const list = useRef<HTMLDivElement>(null)
   const [scrollTop, setScrollTop] = useState(0)
   const [height, setHeight] = useState(0)
@@ -55,12 +59,17 @@ const ThumbnailRail = ({ document, pageCount, page, onSelect }: ThumbnailRailPro
   const last = Math.min(pageCount, Math.ceil((scrollTop + height) / ROW_HEIGHT) + OVERSCAN)
   const rows = last >= first ? Array.from({ length: last - first + 1 }, (_, index) => first + index) : []
 
+  const highlighted = new Set(translated)
+  const stateOf = (row: number) => {
+    if (!translated) return undefined
+    return highlighted.has(row) ? 'translated' : 'untranslated'
+  }
+
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const step = { ArrowUp: -1, ArrowDown: 1 }[event.key]
-    if (step === undefined) return
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
     event.preventDefault()
     event.stopPropagation()
-    onSelect(Math.min(Math.max(page + step, 1), pageCount))
+    onStep(event.key === 'ArrowUp' ? -1 : 1)
   }
 
   return (
@@ -79,7 +88,8 @@ const ThumbnailRail = ({ document, pageCount, page, onSelect }: ThumbnailRailPro
               data-thumb={row}
               className={styles.thumb}
               style={{ top: (row - 1) * ROW_HEIGHT, height: ROW_HEIGHT }}
-              aria-label={WORKSPACE_COPY.thumbnail(row)}
+              data-state={stateOf(row)}
+              aria-label={highlighted.has(row) ? WORKSPACE_COPY.thumbnailTranslated(row) : WORKSPACE_COPY.thumbnail(row)}
               aria-current={row === page ? 'page' : undefined}
               tabIndex={row === page ? 0 : -1}
               onClick={() => onSelect(row)}
@@ -95,7 +105,10 @@ const ThumbnailRail = ({ document, pageCount, page, onSelect }: ThumbnailRailPro
               ) : (
                 <span className={styles.thumbPlaceholder} />
               )}
-              <span className={styles.thumbNumber}>{row}</span>
+              <span className={styles.thumbNumber}>
+                {highlighted.has(row) ? <Check aria-hidden="true" size={12} strokeWidth={3} /> : null}
+                {row}
+              </span>
             </button>
           ))}
         </div>

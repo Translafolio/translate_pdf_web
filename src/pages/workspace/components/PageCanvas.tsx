@@ -11,7 +11,8 @@ import PageSlot from './PageSlot'
 export type PageCanvasProps = {
   scrollRef: RefObject<HTMLDivElement | null>
   view: WorkspaceView
-  pageCount: number
+  /** The pages to show, by their number in the original. */
+  pages: number[]
   original: PDFDocumentProxy | null
   translated: PDFDocumentProxy | null
   /** Original page number → page number in the translated PDF. */
@@ -26,13 +27,13 @@ export type PageCanvasProps = {
 }
 
 /**
- * The pages on the canvas, one row per original page. Split view puts the
+ * The pages on the canvas, one row per page shown. Split view puts the
  * original and its translation in the same row, so both scroll together.
  */
 const PageCanvas = ({
   scrollRef,
   view,
-  pageCount,
+  pages,
   original,
   translated,
   translatedPage,
@@ -44,17 +45,17 @@ const PageCanvas = ({
 }: PageCanvasProps) => {
   const canvasWidth = useElementWidth(scrollRef)
   const width = sheetWidth(canvasWidth, view === 'split' ? 2 : 1, zoom)
-  const pages = Array.from({ length: pageCount }, (_, index) => index + 1)
+  const rows = pages.join(',')
   const showOriginal = view !== 'translated'
   const showTranslated = view !== 'original'
 
-  useVisiblePage(scrollRef, pageCount, onPageInView)
+  useVisiblePage(scrollRef, rows, onPageInView)
 
-  // Opens at the URL's page, and keeps the current page in view when zoom, the view or the page shape changes.
+  // Opens at the URL's page, and keeps the current page in view when zoom, the view, the pages or their shape change.
   const restore = useEffectEvent(() => onRestore(page))
   useLayoutEffect(() => {
     restore()
-  }, [width, view, aspect])
+  }, [width, view, aspect, rows])
 
   return (
     <div ref={scrollRef} className={styles.canvas} tabIndex={0} role="region" aria-label={WORKSPACE_COPY.pages}>
