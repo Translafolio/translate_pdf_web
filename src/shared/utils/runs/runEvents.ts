@@ -24,6 +24,7 @@ export const blankRun = (run: Run): Run => ({
   steps: run.steps.map((step) => pendingStep(step.name)),
   cache_hit: null,
   error: null,
+  error_cause: null,
   started_at: null,
   finished_at: null,
 })

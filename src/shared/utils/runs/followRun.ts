@@ -64,6 +64,16 @@ export const followRun = ({ initial, onRun, onGone, onEnd }: FollowRunOptions): 
     else if (!emitTimer) emitTimer = window.setTimeout(flush, EMIT_INTERVAL_MS)
   }
 
+  /** The finished run as the API has it: events don't say why a provider refused. */
+  const readFinished = async (): Promise<Run> => {
+    try {
+      const run = await unwrap(apiClient.GET('/runs/{run_id}', { params: { path: { run_id: initial.id } }, signal }))
+      return isRunSettled(run) ? run : state
+    } catch {
+      return state
+    }
+  }
+
   const poll = async () => {
     while (!signal.aborted) {
       try {
@@ -125,6 +135,7 @@ export const followRun = ({ initial, onRun, onGone, onEnd }: FollowRunOptions): 
       const next = applyRunEvent(state, event)
       emit(next, next.status !== state.status || next.rendering !== state.rendering || isRunSettled(next))
     }
+    if (isRunSettled(state)) state = await readFinished()
     flush()
     return !isRunSettled(state)
   }
