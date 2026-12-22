@@ -1,22 +1,21 @@
 import { ChevronRight } from 'lucide-react'
-import { Controller, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form'
+import { Controller, type Control, type FieldErrors } from 'react-hook-form'
 import { OCR_QUALITY_OPTIONS } from '../../constants/runLabels'
 import { TRANSLATE_LABELS } from '../../constants/translateLabels'
 import type { TranslateFormValues } from '../../models/translateForm'
 import StepSlider from '../ui/StepSlider'
 import Switch from '../ui/Switch'
-import TextField from '../ui/TextField'
 import RunModelFields from './RunModelFields'
+import SeriesField from './SeriesField'
 import styles from './translate.module.css'
 
 export type AdvancedOptionsProps = {
   control: Control<TranslateFormValues>
-  register: UseFormRegister<TranslateFormValues>
   errors: FieldErrors<TranslateFormValues>
 }
 
 /** OCR quality, glossary series, the cache and a model for this run, folded away by default. */
-const AdvancedOptions = ({ control, register, errors }: AdvancedOptionsProps) => (
+const AdvancedOptions = ({ control, errors }: AdvancedOptionsProps) => (
   <details className={styles.advanced}>
     <summary className={styles.advancedSummary}>
       <ChevronRight aria-hidden="true" />
@@ -36,12 +35,19 @@ const AdvancedOptions = ({ control, register, errors }: AdvancedOptionsProps) =>
           />
         )}
       />
-      <TextField
-        label={TRANSLATE_LABELS.series}
-        hint={TRANSLATE_LABELS.seriesHint}
-        autoComplete="off"
-        error={errors.series?.message}
-        {...register('series')}
+      <Controller
+        control={control}
+        name="series"
+        render={({ field }) => (
+          <SeriesField
+            label={TRANSLATE_LABELS.series}
+            hint={TRANSLATE_LABELS.seriesHint}
+            value={field.value}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            error={errors.series?.message}
+          />
+        )}
       />
       <Controller
         control={control}

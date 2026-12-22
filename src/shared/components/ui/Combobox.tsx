@@ -11,6 +11,8 @@ export type ComboboxSuggestion = {
   value: string
   /** A second line, such as what a model can do. */
   hint?: string
+  /** Other words that find it. */
+  keywords?: string
 }
 
 export type ComboboxProps = {
@@ -27,6 +29,8 @@ export type ComboboxProps = {
   /** Most suggestions listed at once; typing narrows them. */
   limit?: number
 }
+
+const textOf = ({ value, keywords }: ComboboxSuggestion) => (keywords ? `${value} ${keywords}` : value)
 
 const keepInView = (element: HTMLElement | null) => element?.scrollIntoView({ block: 'nearest' })
 
@@ -52,7 +56,7 @@ const Combobox = ({
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
 
-  const shown = matchOptions(suggestions, value, (suggestion) => suggestion.value).slice(0, limit)
+  const shown = matchOptions(suggestions, value, textOf).slice(0, limit)
   const expanded = open && shown.length > 0
   const activeSuggestion = expanded ? shown[active] : undefined
 

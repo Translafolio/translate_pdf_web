@@ -104,54 +104,117 @@
   align-self: flex-end;
 }
 
-.savedColumns {
+.browserColumns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
+  align-items: start;
 }
 
-.savedGroup {
+@container (min-width: 720px) {
+  .browserColumns {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+.browserGroup {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
 }
 
-.savedGroup h3 {
+.browserGroup h3 {
   margin: 0;
   color: var(--color-text);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
 }
 
-.savedList {
+.browserList {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  max-height: 280px;
-  margin: 0;
-  padding: 0;
+  max-height: 380px;
+  /* Room for the focus ring of the buttons inside. */
+  margin: 0 -4px;
+  padding: 4px;
   overflow-y: auto;
   list-style: none;
 }
 
-.savedList > li {
+.seriesButton,
+.termEntry {
   padding: var(--space-2) var(--space-3);
+  border: 0;
   border-radius: var(--radius-md);
   background: var(--color-surface-panel);
+  color: inherit;
+  font: inherit;
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
 
-.savedTerm {
+.seriesButton {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: start;
+  cursor: pointer;
+}
+
+.seriesButton > :last-child {
+  flex: none;
+}
+
+.seriesButton:hover {
+  background: var(--color-surface-canvas);
+}
+
+.seriesButton[aria-pressed='true'] {
+  background: var(--brand-50);
+  box-shadow: inset 0 0 0 2px var(--brand-500);
+}
+
+.seriesButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.entryText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.termEntry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.termHead {
+  display: flex;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-2);
 }
 
-.savedTermText {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+.termTranslations {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.termTranslations dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.termTranslations dd {
+  margin: 0;
 }

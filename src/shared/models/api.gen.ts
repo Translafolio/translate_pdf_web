@@ -963,7 +963,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List the registered series, by title
+         * @description Shared by all users, so it includes what other users registered.
+         */
+        get: operations["listSeries"];
         put?: never;
         /**
          * Register a series, or add titles to one
@@ -983,7 +987,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List the terms of a series, by term
+         * @description Shared by all users, so it includes what other users saved. Answers 404 for a series
+         *     that is not registered.
+         */
+        get: operations["listGlossaryTerms"];
         put?: never;
         /**
          * Save a term and its translations
@@ -1491,13 +1500,13 @@ export interface components {
         ExtractedPage: {
             /** @description The page's number in the uploaded PDF. */
             page: number;
-            /** @description In reading order */
+            /** @description In reading order, with a blank line between blocks. Empty for a page without text. */
             text: string;
         };
         ToolInput: {
             /**
              * Format: uuid
-             * @description One of your files
+             * @description One of your files, or null for the next `files` part.
              */
             file_id: string | null;
         };
@@ -1604,6 +1613,44 @@ export interface components {
              * @default []
              */
             aliases: string[];
+        };
+        SavedSeries: {
+            /** @example One Piece */
+            title: string;
+            /** @description Its other titles, in alphabetical order. */
+            aliases: string[];
+            /** @description How many terms its glossary has. */
+            term_count: number;
+        };
+        SeriesPage: {
+            items: components["schemas"]["SavedSeries"][];
+            /** @description Null on the last page. */
+            next_offset: number | null;
+        };
+        SavedGlossaryTerm: {
+            /**
+             * @description A `code` from `GET /languages`.
+             * @example jpn
+             */
+            source_language: string;
+            /** @example エルバフ */
+            source_term: string;
+            /** @enum {string} */
+            kind: "character" | "place" | "organization" | "technique" | "item" | "other";
+            /**
+             * @description Translation for each target language code.
+             * @example {
+             *       "eng": "Elbaf"
+             *     }
+             */
+            translations: {
+                [key: string]: string;
+            };
+        };
+        GlossaryTermPage: {
+            items: components["schemas"]["SavedGlossaryTerm"][];
+            /** @description Null on the last page. */
+            next_offset: number | null;
         };
         GlossaryTerm: {
             series: string;
@@ -1746,6 +1793,8 @@ export interface components {
         Limit: number;
         /** @description The `next_cursor` of the previous page. */
         Cursor: string;
+        /** @description The `next_offset` of the previous page. */
+        Offset: number;
     };
     requestBodies: never;
     headers: never;
@@ -3065,6 +3114,38 @@ export interface operations {
             422: components["responses"]["InvalidRequest"];
         };
     };
+    listSeries: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Only series with this text in the title or in another title, ignoring case.
+                 *     Control characters are refused.
+                 */
+                q?: string;
+                /** @description Most items to return. */
+                limit?: components["parameters"]["Limit"];
+                /** @description The `next_offset` of the previous page. */
+                offset?: components["parameters"]["Offset"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of series. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeriesPage"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
     saveSeries: {
         parameters: {
             query?: never;
@@ -3087,6 +3168,41 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
+    listGlossaryTerms: {
+        parameters: {
+            query: {
+                /** @description The title of the series, or another title it is known by. */
+                series: string;
+                /**
+                 * @description Only terms with this text in the term or in a translation, ignoring case. Control
+                 *     characters are refused.
+                 */
+                q?: string;
+                /** @description Most items to return. */
+                limit?: components["parameters"]["Limit"];
+                /** @description The `next_offset` of the previous page. */
+                offset?: components["parameters"]["Offset"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of terms. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GlossaryTermPage"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
             422: components["responses"]["InvalidRequest"];
         };
     };

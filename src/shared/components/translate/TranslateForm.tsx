@@ -137,7 +137,7 @@ const TranslateForm = ({ id, stored, upload: dropped, onSubmitted }: TranslateFo
         inputs={{ pageFrom: register('pageFrom'), pageTo: register('pageTo'), pageList: register('pageList') }}
         errors={errors}
       />
-      <AdvancedOptions control={control} register={register} errors={errors} />
+      <AdvancedOptions control={control} errors={errors} />
     </form>
   )
 }

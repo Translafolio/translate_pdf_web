@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
+import SeriesField from '../../../../shared/components/translate/SeriesField'
 import Button from '../../../../shared/components/ui/Button'
 import InlineAlert from '../../../../shared/components/ui/InlineAlert'
 import Select from '../../../../shared/components/ui/Select'
@@ -10,7 +11,6 @@ import { problemFieldErrors } from '../../../../shared/utils/api/problemFields'
 import { GLOSSARY_COPY, TERM_KINDS } from '../constants/glossaryCopy'
 import { useSaveGlossaryTerm } from '../hooks/useGlossaryMutations'
 import { useLanguageOptions } from '../hooks/useLanguageOptions'
-import type { SavedSeries } from '../models/savedGlossary'
 import { TERM_FORM_DEFAULTS, TermFormSchema, toGlossaryTerm, type TermFormValues } from '../models/termForm'
 import styles from '../GlossarySettingsPage.module.css'
 import SaveNotice from './SaveNotice'
@@ -20,7 +20,7 @@ const KIND_OPTIONS = TERM_KINDS.map(({ value, label }) => ({ value, label }))
 const FIELD_MAP = { series: 'series', source_language: 'sourceLanguage', source_term: 'sourceTerm' } as const
 
 /** A term and its translations, posted to `POST /glossary-terms` (PLAN.md §5.6). */
-const TermForm = ({ knownSeries }: { knownSeries: SavedSeries[] }) => {
+const TermForm = () => {
   const save = useSaveGlossaryTerm()
   const languages = useLanguageOptions()
   const [saved, setSaved] = useState<string | null>(null)
@@ -78,20 +78,20 @@ const TermForm = ({ knownSeries }: { knownSeries: SavedSeries[] }) => {
         </InlineAlert>
       ) : null}
       <form className={styles.form} onSubmit={handleSubmit(submit)} noValidate>
-        <TextField
-          label={GLOSSARY_COPY.termSeries}
-          hint={GLOSSARY_COPY.termSeriesHint}
-          autoComplete="off"
-          maxLength={255}
-          list="glossary-known-series"
-          error={errors.series?.message}
-          {...register('series')}
+        <Controller
+          control={control}
+          name="series"
+          render={({ field }) => (
+            <SeriesField
+              label={GLOSSARY_COPY.termSeries}
+              hint={GLOSSARY_COPY.termSeriesHint}
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              error={errors.series?.message}
+            />
+          )}
         />
-        <datalist id="glossary-known-series">
-          {knownSeries.map((entry) => (
-            <option key={entry.title} value={entry.title} />
-          ))}
-        </datalist>
         <div className={styles.pair}>
           <Controller
             control={control}
