@@ -1,20 +1,36 @@
 import SegmentedControl from '../../../../shared/components/ui/SegmentedControl'
 import StepSlider from '../../../../shared/components/ui/StepSlider'
 import TextField from '../../../../shared/components/ui/TextField'
-import { COMPRESSION_LEVELS, ROTATION_ANGLES, type PdfToolDefinition } from '../constants/pdfToolsCopy'
-import type { PdfToolSettings } from '../models/pdfTool'
+import { TRANSLATE_LABELS } from '../../../../shared/constants/translateLabels'
+import { COMPRESSION_LEVELS, ROTATION_ANGLES, TURN_OPTIONS, type PdfToolDefinition } from '../constants/pdfToolsCopy'
+import type { PageCount, PdfToolSettings } from '../models/pdfTool'
 import styles from '../PdfToolsPage.module.css'
 
 export type ToolOptionFieldProps = {
   tool: PdfToolDefinition
   settings: PdfToolSettings
+  pageCount: PageCount
   error: string | null
-  disabled: boolean
   onChange: (settings: PdfToolSettings) => void
 }
 
+type PageTextFieldProps = Omit<ToolOptionFieldProps, 'tool'> & { label: string; hint: string }
+
+const PageTextField = ({ label, hint, settings, pageCount, error, onChange }: PageTextFieldProps) => (
+  <TextField
+    label={label}
+    hint={typeof pageCount === 'number' ? `${hint} ${TRANSLATE_LABELS.pageCountHint(pageCount)}` : hint}
+    autoComplete="off"
+    spellCheck={false}
+    error={error ?? undefined}
+    value={settings.text}
+    onChange={(event) => onChange({ ...settings, text: event.target.value })}
+  />
+)
+
 /** The tool's own setting: page text, compression level or rotation angle. */
-const ToolOptionField = ({ tool, settings, error, disabled, onChange }: ToolOptionFieldProps) => {
+const ToolOptionField = ({ tool, ...field }: ToolOptionFieldProps) => {
+  const { settings, onChange } = field
   if (tool.option === 'none') return null
   if (tool.option === 'level') {
     return (
@@ -23,13 +39,13 @@ const ToolOptionField = ({ tool, settings, error, disabled, onChange }: ToolOpti
         hint={tool.optionHint}
         options={COMPRESSION_LEVELS}
         value={settings.level}
-        disabled={disabled}
         onValueChange={(level) => onChange({ ...settings, level })}
       />
     )
   }
-  if (tool.option === 'angle') {
-    return (
+  if (tool.option !== 'angle') return <PageTextField {...field} label={tool.optionLabel} hint={tool.optionHint} />
+  return (
+    <>
       <div className={styles.field}>
         <span className={styles.fieldLabel}>{tool.optionLabel}</span>
         <SegmentedControl
@@ -37,22 +53,23 @@ const ToolOptionField = ({ tool, settings, error, disabled, onChange }: ToolOpti
           options={ROTATION_ANGLES}
           value={settings.angle}
           onValueChange={(angle) => onChange({ ...settings, angle })}
+          className={styles.segments}
         />
       </div>
-    )
-  }
-  return (
-    <TextField
-      label={tool.optionLabel}
-      hint={tool.optionHint}
-      inputMode="numeric"
-      autoComplete="off"
-      maxLength={200}
-      disabled={disabled}
-      error={error ?? undefined}
-      value={settings.text}
-      onChange={(event) => onChange({ ...settings, text: event.target.value })}
-    />
+      <div className={styles.field}>
+        <span className={styles.fieldLabel}>{TRANSLATE_LABELS.pages}</span>
+        <SegmentedControl
+          label={TRANSLATE_LABELS.pages}
+          options={TURN_OPTIONS}
+          value={settings.turn}
+          onValueChange={(turn) => onChange({ ...settings, turn })}
+          className={styles.segments}
+        />
+      </div>
+      {settings.turn === 'some' ? (
+        <PageTextField {...field} label={TRANSLATE_LABELS.pageList} hint={tool.optionHint} />
+      ) : null}
+    </>
   )
 }
 

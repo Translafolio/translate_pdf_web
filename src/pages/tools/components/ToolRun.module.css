@@ -1,0 +1,141 @@
+/* What the PDF tools and images to PDF share: files, progress and the result. */
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-panel);
+}
+
+.fileIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-100);
+  color: var(--brand-700);
+}
+
+.fileIcon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.fileText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fileName {
+  overflow: hidden;
+  color: var(--color-text-strong);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileMeta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.move[aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Progress */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.progressText {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-text-strong);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--brand-100);
+}
+
+.bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand-500);
+  transition: width var(--dur-slow) var(--ease-out);
+}
+
+.bar[data-working='true'] {
+  background: linear-gradient(90deg, var(--brand-500), var(--brand-300), var(--brand-500)) 0 0 / 200% 100%;
+  animation: working 1.6s linear infinite;
+}
+
+@keyframes working {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Result */
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.result:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.resultTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-md);
+}
+
+.resultTitle svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--success-fg);
+}
+
+.note {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+@media (max-width: 520px) {
+  .actions {
+    flex-direction: column;
+  }
+}

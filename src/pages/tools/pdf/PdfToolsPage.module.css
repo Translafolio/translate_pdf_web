@@ -13,54 +13,44 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.flow[inert] {
+  opacity: 0.6;
 }
 
 .files {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  max-height: 220px;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
 }
 
-.file {
+.fileActions {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-panel);
-}
-
-.file > svg {
   flex: none;
-  width: 18px;
-  height: 18px;
-  color: var(--brand-600);
-}
-
-.fileName {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-size: var(--text-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .field {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-2);
 }
 
 .fieldLabel {
-  color: var(--color-text);
+  color: var(--color-text-strong);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
+}
+
+/* Segments share the width instead of overflowing a narrow dialog. */
+.segments {
+  align-self: flex-start;
+  max-width: 100%;
 }
 
 .flowActions {

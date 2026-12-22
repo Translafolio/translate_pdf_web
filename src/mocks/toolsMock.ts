@@ -12,11 +12,6 @@ const wait = (milliseconds: number, signal?: AbortSignal) =>
     })
   })
 
-/** Pretends to run a PDF tool. */
-export const runPdfToolMock = async (signal?: AbortSignal) => {
-  await wait(1600, signal)
-}
-
 /** Pretends to build a PDF from images. */
 export const createPdfFromImagesMock = async (signal?: AbortSignal) => {
   await wait(1200, signal)

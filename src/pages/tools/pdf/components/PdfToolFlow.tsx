@@ -1,123 +1,96 @@
-import { FileText, X } from 'lucide-react'
-import { useState } from 'react'
-import { runPdfToolMock } from '../../../../mocks/toolsMock'
+import { useState, type SubmitEvent } from 'react'
 import Button from '../../../../shared/components/ui/Button'
-import Dropzone from '../../../../shared/components/ui/Dropzone'
-import IconButton from '../../../../shared/components/ui/IconButton'
 import InlineAlert from '../../../../shared/components/ui/InlineAlert'
-import { formatBytes } from '../../../../shared/utils/format'
+import ToolProgress from '../../components/ToolProgress'
+import ToolResult from '../../components/ToolResult'
+import { TOOL_RUN_COPY } from '../../constants/toolRunCopy'
+import { useToolRun } from '../../hooks/useToolRun'
+import { resultFileName } from '../../utils/resultFileName'
+import { toolErrorMessage } from '../../utils/toolErrorMessage'
 import { PDF_TOOLS_COPY, type PdfToolDefinition } from '../constants/pdfToolsCopy'
-import type { PdfToolSettings } from '../models/pdfTool'
-import { validateToolText } from '../utils/validateToolText'
+import { usePdfSources } from '../hooks/usePdfSources'
+import type { PdfSource, PdfToolOption, PdfToolSettings } from '../models/pdfTool'
 import styles from '../PdfToolsPage.module.css'
+import { compressionNote } from '../utils/compressionNote'
+import { pdfToolRequest } from '../utils/pdfToolRequest'
+import SourceField from './SourceField'
 import ToolOptionField from './ToolOptionField'
 
-const ACCEPT = 'application/pdf,.pdf'
-type ChosenFile = { id: string; file: File }
+const INITIAL_SETTINGS: PdfToolSettings = { text: '', level: 'medium', angle: '90', turn: 'all' }
+const WITHOUT_PAGE_NUMBERS = new Set<PdfToolOption>(['none', 'level'])
 
-const INITIAL_SETTINGS: PdfToolSettings = { text: '', level: 'medium', angle: '90' }
+const sizeOf = (source: PdfSource) => (source.kind === 'stored' ? source.file.size_bytes : source.file.size)
 
 export type PdfToolFlowProps = {
   tool: PdfToolDefinition
   onClose: () => void
 }
 
-/** Files, the tool's setting, run, then the preview result. Mounted fresh for each tool. */
+/** Files, the tool's setting, the request, then its result. Mounted fresh for each tool. */
 const PdfToolFlow = ({ tool, onClose }: PdfToolFlowProps) => {
-  const [files, setFiles] = useState<ChosenFile[]>([])
+  const pdfs = usePdfSources({ multiple: tool.multiple, countPages: !WITHOUT_PAGE_NUMBERS.has(tool.option) })
   const [settings, setSettings] = useState(INITIAL_SETTINGS)
-  const [touched, setTouched] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [done, setDone] = useState(false)
+  const [showErrors, setShowErrors] = useState(false)
+  const { state, run, reset } = useToolRun()
 
-  const textError = validateToolText(tool.option, settings.text)
-  const minimumFiles = tool.multiple ? 2 : 1
-  const ready = files.length >= minimumFiles && textError === null
+  const { sources } = pdfs
+  const [first] = sources
+  const isRunning = state.status === 'running'
+  const isCounting = sources.some((source) => source.pageCount === 'counting')
+  const hasSources = sources.length >= (tool.multiple ? 2 : 1)
+  const request = pdfToolRequest(tool.id, sources, settings)
+  const textError = 'error' in request ? request.error : null
 
-  const addFiles = (chosen: File[]) => {
-    const added = chosen.map((file) => ({ id: crypto.randomUUID(), file }))
-    setFiles((current) => (tool.multiple ? [...current, ...added] : added.slice(0, 1)))
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setShowErrors(true)
+    if (!hasSources || !first || isCounting || isRunning || 'error' in request) return
+    void run(async (upload) => {
+      const blob = await request.send(upload)
+      return new File([blob], resultFileName(first.file.name, tool.resultEnding), { type: blob.type })
+    })
   }
 
-  const run = () => {
-    setTouched(true)
-    if (!ready) return
-    setBusy(true)
-    runPdfToolMock()
-      .then(() => setDone(true))
-      .finally(() => setBusy(false))
-  }
-
-  const restart = () => {
-    setFiles([])
-    setSettings(INITIAL_SETTINGS)
-    setTouched(false)
-    setDone(false)
-  }
-
-  if (done) {
+  if (state.status === 'done' && first) {
+    const note = tool.id === 'compress' ? compressionNote(sizeOf(first), state.file.size) : undefined
     return (
-      <div className={styles.flow}>
-        <InlineAlert tone="success" title={PDF_TOOLS_COPY.done(tool.title)} />
-        <div className={styles.flowActions}>
-          <Button variant="ghost" onClick={restart}>
-            {PDF_TOOLS_COPY.runAgain}
-          </Button>
-          <Button variant="primary" onClick={onClose}>
-            {PDF_TOOLS_COPY.close}
-          </Button>
-        </div>
-      </div>
+      <ToolResult file={state.file} note={note}>
+        <Button variant="ghost" onClick={reset}>
+          {PDF_TOOLS_COPY.runAgain}
+        </Button>
+        <Button onClick={onClose}>{PDF_TOOLS_COPY.close}</Button>
+      </ToolResult>
     )
   }
 
   return (
-    <div className={styles.flow}>
-      {tool.multiple || files.length === 0 ? (
-        <Dropzone
-          title={tool.multiple ? PDF_TOOLS_COPY.dropTitleMany : PDF_TOOLS_COPY.dropTitle}
-          description={PDF_TOOLS_COPY.dropText}
-          accept={ACCEPT}
-          multiple={tool.multiple}
-          disabled={busy}
-          onFiles={addFiles}
+    <form className={styles.flow} noValidate onSubmit={submit}>
+      <div className={styles.flow} inert={isRunning}>
+        <SourceField pdfs={pdfs} multiple={tool.multiple} />
+        <ToolOptionField
+          tool={tool}
+          settings={settings}
+          pageCount={first?.pageCount ?? null}
+          error={showErrors ? textError : null}
+          onChange={setSettings}
         />
+      </div>
+      {state.status === 'running' ? <ToolProgress upload={state.upload} /> : null}
+      {state.status === 'failed' ? (
+        <InlineAlert tone="danger" title={TOOL_RUN_COPY.failed}>
+          {toolErrorMessage(state.error, sources.length)}
+        </InlineAlert>
       ) : null}
-      {files.length > 0 ? (
-        <ol className={styles.files} aria-label={PDF_TOOLS_COPY.files}>
-          {files.map(({ id, file }) => (
-            <li key={id} className={styles.file}>
-              <FileText aria-hidden="true" />
-              <span className={styles.fileName}>{file.name}</span>
-              <span className={styles.muted}>{formatBytes(file.size)}</span>
-              <IconButton
-                size="sm"
-                variant="ghost"
-                label={PDF_TOOLS_COPY.removeFile(file.name)}
-                icon={<X />}
-                disabled={busy}
-                onClick={() => setFiles((current) => current.filter((entry) => entry.id !== id))}
-              />
-            </li>
-          ))}
-        </ol>
-      ) : null}
-      <ToolOptionField
-        tool={tool}
-        settings={settings}
-        error={touched ? textError : null}
-        disabled={busy}
-        onChange={setSettings}
-      />
+      <p className={styles.muted}>{TOOL_RUN_COPY.privacy}</p>
       <div className={styles.flowActions}>
-        <Button variant="ghost" onClick={onClose}>
-          {PDF_TOOLS_COPY.cancel}
+        <Button variant="ghost" onClick={isRunning ? reset : onClose}>
+          {TOOL_RUN_COPY.cancel}
         </Button>
-        <Button variant="primary" disabled={files.length < minimumFiles} loading={busy} onClick={run}>
-          {busy ? PDF_TOOLS_COPY.running : tool.action}
+        <Button type="submit" variant="primary" disabled={!hasSources || isCounting} loading={isRunning}>
+          {tool.action}
         </Button>
       </div>
-    </div>
+    </form>
   )
 }
 
