@@ -1,14 +1,14 @@
 import { KeyRound, Plus } from 'lucide-react'
 import { useState } from 'react'
-import Button from '../../../../shared/components/ui/Button'
-import EmptyState from '../../../../shared/components/ui/EmptyState'
-import InlineAlert from '../../../../shared/components/ui/InlineAlert'
-import Skeleton from '../../../../shared/components/ui/Skeleton'
-import type { LlmCredential } from '../../../../shared/models/api'
-import { errorMessage } from '../../../../shared/utils/api/errorMessage'
+import Button from '../../../shared/components/ui/Button'
+import EmptyState from '../../../shared/components/ui/EmptyState'
+import InlineAlert from '../../../shared/components/ui/InlineAlert'
+import Skeleton from '../../../shared/components/ui/Skeleton'
+import type { LlmCredential } from '../../../shared/models/api'
+import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { MODELS_COPY } from '../constants/modelsCopy'
-import type { useLlmCredentials } from '../../../../shared/hooks/useLlmCredentials'
-import styles from '../ModelsSettingsPage.module.css'
+import type { useLlmCredentials } from '../../../shared/hooks/useLlmCredentials'
+import styles from '../ModelsPage.module.css'
 import CredentialCard from './CredentialCard'
 import CredentialDialog from './CredentialDialog'
 import DeleteCredentialDialog from './DeleteCredentialDialog'
@@ -76,7 +76,7 @@ const CredentialsSection = ({ credentials }: CredentialsSectionProps) => {
   const add = () => setEditing({ credential: null })
 
   return (
-    <section className={styles.section} aria-labelledby="credentials-title">
+    <section id="credentials" className={styles.section} aria-labelledby="credentials-title">
       <header className={styles.sectionHeader}>
         <div>
           <h2 id="credentials-title">{MODELS_COPY.credentials}</h2>

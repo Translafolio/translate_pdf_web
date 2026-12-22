@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Clock3, FileText, House, LayoutGrid, PanelLeft, Settings, Sparkles } from 'lucide-react'
+import { Clock3, Cpu, FileText, House, LayoutGrid, PanelLeft, Settings, Sparkles } from 'lucide-react'
 import { SHELL_LABELS } from '../../constants/shellLabels'
 import { useTranslateDialog } from '../../stores/useTranslateDialog'
 import Logo from '../brand/Logo'
@@ -53,6 +53,11 @@ const Rail = ({ panelExpanded, panelId, onTogglePanel }: RailProps) => {
         <li>
           <Tooltip content={SHELL_LABELS.activity} side="right">
             <RailLink to="/activity" label={SHELL_LABELS.activity} icon={<Clock3 />} />
+          </Tooltip>
+        </li>
+        <li>
+          <Tooltip content={SHELL_LABELS.models} side="right">
+            <RailLink to="/models" label={SHELL_LABELS.models} icon={<Cpu />} />
           </Tooltip>
         </li>
         <li>

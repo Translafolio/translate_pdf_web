@@ -54,7 +54,7 @@ const JobActions = ({ job, view }: JobActionsProps) => {
   return (
     <>
       {view.needsSettings ? (
-        <Link to="/settings/models" className={buttonClasses({ size: 'sm' })}>
+        <Link to="/models" className={buttonClasses({ size: 'sm' })}>
           <Settings aria-hidden="true" size={16} />
           {JOB_LABELS.settings}
         </Link>

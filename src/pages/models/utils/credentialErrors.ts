@@ -1,6 +1,6 @@
-import type { FieldError, ProblemCode } from '../../../../shared/models/api'
-import { isApiError } from '../../../../shared/utils/api/ApiError'
-import { PROBLEM_MESSAGES } from '../../../../shared/constants/problemMessages'
+import type { FieldError, ProblemCode } from '../../../shared/models/api'
+import { isApiError } from '../../../shared/utils/api/ApiError'
+import { PROBLEM_MESSAGES } from '../../../shared/constants/problemMessages'
 import type { CredentialFormValues } from '../models/credentialForm'
 
 type FormField = keyof CredentialFormValues

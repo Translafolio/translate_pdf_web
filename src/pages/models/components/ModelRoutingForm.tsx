@@ -1,10 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CircleCheck } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
-import Button from '../../../../shared/components/ui/Button'
-import InlineAlert from '../../../../shared/components/ui/InlineAlert'
-import type { LlmCredential, LlmSettings } from '../../../../shared/models/api'
-import { errorMessage } from '../../../../shared/utils/api/errorMessage'
+import Button from '../../../shared/components/ui/Button'
+import InlineAlert from '../../../shared/components/ui/InlineAlert'
+import type { LlmCredential, LlmSettings } from '../../../shared/models/api'
+import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { MODELS_COPY } from '../constants/modelsCopy'
 import { providerLabel } from '../constants/providers'
 import { useSaveLlmSettings } from '../hooks/useSaveLlmSettings'
@@ -16,7 +16,7 @@ import {
   type RoutingFormValues,
 } from '../models/routingForm'
 import { routingFieldErrors, routingGeneralError } from '../utils/routingErrors'
-import styles from '../ModelsSettingsPage.module.css'
+import styles from '../ModelsPage.module.css'
 import RoutingRow from './RoutingRow'
 
 export type ModelRoutingFormProps = {

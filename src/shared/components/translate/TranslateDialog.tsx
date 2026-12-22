@@ -23,7 +23,7 @@ const SettingsNotice = ({ onNavigate }: { onNavigate: () => void }) => {
       tone="warning"
       title={TRANSLATE_LABELS.settingsTitle}
       action={
-        <Link to="/settings/models" className={buttonClasses({ size: 'sm' })} onClick={onNavigate}>
+        <Link to="/models" className={buttonClasses({ size: 'sm' })} onClick={onNavigate}>
           {TRANSLATE_LABELS.settingsLink}
         </Link>
       }

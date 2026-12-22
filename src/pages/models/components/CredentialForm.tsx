@@ -1,11 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm, useWatch } from 'react-hook-form'
-import InlineAlert from '../../../../shared/components/ui/InlineAlert'
-import PasswordField from '../../../../shared/components/ui/PasswordField'
-import Select from '../../../../shared/components/ui/Select'
-import Switch from '../../../../shared/components/ui/Switch'
-import TextField from '../../../../shared/components/ui/TextField'
-import type { LlmCredential, LlmCredentialInput } from '../../../../shared/models/api'
+import InlineAlert from '../../../shared/components/ui/InlineAlert'
+import PasswordField from '../../../shared/components/ui/PasswordField'
+import Select from '../../../shared/components/ui/Select'
+import Switch from '../../../shared/components/ui/Switch'
+import TextField from '../../../shared/components/ui/TextField'
+import type { LlmCredential, LlmCredentialInput } from '../../../shared/models/api'
 import { MODELS_COPY } from '../constants/modelsCopy'
 import { PROVIDERS } from '../constants/providers'
 import {
@@ -14,7 +14,7 @@ import {
   toCredentialInput,
   type CredentialFormValues,
 } from '../models/credentialForm'
-import styles from '../ModelsSettingsPage.module.css'
+import styles from '../ModelsPage.module.css'
 
 export type CredentialFormProps = {
   id: string

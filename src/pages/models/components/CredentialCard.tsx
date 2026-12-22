@@ -1,11 +1,11 @@
 import { Ellipsis, Pencil, ShieldAlert, Trash2 } from 'lucide-react'
-import IconButton from '../../../../shared/components/ui/IconButton'
-import LetterAvatar from '../../../../shared/components/ui/LetterAvatar'
-import Menu from '../../../../shared/components/ui/Menu'
-import type { LlmCredential } from '../../../../shared/models/api'
+import IconButton from '../../../shared/components/ui/IconButton'
+import LetterAvatar from '../../../shared/components/ui/LetterAvatar'
+import Menu from '../../../shared/components/ui/Menu'
+import type { LlmCredential } from '../../../shared/models/api'
 import { MODELS_COPY } from '../constants/modelsCopy'
 import { providerLabel } from '../constants/providers'
-import styles from '../ModelsSettingsPage.module.css'
+import styles from '../ModelsPage.module.css'
 
 export type CredentialCardProps = {
   credential: LlmCredential

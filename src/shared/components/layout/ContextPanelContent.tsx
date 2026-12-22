@@ -2,6 +2,7 @@ import {
   CircleAlert,
   CircleCheck,
   Clock3,
+  Cpu,
   FileText,
   HardDrive,
   Files,
@@ -10,6 +11,7 @@ import {
   Languages,
   LoaderCircle,
   ScanText,
+  Route,
   UserRound,
   Wrench,
   BookA,
@@ -136,21 +138,31 @@ const ToolsNav = ({ onNavigate }: { onNavigate?: () => void }) => (
   </Group>
 )
 
+const ModelsNav = ({ onNavigate }: { onNavigate?: () => void }) => (
+  <Group title={SHELL_LABELS.onThisPage}>
+    <li>
+      <PanelLink to="/models" hash="credentials" activeOptions={{ includeHash: true }} icon={<KeyRound />} onClick={onNavigate}>
+        {SHELL_LABELS.credentials}
+      </PanelLink>
+    </li>
+    <li>
+      <PanelLink to="/models" hash="routing" activeOptions={{ includeHash: true }} icon={<Route />} onClick={onNavigate}>
+        {SHELL_LABELS.modelRouting}
+      </PanelLink>
+    </li>
+  </Group>
+)
+
 const SettingsNav = ({ onNavigate }: { onNavigate?: () => void }) => (
   <Group title={SHELL_LABELS.settingsGroup}>
     <li>
-      <PanelLink to="/settings/models" icon={<KeyRound />} onClick={onNavigate}>
-        {SHELL_LABELS.models}
+      <PanelLink to="/settings/account" icon={<UserRound />} onClick={onNavigate}>
+        {SHELL_LABELS.account}
       </PanelLink>
     </li>
     <li>
       <PanelLink to="/settings/glossary" icon={<BookA />} onClick={onNavigate}>
         {SHELL_LABELS.glossary}
-      </PanelLink>
-    </li>
-    <li>
-      <PanelLink to="/settings/account" icon={<UserRound />} onClick={onNavigate}>
-        {SHELL_LABELS.account}
       </PanelLink>
     </li>
   </Group>
@@ -174,6 +186,11 @@ const HomeNav = ({ onNavigate }: { onNavigate?: () => void }) => (
           {SHELL_LABELS.storage}
         </PanelLink>
       </li>
+      <li>
+        <PanelLink to="/models" icon={<Cpu />} onClick={onNavigate}>
+          {SHELL_LABELS.models}
+        </PanelLink>
+      </li>
     </Group>
     <FolderGroup onNavigate={onNavigate} />
   </>
@@ -185,6 +202,7 @@ const ContextPanelContent = ({ section, onNavigate }: ContextPanelContentProps) 
     {section === 'home' ? <HomeNav onNavigate={onNavigate} /> : null}
     {section === 'documents' ? <LibraryNav onNavigate={onNavigate} /> : null}
     {section === 'activity' ? <ActivityNav onNavigate={onNavigate} /> : null}
+    {section === 'models' ? <ModelsNav onNavigate={onNavigate} /> : null}
     {section === 'tools' ? <ToolsNav onNavigate={onNavigate} /> : null}
     {section === 'settings' ? <SettingsNav onNavigate={onNavigate} /> : null}
   </div>

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { LlmSettings, LlmStepSettings } from '../../../../shared/models/api'
+import type { LlmSettings, LlmStepSettings } from '../../../shared/models/api'
 import { ROUTING_ERRORS } from '../constants/modelsCopy'
 
 export const ROUTING_STEPS = ['default', 'translation', 'ocr', 'layout', 'font_selection'] as const

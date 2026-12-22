@@ -87,7 +87,7 @@ const RunPanel = ({ file, runs, shownRunId, onShow, onChanged }: RunPanelProps) 
           title={help.message}
           action={
             help.needsSettings ? (
-              <Link to="/settings/models" className={buttonClasses({ size: 'sm' })}>
+              <Link to="/models" className={buttonClasses({ size: 'sm' })}>
                 <Settings aria-hidden="true" size={16} />
                 {WORKSPACE_COPY.openSettings}
               </Link>

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { LlmCredential, LlmCredentialInput } from '../../../../shared/models/api'
-import { apiClient, unwrap } from '../../../../shared/utils/api/apiClient'
-import { queryKeys } from '../../../../shared/utils/api/queryKeys'
+import type { LlmCredential, LlmCredentialInput } from '../../../shared/models/api'
+import { apiClient, unwrap } from '../../../shared/utils/api/apiClient'
+import { queryKeys } from '../../../shared/utils/api/queryKeys'
 
 type SaveCredential = { id: string | null; input: LlmCredentialInput }
 

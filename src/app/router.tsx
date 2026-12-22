@@ -106,14 +106,22 @@ const toolsRoute = appChild('/tools', () => import('../pages/tools/ToolsPage'))
 const ocrRoute = appChild('/tools/ocr', () => import('../pages/tools/ocr/OcrPage'))
 const imagesToPdfRoute = appChild('/tools/images-to-pdf', () => import('../pages/tools/images-to-pdf/ImagesToPdfPage'))
 const pdfToolsRoute = appChild('/tools/pdf', () => import('../pages/tools/pdf/PdfToolsPage'))
+const modelsRoute = appChild('/models', () => import('../pages/models/ModelsPage'))
 const settingsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/settings',
   beforeLoad: () => {
-    throw redirect({ to: '/settings/models', replace: true })
+    throw redirect({ to: '/settings/account', replace: true })
   },
 })
-const modelsRoute = appChild('/settings/models', () => import('../pages/settings/models/ModelsSettingsPage'))
+/** Models were a settings page before; old links still work. */
+const oldModelsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/settings/models',
+  beforeLoad: () => {
+    throw redirect({ to: '/models', replace: true })
+  },
+})
 const glossaryRoute = appChild('/settings/glossary', () => import('../pages/settings/glossary/GlossarySettingsPage'))
 const accountRoute = appChild('/settings/account', () => import('../pages/settings/account/AccountSettingsPage'))
 
@@ -144,8 +152,9 @@ const routeTree = rootRoute.addChildren([
     ocrRoute,
     imagesToPdfRoute,
     pdfToolsRoute,
-    settingsRoute,
     modelsRoute,
+    settingsRoute,
+    oldModelsRoute,
     glossaryRoute,
     accountRoute,
   ]),

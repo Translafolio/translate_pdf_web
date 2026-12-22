@@ -1,13 +1,13 @@
 import { Cpu } from 'lucide-react'
-import Button from '../../../../shared/components/ui/Button'
-import EmptyState from '../../../../shared/components/ui/EmptyState'
-import InlineAlert from '../../../../shared/components/ui/InlineAlert'
-import Skeleton from '../../../../shared/components/ui/Skeleton'
-import { useLlmSettings } from '../../../../shared/hooks/useTranslateReferenceData'
-import { errorMessage } from '../../../../shared/utils/api/errorMessage'
+import Button from '../../../shared/components/ui/Button'
+import EmptyState from '../../../shared/components/ui/EmptyState'
+import InlineAlert from '../../../shared/components/ui/InlineAlert'
+import Skeleton from '../../../shared/components/ui/Skeleton'
+import { useLlmSettings } from '../../../shared/hooks/useTranslateReferenceData'
+import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { MODELS_COPY } from '../constants/modelsCopy'
-import type { useLlmCredentials } from '../../../../shared/hooks/useLlmCredentials'
-import styles from '../ModelsSettingsPage.module.css'
+import type { useLlmCredentials } from '../../../shared/hooks/useLlmCredentials'
+import styles from '../ModelsPage.module.css'
 import ModelRoutingForm from './ModelRoutingForm'
 
 export type RoutingSectionProps = { credentials: ReturnType<typeof useLlmCredentials> }
@@ -48,7 +48,7 @@ const RoutingBody = ({ credentials, settings }: RoutingBodyProps) => {
 const RoutingSection = ({ credentials }: RoutingSectionProps) => {
   const settings = useLlmSettings()
   return (
-    <section className={styles.section} aria-labelledby="routing-title">
+    <section id="routing" className={styles.section} aria-labelledby="routing-title">
       <header className={styles.sectionHeader}>
         <div>
           <h2 id="routing-title">{MODELS_COPY.routing}</h2>

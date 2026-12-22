@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { LlmCredential, LlmCredentialInput } from '../../../../shared/models/api'
+import type { LlmCredential, LlmCredentialInput } from '../../../shared/models/api'
 import { CREDENTIAL_ERRORS } from '../constants/modelsCopy'
 import { PROVIDER_VALUES } from '../constants/providers'
 

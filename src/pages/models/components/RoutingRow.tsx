@@ -1,13 +1,13 @@
 import { ChevronRight } from 'lucide-react'
 import { Controller, useWatch, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form'
-import Select, { type SelectOption } from '../../../../shared/components/ui/Select'
-import Switch from '../../../../shared/components/ui/Switch'
-import TextField from '../../../../shared/components/ui/TextField'
-import ModelField from '../../../../shared/components/llm/ModelField'
-import type { LlmProvider } from '../../../../shared/models/api'
+import Select, { type SelectOption } from '../../../shared/components/ui/Select'
+import Switch from '../../../shared/components/ui/Switch'
+import TextField from '../../../shared/components/ui/TextField'
+import ModelField from '../../../shared/components/llm/ModelField'
+import type { LlmProvider } from '../../../shared/models/api'
 import { MODELS_COPY, STEP_COPY } from '../constants/modelsCopy'
 import type { RoutingFormValues, RoutingStep } from '../models/routingForm'
-import styles from '../ModelsSettingsPage.module.css'
+import styles from '../ModelsPage.module.css'
 
 export type RoutingRowProps = {
   step: RoutingStep

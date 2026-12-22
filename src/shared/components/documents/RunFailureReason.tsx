@@ -19,7 +19,7 @@ const RunFailureReason = ({ run, compact = false }: RunFailureReasonProps) => {
     <span className={styles.failureReason}>
       {help.message}
       {help.needsSettings && !compact ? (
-        <Link to="/settings/models" className={styles.failureLink}>
+        <Link to="/models" className={styles.failureLink}>
           <Settings aria-hidden="true" size={14} />
           {DOCUMENT_LABELS.openModelSettings}
         </Link>

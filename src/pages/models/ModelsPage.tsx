@@ -1,12 +1,12 @@
-import PageHeader from '../../../shared/components/layout/PageHeader'
+import PageHeader from '../../shared/components/layout/PageHeader'
 import CredentialsSection from './components/CredentialsSection'
 import RoutingSection from './components/RoutingSection'
 import { MODELS_COPY } from './constants/modelsCopy'
-import { useLlmCredentials } from '../../../shared/hooks/useLlmCredentials'
-import styles from './ModelsSettingsPage.module.css'
+import { useLlmCredentials } from '../../shared/hooks/useLlmCredentials'
+import styles from './ModelsPage.module.css'
 
 /** Credentials and model routing (PLAN.md §5.6). */
-const ModelsSettingsPage = () => {
+const ModelsPage = () => {
   const credentials = useLlmCredentials()
   return (
     <div className={styles.page}>
@@ -17,4 +17,4 @@ const ModelsSettingsPage = () => {
   )
 }
 
-export default ModelsSettingsPage
+export default ModelsPage
