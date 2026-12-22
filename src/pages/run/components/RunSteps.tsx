@@ -7,6 +7,7 @@ import { formatDuration } from '../../../shared/utils/format'
 import { toProgressSteps } from '../../../shared/utils/jobs/jobView'
 import { isRunSettled } from '../../../shared/utils/runs/runEvents'
 import { RUN_COPY, STEP_NAMES, STEP_STATUS_LABELS } from '../constants/runCopy'
+import styles from '../RunPage.module.css'
 
 export type RunStepsProps = { run: Run; durations: ReadonlyMap<RunStepName, number> }
 
@@ -48,7 +49,7 @@ const buildColumns = (durations: RunStepsProps['durations']): TableColumn<RunSte
 /** Pages, cached pages and time of each step, with live bars while the run is under way. */
 const RunSteps = ({ run, durations }: RunStepsProps) => (
   <Panel title={RUN_COPY.steps}>
-    {isRunSettled(run) ? null : <StepProgress steps={toProgressSteps(run)} />}
+    {isRunSettled(run) ? null : <StepProgress className={styles.progress} steps={toProgressSteps(run)} />}
     <Table
       caption={RUN_COPY.stepsCaption}
       columns={buildColumns(durations)}

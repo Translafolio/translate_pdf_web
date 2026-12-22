@@ -78,6 +78,10 @@
   margin-inline-start: auto;
 }
 
+.progress {
+  margin-block-end: var(--space-4);
+}
+
 /* Configuration beside the times */
 .columns {
   display: grid;
