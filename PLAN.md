@@ -206,11 +206,9 @@ gets the same tint.
 
 - **Body:** `--surface-backdrop`, plus two large, fixed, blurred radial blobs:
   `--brand-200` top-left and `--peach-400` at 12% opacity bottom-right.
-- **Glass frame:** a 12px `--surface-glass` frame with `backdrop-filter: blur(20px)`,
-  radius `calc(var(--radius-xl) + 12px)`.
-- **App shell:** white rail plus `--surface-canvas` main area, radius
-  `--radius-xl`, `--shadow-lg`. The shell is inset 16px from the viewport at
-  ≥1024px and full-bleed with no radius below 768px.
+- **App shell:** white rail plus `--surface-canvas` main area, full-bleed at every
+  width. The glass frame and the backdrop around it were removed after round 3;
+  the backdrop only shows outside the shell, such as on the auth pages.
 - **Panels:** `--surface-panel`, radius `--radius-lg`. Cards inside panels are
   white, radius `--radius-md`, `--shadow-xs` plus `--highlight-inset`.
 

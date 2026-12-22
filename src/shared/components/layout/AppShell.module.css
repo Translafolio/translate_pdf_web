@@ -1,24 +1,11 @@
 .page {
   height: 100svh;
-  padding: var(--space-4);
-}
-
-.frame {
-  max-width: 1680px;
-  height: 100%;
-  margin-inline: auto;
-  padding: 12px;
-  border-radius: calc(var(--radius-xl) + 12px);
-  background: var(--color-surface-glass);
-  backdrop-filter: blur(20px);
-  box-shadow: var(--shadow-lg);
 }
 
 .shell {
   display: flex;
   height: 100%;
   overflow: hidden;
-  border-radius: var(--radius-xl);
   background: var(--color-surface-canvas);
 }
 
@@ -55,15 +42,6 @@
 }
 
 @media (max-width: 1023px) {
-  .page {
-    padding: var(--space-2);
-  }
-
-  .frame {
-    padding: 8px;
-    border-radius: calc(var(--radius-xl) + 8px);
-  }
-
   .content {
     padding: 0 var(--space-5) var(--space-6);
   }
@@ -71,27 +49,13 @@
 
 @media (max-width: 767px) {
   .page,
-  .frame,
   .shell {
     height: auto;
     min-height: 100svh;
   }
 
-  .page {
-    padding: 0;
-  }
-
-  .frame {
-    padding: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    backdrop-filter: none;
-  }
-
   .shell {
     overflow: visible;
-    border-radius: 0;
   }
 
   .content {

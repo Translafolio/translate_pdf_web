@@ -45,23 +45,21 @@ const AppShell = () => {
       <a href={`#${MAIN_ID}`} className={styles.skipLink}>
         {SHELL_LABELS.skipToContent}
       </a>
-      <div className={styles.frame}>
-        <div className={styles.shell}>
-          {isNarrow ? null : (
-            <Rail panelExpanded={isWide ? isPanelOpen : null} panelId={panelId} onTogglePanel={togglePanel} />
-          )}
-          {isWide && isPanelOpen ? (
-            <aside id={panelId} className={styles.panel} aria-label={SHELL_LABELS.sectionNav}>
-              <h2 className={styles.panelTitle}>{sectionTitle}</h2>
-              <ContextPanelContent section={section} />
-            </aside>
-          ) : null}
-          <div className={styles.main}>
-            <TopBar onOpenMenu={isNarrow ? () => setIsDrawerOpen(true) : undefined} />
-            <main id={MAIN_ID} className={styles.content} tabIndex={-1}>
-              <Outlet />
-            </main>
-          </div>
+      <div className={styles.shell}>
+        {isNarrow ? null : (
+          <Rail panelExpanded={isWide ? isPanelOpen : null} panelId={panelId} onTogglePanel={togglePanel} />
+        )}
+        {isWide && isPanelOpen ? (
+          <aside id={panelId} className={styles.panel} aria-label={SHELL_LABELS.sectionNav}>
+            <h2 className={styles.panelTitle}>{sectionTitle}</h2>
+            <ContextPanelContent section={section} />
+          </aside>
+        ) : null}
+        <div className={styles.main}>
+          <TopBar onOpenMenu={isNarrow ? () => setIsDrawerOpen(true) : undefined} />
+          <main id={MAIN_ID} className={styles.content} tabIndex={-1}>
+            <Outlet />
+          </main>
         </div>
       </div>
       {isWide ? null : (
