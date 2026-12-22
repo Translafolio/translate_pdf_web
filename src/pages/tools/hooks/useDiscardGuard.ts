@@ -1,17 +1,36 @@
+import { useBlocker } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
+import { useSession } from '../../../shared/stores/useSession'
 
-/** Asks before a result that nobody used is thrown away. Show it with `DiscardDialog`. */
+/**
+ * Asks before a result that nobody used is thrown away, by the page itself or
+ * by leaving it. Show it with `DiscardDialog`; closing the tab asks through
+ * the browser.
+ */
 export const useDiscardGuard = () => {
-  const [isUnused, setIsUnused] = useState(false)
+  /** Read only by handlers: a result can be used and the page left in the same step. */
+  const isUnused = useRef(false)
   /** What to do once the user agrees to lose the result. */
   const [pending, setPending] = useState<(() => void) | null>(null)
 
   /** Where the focus was when the question came up. */
   const asker = useRef<Element | null>(null)
 
+  const navigation = useBlocker({
+    shouldBlockFn: ({ current, next }) => {
+      // Without a session there is nothing to stay for.
+      const isSignedIn = useSession.getState().session !== null
+      if (!isUnused.current || !isSignedIn || current.pathname === next.pathname) return false
+      asker.current = document.activeElement
+      return true
+    },
+    enableBeforeUnload: () => isUnused.current,
+    withResolver: true,
+  })
+
   /** Runs what throws the result away, at once or after asking. */
   const leave = (action: () => void) => {
-    if (!isUnused) {
+    if (!isUnused.current) {
       action()
       return
     }
@@ -19,12 +38,16 @@ export const useDiscardGuard = () => {
     setPending(() => action)
   }
 
-  const keep = () => setPending(null)
+  const keep = () => {
+    setPending(null)
+    navigation.reset?.()
+  }
 
   const discard = () => {
     setPending(null)
-    setIsUnused(false)
+    isUnused.current = false
     pending?.()
+    navigation.proceed?.()
   }
 
   const returnFocus = () => {
@@ -36,11 +59,15 @@ export const useDiscardGuard = () => {
   }
 
   return {
-    isAsking: pending !== null,
+    isAsking: pending !== null || navigation.status === 'blocked',
     /** A new result is there. */
-    markUnused: () => setIsUnused(true),
+    markUnused: () => {
+      isUnused.current = true
+    },
     /** It was downloaded, saved or sent to translate. */
-    markUsed: () => setIsUnused(false),
+    markUsed: () => {
+      isUnused.current = false
+    },
     leave,
     keep,
     discard,
