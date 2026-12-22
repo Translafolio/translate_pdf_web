@@ -63,6 +63,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users/me/token-usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the tokens your runs used
+         * @description Adds up what your LLM providers reported, by step and model, most tokens first. It
+         *     includes runs that failed, were canceled or whose file was deleted. Work that came
+         *     from the cache used no tokens. The last page of a canceled run may be missing.
+         */
+        get: operations["getTokenUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/me/delete": {
         parameters: {
             query?: never;
@@ -324,6 +346,207 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/files/{file_id}/folder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Move a file to a folder, or out of its folder
+         * @description Answers 404 when the file or the folder does not exist.
+         */
+        put: operations["moveFile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/files/{file_id}/text-extractions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read the text of a file
+         * @description Queues the reading of a file's pages and returns at once. With `llm_ocr` it uses the
+         *     `ocr` model of your saved LLM settings (`llm_settings_required`); the other engines
+         *     need no settings. It counts toward the unfinished runs of your account
+         *     (`too_many_active_runs`).
+         *
+         *     When an unfinished extraction of this file already has the same options and model,
+         *     that one is returned instead, with status 200. This does not apply to one that is
+         *     being canceled, or with `no_cache`.
+         */
+        post: operations["createTextExtraction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/text-extractions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List your text extractions, newest first */
+        get: operations["listTextExtractions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/text-extractions/{extraction_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                extraction_id: components["parameters"]["ExtractionId"];
+            };
+            cookie?: never;
+        };
+        /** Show a text extraction and its progress */
+        get: operations["getTextExtraction"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/text-extractions/{extraction_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                extraction_id: components["parameters"]["ExtractionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a text extraction
+         * @description A queued one is canceled at once. A running one stops shortly after, with a
+         *     `run_canceled` event. Answers 409 when it has already finished (`run_finished`).
+         */
+        post: operations["cancelTextExtraction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/text-extractions/{extraction_id}/events/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                extraction_id: components["parameters"]["ExtractionId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Follow a text extraction live
+         * @description The same stream as `GET /runs/{run_id}/events/stream`, with the events of the `ocr`
+         *     step only. It ends after `run_completed`, `run_failed` or `run_canceled`.
+         */
+        get: operations["streamTextExtractionEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/text-extractions/{extraction_id}/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                extraction_id: components["parameters"]["ExtractionId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get the text that was read, in page order
+         * @description Answers 409 until the extraction completes (`result_not_ready`). The text is kept
+         *     until you delete the file.
+         */
+        get: operations["listExtractedPages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List your folders, by name */
+        get: operations["listFolders"];
+        put?: never;
+        /**
+         * Create a folder
+         * @description Names are unique in your account, ignoring case (`folder_name_taken`). You can have
+         *     500 folders (`too_many_folders`).
+         */
+        post: operations["createFolder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/folders/{folder_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                folder_id: components["parameters"]["FolderId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Rename a folder */
+        put: operations["renameFolder"];
+        post?: never;
+        /**
+         * Delete a folder
+         * @description Its files stay in your account, in no folder.
+         */
+        delete: operations["deleteFolder"];
         options?: never;
         head?: never;
         patch?: never;
@@ -608,6 +831,131 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tools/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Join PDFs into one
+         * @description The pages of every input, in the order of `inputs`.
+         */
+        post: operations["mergePdfs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tools/split": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cut a PDF into several
+         * @description One PDF per range. Ranges may overlap and need not cover every page.
+         */
+        post: operations["splitPdf"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tools/compress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make a PDF smaller
+         * @description Pictures are stored with fewer pixels and lower quality. When that does not make the
+         *     PDF smaller, it is returned as it was.
+         */
+        post: operations["compressPdf"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tools/rotate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn pages
+         * @description The pages keep their order.
+         */
+        post: operations["rotatePdf"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tools/arrange": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Choose and order pages
+         * @description The new PDF holds exactly `pages`, in that order. Use it to reorder, extract or remove
+         *     pages.
+         */
+        post: operations["arrangePdf"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tools/images-to-pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make a PDF from pictures
+         * @description One page per picture, in order, each as large as fits in the margins and centered.
+         *     Takes PNG, JPEG and WebP (`invalid_image` for anything else, and for damaged or
+         *     oversized pictures). The orientation that a camera stored in a picture is applied
+         *     before `quarter_turns`.
+         */
+        post: operations["createPdfFromImages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/series": {
         parameters: {
             query?: never;
@@ -697,7 +1045,7 @@ export interface components {
             errors: components["schemas"]["FieldError"][];
         };
         /** @enum {string} */
-        ProblemCode: "unauthenticated" | "invalid_login" | "too_many_attempts" | "signup_disabled" | "username_taken" | "email_taken" | "not_found" | "invalid_request" | "credential_name_taken" | "credential_in_use" | "api_key_required" | "endpoint_not_allowed" | "unknown_credential" | "llm_settings_required" | "file_too_large" | "request_too_large" | "storage_full" | "unsupported_media_type" | "invalid_pdf" | "unknown_language" | "page_out_of_range" | "run_active" | "run_finished" | "too_many_active_runs" | "too_many_streams" | "result_not_ready" | "result_unavailable" | "unavailable" | "internal_error";
+        ProblemCode: "unauthenticated" | "invalid_login" | "too_many_attempts" | "signup_disabled" | "username_taken" | "email_taken" | "not_found" | "invalid_request" | "credential_name_taken" | "credential_in_use" | "api_key_required" | "endpoint_not_allowed" | "unknown_credential" | "llm_settings_required" | "file_too_large" | "request_too_large" | "storage_full" | "unsupported_media_type" | "invalid_pdf" | "invalid_image" | "folder_name_taken" | "too_many_folders" | "unknown_language" | "page_out_of_range" | "run_active" | "run_finished" | "too_many_active_runs" | "too_many_streams" | "result_not_ready" | "result_unavailable" | "unavailable" | "internal_error";
         FieldError: {
             /** @example default.model */
             field: string;
@@ -842,6 +1190,11 @@ export interface components {
             page_count: number;
             /** @description How many of its pages are in the result of at least one completed run. */
             translated_pages: number;
+            /**
+             * Format: uuid
+             * @description Null when it is in no folder.
+             */
+            folder_id: string | null;
             /** Format: date-time */
             created_at: string;
             /** @description The file's newest run, or null when it has none. */
@@ -988,6 +1341,11 @@ export interface components {
              *     all are `completed`, with every page cached.
              */
             steps: components["schemas"]["RunStep"][];
+            /**
+             * @description What the run's models used so far, by step, also when its pages were rendered again.
+             *     Empty when no model was called.
+             */
+            token_usage: components["schemas"]["TokenUsage"][];
             /** @description Whether the whole PDF came from the cache. Null until first completed. */
             cache_hit: boolean | null;
             error: components["schemas"]["RunError"] | null;
@@ -1032,6 +1390,178 @@ export interface components {
             error: components["schemas"]["RunError"] | null;
             /** Format: date-time */
             created_at: string;
+        };
+        TokenUsage: {
+            /** @enum {string} */
+            step: "ocr" | "translation" | "layout" | "font_selection";
+            provider: components["schemas"]["LlmProvider"];
+            model: string;
+            prompt_tokens: number;
+            completion_tokens: number;
+            calls: number;
+            /** @description Calls whose tokens the provider did not report, so the counts lack them. */
+            unreported_calls: number;
+        };
+        Folder: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            file_count: number;
+            /** Format: date-time */
+            created_at: string;
+        };
+        FolderInput: {
+            /** @description Spaces around it are removed. It can't be blank or hold control characters. */
+            name: string;
+        };
+        FileMove: {
+            /**
+             * Format: uuid
+             * @description Null takes the file out of its folder.
+             */
+            folder_id: string | null;
+        };
+        TextExtractionOptions: {
+            /**
+             * @description A `code` from `GET /languages`.
+             * @example eng
+             */
+            language: string;
+            /**
+             * @description `manga` for comics; `document` for papers, reports and books.
+             * @default document
+             * @enum {string}
+             */
+            document_type: "manga" | "document";
+            /**
+             * @description The same engines as in `RunOptions`.
+             * @default rapidocr
+             * @enum {string}
+             */
+            ocr_engine: "rapidocr" | "llm_ocr" | "pymupdf" | "pymupdf4llm" | "rapidtess";
+            /**
+             * @description Resolution the pages are read at. Higher is slower.
+             * @default medium
+             * @enum {string}
+             */
+            ocr_quality: "low" | "medium_low" | "medium" | "medium_high" | "high";
+            /**
+             * @description Pages to read. Null reads all.
+             * @default null
+             */
+            pages: number[] | null;
+            /**
+             * @description Read the pages again instead of reusing earlier results.
+             * @default false
+             */
+            no_cache: boolean;
+        };
+        TextExtraction: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            file_id: string;
+            status: components["schemas"]["RunStatus"];
+            options: components["schemas"]["TextExtractionOptions"];
+            /** @description The model that reads the pages. Null without `llm_ocr`. */
+            model: string | null;
+            /** @description Includes cached pages. */
+            completed_pages: number;
+            cached_pages: number;
+            /** @description Null until it starts. */
+            total_pages: number | null;
+            error: components["schemas"]["RunError"] | null;
+            /** @description Set with some `error` values, when the model provider caused the failure. */
+            error_cause: components["schemas"]["RunErrorCause"] | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            started_at: string | null;
+            /** Format: date-time */
+            finished_at: string | null;
+        };
+        TextExtractionPage: {
+            items: components["schemas"]["TextExtraction"][];
+            /**
+             * Format: uuid
+             * @description Null on the last page.
+             */
+            next_cursor: string | null;
+        };
+        ExtractedPage: {
+            /** @description The page's number in the uploaded PDF. */
+            page: number;
+            /** @description In reading order */
+            text: string;
+        };
+        ToolInput: {
+            /**
+             * Format: uuid
+             * @description One of your files
+             */
+            file_id: string | null;
+        };
+        MergeOptions: {
+            inputs: components["schemas"]["ToolInput"][];
+        };
+        SplitOptions: {
+            input: components["schemas"]["ToolInput"];
+            ranges: components["schemas"]["PageRange"][];
+        };
+        /** @description Both ends are included, and `last` can't be before `first`. */
+        PageRange: {
+            first: number;
+            last: number;
+        };
+        CompressOptions: {
+            input: components["schemas"]["ToolInput"];
+            /**
+             * @description `high` gives the smallest file and the lowest picture quality.
+             * @default medium
+             * @enum {string}
+             */
+            level: "low" | "medium" | "high";
+        };
+        RotateOptions: {
+            input: components["schemas"]["ToolInput"];
+            /** @description Clockwise. */
+            quarter_turns: number;
+            /**
+             * @description Pages to turn. Null turns all.
+             * @default null
+             */
+            pages: number[] | null;
+        };
+        ArrangeOptions: {
+            input: components["schemas"]["ToolInput"];
+            pages: number[];
+        };
+        ImagesToPdfOptions: {
+            /**
+             * @default a4
+             * @enum {string}
+             */
+            page_size: "a4" | "letter" | "legal";
+            /**
+             * @default portrait
+             * @enum {string}
+             */
+            orientation: "portrait" | "landscape";
+            /**
+             * @description `small` is 5 % of the page's width on every side, and `large` 10 %.
+             * @default small
+             * @enum {string}
+             */
+            margin: "none" | "small" | "large";
+            /** @description One for each `files` part. */
+            images: components["schemas"]["ToolImage"][];
+        };
+        ToolImage: {
+            /**
+             * @description Clockwise.
+             * @default 0
+             */
+            quarter_turns: number;
         };
         /** @description In PDF points (1/72 inch), from the top left corner of the page. */
         BoundingBox: {
@@ -1207,6 +1737,8 @@ export interface components {
         CredentialId: string;
         FileId: string;
         RunId: string;
+        ExtractionId: string;
+        FolderId: string;
         BlockId: string;
         /** @description The page's number in the uploaded PDF. */
         Page: number;
@@ -1289,6 +1821,31 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+        };
+    };
+    getTokenUsage: {
+        parameters: {
+            query?: {
+                /** @description How many days to add up, in UTC, today included. */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The totals, or an empty list. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenUsage"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["InvalidRequest"];
         };
     };
     deleteCurrentUser: {
@@ -1558,6 +2115,10 @@ export interface operations {
                  *     runs. Repeat the parameter for several, such as `status=queued&status=running`.
                  */
                 status?: components["schemas"]["FileRunState"][];
+                /** @description Only files in this folder. A folder that does not exist has no files. */
+                folder_id?: string;
+                /** @description With `true`, only files in no folder. */
+                unsorted?: boolean;
             };
             header?: never;
             path?: never;
@@ -1721,6 +2282,316 @@ export interface operations {
                 content: {
                     "image/jpeg": string;
                 };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    moveFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FileMove"];
+            };
+        };
+        responses: {
+            /** @description The file, in its new place. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["File"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
+    createTextExtraction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TextExtractionOptions"];
+            };
+        };
+        responses: {
+            /** @description The same extraction is already queued or running. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextExtraction"];
+                };
+            };
+            /** @description Extraction queued. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextExtraction"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
+    listTextExtractions: {
+        parameters: {
+            query?: {
+                /** @description Only extractions of this file. */
+                file_id?: string;
+                /** @description Most items to return. */
+                limit?: components["parameters"]["Limit"];
+                /** @description The `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of extractions. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextExtractionPage"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
+    getTextExtraction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                extraction_id: components["parameters"]["ExtractionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The extraction. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextExtraction"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    cancelTextExtraction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                extraction_id: components["parameters"]["ExtractionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cancellation accepted. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextExtraction"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    streamTextExtractionEvents: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sequence of the last event you received. */
+                "Last-Event-ID"?: number;
+            };
+            path: {
+                extraction_id: components["parameters"]["ExtractionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The stream. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["InvalidRequest"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listExtractedPages: {
+        parameters: {
+            query?: {
+                /** @description Return only pages after this page number. */
+                after?: number;
+                /** @description Most items to return. */
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                extraction_id: components["parameters"]["ExtractionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The next pages, or an empty list when there are no more. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtractedPage"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
+    listFolders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All your folders. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Folder"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    createFolder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FolderInput"];
+            };
+        };
+        responses: {
+            /** @description Folder created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Folder"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
+    renameFolder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                folder_id: components["parameters"]["FolderId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FolderInput"];
+            };
+        };
+        responses: {
+            /** @description The renamed folder. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Folder"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
+    deleteFolder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                folder_id: components["parameters"]["FolderId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Folder deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
@@ -2037,6 +2908,160 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
+    mergePdfs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    options: components["schemas"]["MergeOptions"];
+                    files?: string[];
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["Pdf"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            413: components["responses"]["TooLarge"];
+            415: components["responses"]["UnsupportedMediaType"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
+    splitPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    options: components["schemas"]["SplitOptions"];
+                    files?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description A ZIP file, as a download, with one PDF per range in the order of `ranges`. */
+            200: {
+                headers: {
+                    /** @description Always `attachment`, with the file name. */
+                    "Content-Disposition"?: string;
+                    "X-Content-Type-Options"?: "nosniff";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            413: components["responses"]["TooLarge"];
+            415: components["responses"]["UnsupportedMediaType"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
+    compressPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    options: components["schemas"]["CompressOptions"];
+                    files?: string[];
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["Pdf"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            413: components["responses"]["TooLarge"];
+            415: components["responses"]["UnsupportedMediaType"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
+    rotatePdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    options: components["schemas"]["RotateOptions"];
+                    files?: string[];
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["Pdf"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            413: components["responses"]["TooLarge"];
+            415: components["responses"]["UnsupportedMediaType"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
+    arrangePdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    options: components["schemas"]["ArrangeOptions"];
+                    files?: string[];
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["Pdf"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            413: components["responses"]["TooLarge"];
+            415: components["responses"]["UnsupportedMediaType"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
+    createPdfFromImages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    options: components["schemas"]["ImagesToPdfOptions"];
+                    files: string[];
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["Pdf"];
+            401: components["responses"]["Unauthorized"];
+            413: components["responses"]["TooLarge"];
+            415: components["responses"]["UnsupportedMediaType"];
             422: components["responses"]["InvalidRequest"];
         };
     };
