@@ -1,17 +1,17 @@
 import type { StoredSession } from '../../models/session'
 
 /**
- * Keeps the session in localStorage so it survives reloads and closing the
- * browser (PLAN.md §5.8). The server's expiry is authoritative: an expired or
- * malformed entry is removed and treated as signed out. Anything that can run
- * script on this origin can read the token, hence the strict CSP in the plan.
+ * Remembers in localStorage that this browser is signed in, and until when, so
+ * that every tab knows it at once (PLAN.md §5.8). It holds no secret: the token
+ * is in an HttpOnly cookie. The server's expiry is authoritative: an expired or
+ * malformed entry is removed and treated as signed out.
  */
 const STORAGE_KEY = 'translafolio.session'
 
 const isStoredSession = (value: unknown): value is StoredSession => {
   if (typeof value !== 'object' || value === null) return false
-  const { token, expiresAt } = value as Record<string, unknown>
-  return typeof token === 'string' && typeof expiresAt === 'string'
+  // Entries from before the cookie hold the token itself. They must not stay.
+  return typeof (value as Record<string, unknown>).expiresAt === 'string' && !('token' in value)
 }
 
 const isExpired = (session: StoredSession, now = Date.now()) => {

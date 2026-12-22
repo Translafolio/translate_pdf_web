@@ -86,6 +86,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change your password
+         * @description Ends all your other sessions. The one of this request goes on.
+         *
+         *     Send your current password as well. Wrong ones count as failed sign-ins.
+         */
+        put: operations["changePassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/me/delete": {
         parameters: {
             query?: never;
@@ -126,9 +148,16 @@ export interface paths {
          *     answers the same way, so this does not tell which names exist.
          *
          *     A session lasts 7 days, or 90 days with `remember_me`.
+         *
+         *     **Web pages** should send `Session-Transport: cookie`. The token then comes in an
+         *     `HttpOnly` cookie, which no script can read, and `token` is null. See `cookieAuth`.
          */
         post: operations["createSession"];
-        delete?: never;
+        /**
+         * Sign out everywhere
+         * @description Ends all your sessions, that of this request included.
+         */
+        delete: operations["deleteAllSessions"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1041,6 +1070,15 @@ export interface components {
              */
             remember_me: boolean;
         };
+        PasswordChange: {
+            /** Format: password */
+            current_password: string;
+            /**
+             * Format: password
+             * @description Not only spaces.
+             */
+            new_password: string;
+        };
         AccountDeletion: {
             /** Format: password */
             password: string;
@@ -1054,7 +1092,8 @@ export interface components {
             created_at: string;
         };
         Session: {
-            token: string;
+            /** @description Null with `Session-Transport: cookie`. */
+            token: string | null;
             /**
              * Format: date-time
              * @description 7 days after sign-in, or 90 days with `remember_me`.
@@ -1788,6 +1827,32 @@ export interface operations {
             422: components["responses"]["InvalidRequest"];
         };
     };
+    changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChange"];
+            };
+        };
+        responses: {
+            /** @description Password changed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidRequest"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     deleteCurrentUser: {
         parameters: {
             query?: never;
@@ -1818,7 +1883,10 @@ export interface operations {
     createSession: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Whether the answer holds the token for you to send, or a cookie does. */
+                "Session-Transport"?: "bearer" | "cookie";
+            };
             path?: never;
             cookie?: never;
         };
@@ -1831,6 +1899,8 @@ export interface operations {
             /** @description Signed in. The token is shown only here. */
             201: {
                 headers: {
+                    /** @description The token, only with `Session-Transport: cookie`. */
+                    "Set-Cookie"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -1841,6 +1911,25 @@ export interface operations {
             413: components["responses"]["TooLarge"];
             422: components["responses"]["InvalidRequest"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    deleteAllSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description None of your tokens works any more. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
         };
     };
     deleteCurrentSession: {

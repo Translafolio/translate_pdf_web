@@ -1,15 +1,14 @@
-import { API_BASE_URL, authorizationHeader, notifyUnauthorized } from './apiClient'
+import { API_BASE_URL, SESSION_HEADERS, notifyUnauthorized } from './apiClient'
 import { ApiError } from './ApiError'
 
 /** Long enough for the browser to start the download before the URL is revoked. */
 const REVOKE_DELAY_MS = 30_000
 
-/** Fetches a file that needs the bearer token, such as a PDF. Throws ApiError on failure. */
+/** Fetches a file of the signed-in user, such as a PDF. Throws ApiError on failure. */
 export const fetchFile = async (path: string, signal?: AbortSignal): Promise<Blob> => {
-  const headers = authorizationHeader()
-  const response = await fetch(`${API_BASE_URL}${path}`, { headers, signal })
+  const response = await fetch(`${API_BASE_URL}${path}`, { headers: SESSION_HEADERS, signal })
   if (!response.ok) {
-    if (response.status === 401 && 'Authorization' in headers) notifyUnauthorized()
+    if (response.status === 401) notifyUnauthorized()
     const body: unknown = await response.json().catch(() => null)
     throw ApiError.fromResponse(response, body)
   }
@@ -29,7 +28,7 @@ export const saveBlob = (blob: Blob, fileName: string) => {
   window.setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS)
 }
 
-/** Downloads a PDF that needs the bearer token. */
+/** Downloads a PDF of the signed-in user. */
 export const downloadPdf = async (path: string, fileName: string) => saveBlob(await fetchFile(path), fileName)
 
 const PDF_EXTENSION = /\.pdf$/i

@@ -7,7 +7,7 @@ import Checkbox from '../../../shared/components/ui/Checkbox'
 import InlineAlert from '../../../shared/components/ui/InlineAlert'
 import PasswordField from '../../../shared/components/ui/PasswordField'
 import TextField from '../../../shared/components/ui/TextField'
-import { useSession } from '../../../shared/stores/useSession'
+import { useSession, type SessionEndReason } from '../../../shared/stores/useSession'
 import { isApiError } from '../../../shared/utils/api/ApiError'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { problemFieldErrors } from '../../../shared/utils/api/problemFields'
@@ -19,8 +19,15 @@ import styles from '../AuthLayout.module.css'
 
 const TITLE = 'Welcome back'
 const SUBTITLE = 'Sign in to translate your PDFs.'
-const EXPIRED_NOTICE = 'Your session ended. Sign in again to continue.'
-const DELETED_NOTICE = 'Your account and everything in it were deleted.'
+const END_NOTICES: Partial<Record<SessionEndReason, { tone: 'success' | 'warning'; title: string }>> = {
+  expired: { tone: 'warning', title: 'Your session ended. Sign in again to continue.' },
+  deleted: { tone: 'success', title: 'Your account and everything in it were deleted.' },
+  signed_out_everywhere: { tone: 'success', title: 'You are signed out on every device.' },
+  sign_out_failed: {
+    tone: 'warning',
+    title: "The server couldn't be reached, so this browser may still be signed in. Sign in and out again to be sure.",
+  },
+}
 const USERNAME_LABEL = 'Username'
 const PASSWORD_LABEL = 'Password'
 const REMEMBER_LABEL = 'Remember me'
@@ -40,7 +47,7 @@ const SignInForm = () => {
   const afterSignIn = useAfterSignIn()
   const countdown = useRetryCountdown()
   const endReason = useSession((state) => state.endReason)
-  const sessionExpired = endReason === 'expired'
+  const endNotice = endReason ? END_NOTICES[endReason] : undefined
   const [formError, setFormError] = useState<string | null>(null)
   const {
     register,
@@ -88,8 +95,7 @@ const SignInForm = () => {
         </h1>
         <p className={styles.subtitle}>{SUBTITLE}</p>
       </header>
-      {sessionExpired && !formError ? <InlineAlert tone="warning" title={EXPIRED_NOTICE} /> : null}
-      {endReason === 'deleted' && !formError ? <InlineAlert tone="success" title={DELETED_NOTICE} /> : null}
+      {endNotice && !formError ? <InlineAlert {...endNotice} /> : null}
       {formError ? <InlineAlert tone="danger" title={FAILED_TITLE}>{formError}</InlineAlert> : null}
       <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
         <TextField

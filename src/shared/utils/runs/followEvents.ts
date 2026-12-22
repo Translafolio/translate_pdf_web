@@ -1,5 +1,5 @@
 import type { RunEvent } from '../../models/api'
-import { API_BASE_URL, authorizationHeader, notifyUnauthorized } from '../api/apiClient'
+import { API_BASE_URL, SESSION_HEADERS, notifyUnauthorized } from '../api/apiClient'
 import { ApiError, isApiError } from '../api/ApiError'
 import { readServerSentEvents } from './readServerSentEvents'
 
@@ -110,7 +110,7 @@ export const followEvents = <State>({
 
   /** Returns true when the stream should be opened again. */
   const readStream = async (): Promise<boolean | 'poll'> => {
-    const headers: Record<string, string> = { ...authorizationHeader(), Accept: 'text/event-stream' }
+    const headers: Record<string, string> = { ...SESSION_HEADERS, Accept: 'text/event-stream' }
     if (lastSequence > 0) headers['Last-Event-ID'] = String(lastSequence)
     // One controller per connection: the watchdog drops this one, not the whole follow.
     const connection = new AbortController()

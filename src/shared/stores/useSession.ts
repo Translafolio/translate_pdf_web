@@ -2,8 +2,8 @@ import { create } from 'zustand'
 import type { StoredSession } from '../models/session'
 import { storedSession } from '../utils/storage/storedSession'
 
-/** Why the last session ended: the login page explains an expiry or a deleted account. */
-export type SessionEndReason = 'signed_out' | 'expired' | 'deleted'
+/** Why the last session ended. The login page explains all but an ordinary sign-out. */
+export type SessionEndReason = 'signed_out' | 'signed_out_everywhere' | 'sign_out_failed' | 'expired' | 'deleted'
 
 type SessionState = {
   session: StoredSession | null

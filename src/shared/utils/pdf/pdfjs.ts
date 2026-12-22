@@ -1,5 +1,5 @@
 import type { PDFDocumentLoadingTask } from 'pdfjs-dist'
-import { API_BASE_URL, authorizationHeader } from '../api/apiClient'
+import { API_BASE_URL, SESSION_HEADERS } from '../api/apiClient'
 import { BundledBinaryDataFactory } from './pdfBinaryData'
 
 /** pdf.js is large: it loads only when the first PDF is drawn. */
@@ -31,7 +31,7 @@ export const openApiPdf = async (path: string): Promise<PDFDocumentLoadingTask> 
   const pdfjs = await pdfJs()
   return pdfjs.getDocument({
     url: `${API_BASE_URL}${path}`,
-    httpHeaders: authorizationHeader(),
+    httpHeaders: SESSION_HEADERS,
     disableRange: true,
     useWorkerFetch: false,
     BinaryDataFactory: BundledBinaryDataFactory,

@@ -1,4 +1,4 @@
-import { API_BASE_URL, authorizationHeader, notifyUnauthorized } from './apiClient'
+import { API_BASE_URL, SESSION_HEADERS, notifyUnauthorized } from './apiClient'
 import { ApiError } from './ApiError'
 
 export type UploadProgress = { loaded: number; total: number }
@@ -23,7 +23,7 @@ const answerHeaders = (xhr: XMLHttpRequest) => {
 }
 
 /**
- * POSTs files with the bearer token and gives the successful answer, or throws
+ * POSTs files as the signed-in user and gives the successful answer, or throws
  * ApiError. It uses XHR because fetch can't report upload progress (PLAN.md §7.3).
  */
 export const sendWithProgress = (
@@ -37,20 +37,19 @@ export const sendWithProgress = (
       return
     }
     const xhr = new XMLHttpRequest()
-    const authorization = authorizationHeader()
     const abort = () => xhr.abort()
 
     const finish = async () => {
       const response = new Response(xhr.response as Blob | null, { status: xhr.status, headers: answerHeaders(xhr) })
       if (response.ok) return response
-      if (xhr.status === 401 && 'Authorization' in authorization) notifyUnauthorized()
+      if (xhr.status === 401) notifyUnauthorized()
       const problem: unknown = await response.json().catch(() => null)
       throw ApiError.fromResponse(response, problem)
     }
 
     xhr.open('POST', `${API_BASE_URL}${path}`)
     xhr.responseType = 'blob'
-    for (const [name, value] of Object.entries({ ...headers, ...authorization })) xhr.setRequestHeader(name, value)
+    for (const [name, value] of Object.entries({ ...headers, ...SESSION_HEADERS })) xhr.setRequestHeader(name, value)
     xhr.upload.addEventListener('progress', (event) => {
       if (event.lengthComputable) onProgress?.({ loaded: event.loaded, total: event.total })
     })

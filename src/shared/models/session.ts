@@ -1,5 +1,7 @@
-/** A signed-in session as the browser keeps it. `expiresAt` is the server's `expires_at`. */
+/**
+ * What the page knows of a signed-in session. Its token is in an HttpOnly
+ * cookie that no script can read. `expiresAt` is the server's `expires_at`.
+ */
 export interface StoredSession {
-  token: string
   expiresAt: string
 }

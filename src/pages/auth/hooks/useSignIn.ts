@@ -16,7 +16,7 @@ export const createSession = (login: SignInRequest): Promise<Session> =>
 /** Makes a session from the API current. */
 export const useStartSession = () => {
   const start = useSession((state) => state.start)
-  return (session: Session) => start({ token: session.token, expiresAt: session.expires_at })
+  return (session: Session) => start({ expiresAt: session.expires_at })
 }
 
 /**

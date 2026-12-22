@@ -31,7 +31,7 @@ const SessionSync = () => {
     return () => window.removeEventListener('storage', onStorage)
   }, [router])
 
-  // The server rejected our token.
+  // The server ended our session.
   useEffect(() => onUnauthorized(() => useSession.getState().end('expired')), [])
 
   // The session reaches its expiry while the app is open.
