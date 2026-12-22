@@ -293,7 +293,8 @@ export interface paths {
          * Download the original PDF
          * @description Send `Range` with one byte range, such as `bytes=0-65535`, to get only those bytes
          *     (206). A `Range` with several ranges, or with none inside the PDF, gets the whole
-         *     PDF (200). Responses say `Accept-Ranges: bytes`.
+         *     PDF (200). A header of more than 64 characters is refused (422). Responses say
+         *     `Accept-Ranges: bytes`.
          */
         get: operations["downloadFile"];
         put?: never;
@@ -805,7 +806,8 @@ export interface components {
             credential_id: string;
             /**
              * @description The provider's name for the model. A leading provider prefix, such as `deepseek/` on a
-             *     DeepSeek credential, is ignored.
+             *     DeepSeek credential, is ignored. It is kept where it belongs to the name, as in
+             *     `openrouter/auto` on OpenRouter and `groq/compound` on Groq.
              * @example gpt-4o-mini
              */
             model: string;
@@ -1544,7 +1546,10 @@ export interface operations {
                 limit?: components["parameters"]["Limit"];
                 /** @description The `next_cursor` of the previous page. */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Only files whose name contains this text, ignoring case. */
+                /**
+                 * @description Only files whose name contains this text, ignoring case. Control characters are
+                 *     refused.
+                 */
                 q?: string;
                 /**
                  * @description Only files whose latest run has one of these statuses. `none` matches files without
@@ -1692,6 +1697,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["InvalidRequest"];
         };
     };
     getFileThumbnail: {
