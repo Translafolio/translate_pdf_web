@@ -4,6 +4,7 @@ import InlineAlert from '../../../../shared/components/ui/InlineAlert'
 import ToolProgress from '../../components/ToolProgress'
 import ToolResult from '../../components/ToolResult'
 import { TOOL_RUN_COPY } from '../../constants/toolRunCopy'
+import type { DiscardGuard } from '../../hooks/useDiscardGuard'
 import { useToolRun } from '../../hooks/useToolRun'
 import { resultFileName } from '../../utils/resultFileName'
 import { toolErrorMessage } from '../../utils/toolErrorMessage'
@@ -23,11 +24,13 @@ const sizeOf = (source: PdfSource) => (source.kind === 'stored' ? source.file.si
 
 export type PdfToolFlowProps = {
   tool: PdfToolDefinition
+  /** Asks before an unused result is lost. */
+  guard: DiscardGuard
   onClose: () => void
 }
 
 /** Files, the tool's setting, the request, then its result. Mounted fresh for each tool. */
-const PdfToolFlow = ({ tool, onClose }: PdfToolFlowProps) => {
+const PdfToolFlow = ({ tool, guard, onClose }: PdfToolFlowProps) => {
   const pdfs = usePdfSources({ multiple: tool.multiple, countPages: !WITHOUT_PAGE_NUMBERS.has(tool.option) })
   const [settings, setSettings] = useState(INITIAL_SETTINGS)
   const [showErrors, setShowErrors] = useState(false)
@@ -40,22 +43,26 @@ const PdfToolFlow = ({ tool, onClose }: PdfToolFlowProps) => {
   const hasSources = sources.length >= (tool.multiple ? 2 : 1)
   const request = pdfToolRequest(tool.id, sources, settings)
   const textError = 'error' in request ? request.error : null
+  // Nothing typed can help when the pages can't be counted, so that shows at once.
+  const isUncountable = tool.id === 'reorder' && first?.pageCount === null
+  const showsTextError = !isCounting && (showErrors || isUncountable)
 
-  const submit = (event: SubmitEvent<HTMLFormElement>) => {
+  const submit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     setShowErrors(true)
     if (!hasSources || !first || isCounting || isRunning || 'error' in request) return
-    void run(async (upload) => {
+    const file = await run(async (upload) => {
       const blob = await request.send(upload)
       return new File([blob], resultFileName(first.file.name, tool.resultEnding), { type: blob.type })
     })
+    if (file) guard.markUnused()
   }
 
   if (state.status === 'done' && first) {
     const note = tool.id === 'compress' ? compressionNote(sizeOf(first), state.file.size) : undefined
     return (
-      <ToolResult file={state.file} note={note}>
-        <Button variant="ghost" onClick={reset}>
+      <ToolResult file={state.file} note={note} onUsed={guard.markUsed}>
+        <Button variant="ghost" onClick={() => guard.leave(reset)}>
           {PDF_TOOLS_COPY.runAgain}
         </Button>
         <Button onClick={onClose}>{PDF_TOOLS_COPY.close}</Button>
@@ -64,14 +71,14 @@ const PdfToolFlow = ({ tool, onClose }: PdfToolFlowProps) => {
   }
 
   return (
-    <form className={styles.flow} noValidate onSubmit={submit}>
+    <form className={styles.flow} noValidate onSubmit={(event) => void submit(event)}>
       <div className={styles.flow} inert={isRunning}>
         <SourceField pdfs={pdfs} multiple={tool.multiple} />
         <ToolOptionField
           tool={tool}
           settings={settings}
           pageCount={first?.pageCount ?? null}
-          error={showErrors ? textError : null}
+          error={showsTextError ? textError : null}
           onChange={setSettings}
         />
       </div>

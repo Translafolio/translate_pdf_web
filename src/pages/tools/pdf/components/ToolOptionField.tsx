@@ -2,7 +2,13 @@ import SegmentedControl from '../../../../shared/components/ui/SegmentedControl'
 import StepSlider from '../../../../shared/components/ui/StepSlider'
 import TextField from '../../../../shared/components/ui/TextField'
 import { TRANSLATE_LABELS } from '../../../../shared/constants/translateLabels'
-import { COMPRESSION_LEVELS, ROTATION_ANGLES, TURN_OPTIONS, type PdfToolDefinition } from '../constants/pdfToolsCopy'
+import {
+  COMPRESSION_LEVELS,
+  PDF_TOOLS_COPY,
+  ROTATION_ANGLES,
+  TURN_OPTIONS,
+  type PdfToolDefinition,
+} from '../constants/pdfToolsCopy'
 import type { PageCount, PdfToolSettings } from '../models/pdfTool'
 import styles from '../PdfToolsPage.module.css'
 
@@ -16,10 +22,16 @@ export type ToolOptionFieldProps = {
 
 type PageTextFieldProps = Omit<ToolOptionFieldProps, 'tool'> & { label: string; hint: string }
 
+const pageHint = (hint: string, pageCount: PageCount) => {
+  if (pageCount === null) return hint
+  const count = pageCount === 'counting' ? PDF_TOOLS_COPY.counting : TRANSLATE_LABELS.pageCountHint(pageCount)
+  return `${hint} ${count}`
+}
+
 const PageTextField = ({ label, hint, settings, pageCount, error, onChange }: PageTextFieldProps) => (
   <TextField
     label={label}
-    hint={typeof pageCount === 'number' ? `${hint} ${TRANSLATE_LABELS.pageCountHint(pageCount)}` : hint}
+    hint={pageHint(hint, pageCount)}
     autoComplete="off"
     spellCheck={false}
     error={error ?? undefined}

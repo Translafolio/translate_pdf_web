@@ -2,7 +2,9 @@ import { ArrowDownUp, Combine, FileOutput, Minimize2, RotateCw, Scissors } from 
 import { useState, type ReactNode } from 'react'
 import PageHeader from '../../../shared/components/layout/PageHeader'
 import Dialog from '../../../shared/components/ui/Dialog'
+import DiscardDialog from '../components/DiscardDialog'
 import ToolCard from '../components/ToolCard'
+import { useDiscardGuard } from '../hooks/useDiscardGuard'
 import toolStyles from '../ToolsPage.module.css'
 import PdfToolFlow from './components/PdfToolFlow'
 import { PDF_TOOLS, PDF_TOOLS_COPY } from './constants/pdfToolsCopy'
@@ -21,7 +23,10 @@ const ICONS: Record<PdfToolId, ReactNode> = {
 /** Merge, split, compress, rotate, reorder and extract, each in a dialog (PLAN.md §5.7). */
 const PdfToolsPage = () => {
   const [openId, setOpenId] = useState<PdfToolId | null>(null)
+  const guard = useDiscardGuard()
   const openTool = PDF_TOOLS.find((tool) => tool.id === openId) ?? null
+
+  const close = () => guard.leave(() => setOpenId(null))
 
   return (
     <div className={styles.page}>
@@ -44,13 +49,14 @@ const PdfToolsPage = () => {
       <Dialog
         open={openTool !== null}
         onOpenChange={(open) => {
-          if (!open) setOpenId(null)
+          if (!open) close()
         }}
         title={openTool?.title ?? ''}
         description={openTool?.text}
       >
-        {openTool ? <PdfToolFlow key={openTool.id} tool={openTool} onClose={() => setOpenId(null)} /> : null}
+        {openTool ? <PdfToolFlow key={openTool.id} tool={openTool} guard={guard} onClose={close} /> : null}
       </Dialog>
+      <DiscardDialog guard={guard} />
     </div>
   )
 }

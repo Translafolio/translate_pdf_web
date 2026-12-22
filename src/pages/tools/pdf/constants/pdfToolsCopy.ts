@@ -8,6 +8,7 @@ export const PDF_TOOLS_COPY = {
   files: 'PDFs to merge, in order',
   notPdf: 'Only PDF files can be used.',
   tooManyFiles: (most: number) => `At most ${most} PDFs can be merged at once. The rest were not added.`,
+  counting: 'Counting the pages…',
   close: 'Close',
   runAgain: 'Change or run again',
   smaller: (percent: string, before: string, after: string) => `${percent}% smaller: ${before} became ${after}.`,
@@ -24,6 +25,7 @@ export const PAGE_TEXT_ERRORS = {
   backwards: (first: number, last: number) => `Write ${last}-${first} instead of ${first}-${last}.`,
   tooManyRanges: (most: number, given: number) => `Use at most ${most} ranges. These are ${given}.`,
   repeated: (page: number) => `Page ${page} is there more than once.`,
+  uncountable: "The pages of this PDF couldn't be counted, so it can't be reordered here.",
   missing: (count: number, pages: string) =>
     count === 1 ? `Page ${pages} is missing. List every page.` : `Pages ${pages} are missing. List every page.`,
 } as const

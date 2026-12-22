@@ -43,16 +43,32 @@ export type ToolResultProps = {
   file: File
   /** What to know about the result, such as how much smaller it is. */
   note?: string
+  /** Called once the file is downloaded, saved or sent to translate. */
+  onUsed: () => void
   /** Where to go from here, such as starting again. */
   children: ReactNode
 }
 
 /** The new file and what to do with it. A ZIP can only be downloaded. */
-const ToolResult = ({ file, note, children }: ToolResultProps) => {
+const ToolResult = ({ file, note, onUsed, children }: ToolResultProps) => {
   const titleId = useId()
   const translate = useTranslatePdf()
   const { state, save } = useSaveDocument()
   const canBeDocument = isPdf(file)
+
+  const download = () => {
+    saveBlob(file, file.name)
+    onUsed()
+  }
+
+  const saveDocument = async () => {
+    if (await save(file)) onUsed()
+  }
+
+  const sendToTranslate = () => {
+    onUsed()
+    translate(file)
+  }
 
   return (
     <section ref={focusOnMount} tabIndex={-1} className={styles.result} aria-labelledby={titleId}>
@@ -65,7 +81,7 @@ const ToolResult = ({ file, note, children }: ToolResultProps) => {
       </div>
       <FileRow name={file.name} meta={formatBytes(file.size)} archive={!canBeDocument} />
       <div className={styles.actions}>
-        <Button variant="primary" leadingIcon={<Download />} onClick={() => saveBlob(file, file.name)}>
+        <Button variant="primary" leadingIcon={<Download />} onClick={download}>
           {TOOL_RUN_COPY.download}
         </Button>
         {canBeDocument ? (
@@ -74,11 +90,11 @@ const ToolResult = ({ file, note, children }: ToolResultProps) => {
               leadingIcon={<FolderCheck />}
               loading={state.status === 'saving'}
               disabled={state.status === 'saved'}
-              onClick={() => void save(file)}
+              onClick={() => void saveDocument()}
             >
               {TOOL_RUN_COPY.save}
             </Button>
-            <Button variant="ai" leadingIcon={<Sparkles />} onClick={() => translate(file)}>
+            <Button variant="ai" leadingIcon={<Sparkles />} onClick={sendToTranslate}>
               {TOOL_RUN_COPY.translate}
             </Button>
           </>

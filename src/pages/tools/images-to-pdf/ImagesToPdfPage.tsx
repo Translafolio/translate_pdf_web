@@ -3,7 +3,9 @@ import PageHeader from '../../../shared/components/layout/PageHeader'
 import Button from '../../../shared/components/ui/Button'
 import { useTranslatePdf } from '../../../shared/hooks/useTranslatePdf'
 import { createPdfFromImages } from '../../../shared/utils/tools/createPdfFromImages'
+import DiscardDialog from '../components/DiscardDialog'
 import ToolResult from '../components/ToolResult'
+import { useDiscardGuard } from '../hooks/useDiscardGuard'
 import { useToolRun } from '../hooks/useToolRun'
 import { resultFileName } from '../utils/resultFileName'
 import CreateActions from './components/CreateActions'
@@ -23,6 +25,7 @@ const ImagesToPdfPage = () => {
   const [setup, setSetup] = useState(INITIAL_SETUP)
   const { state, run, reset } = useToolRun()
   const translate = useTranslatePdf()
+  const guard = useDiscardGuard()
 
   const isRunning = state.status === 'running'
   const defaultName = resultFileName(list.items[0]?.file.name ?? IMAGES_COPY.defaultName, '.pdf')
@@ -35,7 +38,9 @@ const ImagesToPdfPage = () => {
       const blob = await createPdfFromImages(images, options, signal, onProgress)
       return new File([blob], name, { type: blob.type })
     })
-    if (pdf && thenTranslate) translate(pdf)
+    if (!pdf) return
+    if (thenTranslate) translate(pdf)
+    else guard.markUnused()
   }
 
   return (
@@ -43,8 +48,8 @@ const ImagesToPdfPage = () => {
       <PageHeader title={IMAGES_COPY.title} description={IMAGES_COPY.description} />
       {state.status === 'done' ? (
         <div className={styles.result}>
-          <ToolResult file={state.file}>
-            <Button onClick={reset}>{IMAGES_COPY.back}</Button>
+          <ToolResult file={state.file} onUsed={guard.markUsed}>
+            <Button onClick={() => guard.leave(reset)}>{IMAGES_COPY.back}</Button>
           </ToolResult>
         </div>
       ) : (
@@ -71,6 +76,7 @@ const ImagesToPdfPage = () => {
           </section>
         </div>
       )}
+      <DiscardDialog guard={guard} />
     </div>
   )
 }

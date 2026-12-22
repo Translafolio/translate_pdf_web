@@ -17,14 +17,17 @@ export const useSaveDocument = () => {
   const queryClient = useQueryClient()
   const [state, setState] = useState<SaveState>({ status: 'idle' })
 
-  const save = async (file: File) => {
+  /** Gives whether the file is stored now. */
+  const save = async (file: File): Promise<boolean> => {
     setState({ status: 'saving' })
     try {
       const stored = await storePdf(file)
       setState({ status: 'saved', stored })
       void queryClient.invalidateQueries({ queryKey: queryKeys.files })
+      return true
     } catch (error) {
       setState({ status: 'failed', error })
+      return false
     }
   }
 

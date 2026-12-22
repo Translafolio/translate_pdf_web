@@ -1,6 +1,7 @@
 import type { ToolInput } from '../../../../shared/models/api'
 import type { UploadOptions } from '../../../../shared/utils/api/sendWithProgress'
 import { sendToolRequest } from '../../../../shared/utils/tools/sendToolRequest'
+import { PAGE_TEXT_ERRORS } from '../constants/pdfToolsCopy'
 import type { PdfSource, PdfToolId, PdfToolSettings } from '../models/pdfTool'
 import { parseOrder, parsePages, parseRanges } from './pageText'
 
@@ -45,6 +46,8 @@ export const pdfToolRequest = (
     }
     case 'reorder':
     case 'extract': {
+      // Without the count, pages missing from the new order would be lost unnoticed.
+      if (tool === 'reorder' && first?.pageCount === null) return { error: PAGE_TEXT_ERRORS.uncountable }
       const parse = tool === 'reorder' ? parseOrder : parsePages
       const parsed = parse(settings.text, pageCount)
       if ('error' in parsed) return parsed
