@@ -8,7 +8,7 @@ update this file in the same change.
   and its images. "Image N" below means `references/image-N.png`, and "image 0"
   means `references/image.png` (the dark quick-actions grid).
 - Backend contract: `../translate_pdf_api/openapi/openapi.yaml`
-  (base path `/v1`, bearer token, errors as RFC 9457 `Problem`).
+  (base path `/v1`, session cookie or bearer token, errors as RFC 9457 `Problem`).
 - Implementation rules: [AGENTS.md](AGENTS.md) and
   [.claude/skills/frontend-development/SKILL.md](.claude/skills/frontend-development/SKILL.md).
 
@@ -449,7 +449,8 @@ progress live in **bottom-right toasts** that persist across routes.
     selection. Each row has a credential select and a model input, plus advanced
     token limits. The optional rows have a "Use default" toggle. Layout and OCR
     are hinted as needing image-capable models.
-- **Account:** username, email, created date, and sign out. The danger zone
+- **Account:** username, email, created date, and sign out. Security changes the
+  password and signs out everywhere. The danger zone
   deletes the account after the password is confirmed.
 
 ### 5.7 Tools
@@ -488,16 +489,23 @@ A centered white bubble card on the backdrop, with the logo above it.
   fixed from sign-in, not extended by use.
 - **Token persistence:** the session survives reloads and closing the tab or
   browser.
-  - A storage helper keeps `{ token, expiresAt }` in `localStorage`.
+  - The token is in an HttpOnly cookie, which no script can read. Every request
+    sends `Session-Transport: cookie`, without which the API ignores the cookie,
+    so another site can't use it. Other API clients keep using bearer tokens.
+  - A storage helper keeps only `{ expiresAt }` in `localStorage`, so that the
+    page knows at once whether it is signed in.
   - On load, an expired session is discarded and the user is sent to sign-in.
     A timer also signs the user out at `expires_at` while the app is open.
   - The server's `expires_at` is the source of truth. The client never extends
     it.
-  - `localStorage` can be read by any script running on the page, so ship a
-    strict Content-Security-Policy (no inline scripts, no third-party scripts)
-    and never render untrusted HTML.
+  - A script on the page could still act as the user while it is open, so the
+    build has a strict Content-Security-Policy (`vite.config.ts`: no inline and
+    no third-party scripts). Never render untrusted HTML.
   - Sign out calls `DELETE /sessions/current` and then clears storage. Other
-    open tabs follow through the `storage` event.
+    open tabs follow through the `storage` event. If the server can't be
+    reached the cookie stays, and the login page says so.
+- **Password and other devices:** Settings › Account changes the password, which
+  ends every other session, and signs out everywhere (`DELETE /sessions`).
 - **401 handling:** any 401 clears the session and redirects to
   `/login?redirect=…`.
 
@@ -752,7 +760,7 @@ Zustand.
 - **Type generation:** add a `gen:api` script that runs `openapi-typescript`
   against `../translate_pdf_api/openapi/openapi.yaml` and writes
   `src/shared/models/api.gen.ts`.
-- **Authenticated downloads:** downloads need the bearer token, so fetch a blob,
+- **Authenticated downloads:** downloads need the `Session-Transport` header, so fetch a blob,
   create an object URL, and revoke it afterwards. Uploads use XHR to report
   progress.
 
@@ -1180,10 +1188,12 @@ can't be released before the SDK.
 - [ ] SDK: merge `feature/text-edits` and release it.
 - [ ] API: install the released SDK instead of `vendor/`, then merge and release.
       Existing databases need the statements for `runs.error_cause`,
-      `file_contents.thumbnail`, and round 4's folders, token usage and text
-      extractions.
+      `files.thumbnail` and `files.thumbnail_failed` (in `file_contents` before
+      2026-12-22), and round 4's folders, token usage and text extractions.
 - [ ] Web: a Docker image whose server also proxies `/v1`, with a strict
-      Content-Security-Policy (§5.8), added to the API's Compose file.
+      Content-Security-Policy (§5.8), added to the API's Compose file. The build
+      has the policy in a meta tag, which can't forbid framing: the server must
+      also send `Content-Security-Policy: frame-ancestors 'none'`.
 - [ ] Web: CI for lint, types and build, and a check that `api.gen.ts` matches
       the contract.
 
@@ -1209,8 +1219,8 @@ leaving a tool page, and the glossary at 390 px.
 ## 9. Open questions
 
 1. ~~**Dependencies**~~ **Decided:** the list in §7.2, as proposed.
-2. ~~**Token storage**~~ **Decided:** the session persists in `localStorage`. It
-   lasts 7 days, or 90 days with "Remember me" (§5.8, §6.4.2).
+2. ~~**Token storage**~~ **Decided:** an HttpOnly cookie since
+   2026-12-22, `localStorage` before. It lasts 7 days, or 90 days with "Remember me" (§5.8, §6.4.2).
 3. ~~**Notion-style editing**~~ **Decided:** real editing of the translated text
    through new backend endpoints (§5.3, §6.4.1).
    - ~~Inline formatting~~ **Decided:** plain text only. Bold, italic and
