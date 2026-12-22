@@ -116,7 +116,7 @@ const ActivityNav = ({ onNavigate }: { onNavigate?: () => void }) => (
 const ToolsNav = ({ onNavigate }: { onNavigate?: () => void }) => (
   <Group title={SHELL_LABELS.toolsGroup}>
     <li>
-      <PanelLink to="/documents" icon={<Languages />} onClick={onNavigate}>
+      <PanelLink to="/translate" icon={<Languages />} onClick={onNavigate}>
         {SHELL_LABELS.translateDocument}
       </PanelLink>
     </li>

@@ -1,11 +1,11 @@
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { Sparkles } from 'lucide-react'
 import type { DocumentsSearch } from '../../app/searchParams'
 import PdfDropArea from '../../shared/components/documents/PdfDropArea'
 import PageHeader from '../../shared/components/layout/PageHeader'
+import NewTranslationLink from '../../shared/components/translate/NewTranslationLink'
 import Button from '../../shared/components/ui/Button'
 import { useFolders } from '../../shared/hooks/useFolders'
-import { useTranslateDialog } from '../../shared/stores/useTranslateDialog'
+import { useTranslatePdf } from '../../shared/hooks/useTranslatePdf'
 import DocumentsContent from './components/DocumentsContent'
 import DocumentsToolbar from './components/DocumentsToolbar'
 import { DOCUMENTS_COPY } from './constants/documentsCopy'
@@ -17,7 +17,7 @@ import { folderHeading } from './utils/folderHeading'
 const DocumentsPage = () => {
   const search = useSearch({ from: '/app/documents' })
   const navigate = useNavigate({ from: '/documents' })
-  const showTranslate = useTranslateDialog((state) => state.show)
+  const translatePdf = useTranslatePdf()
   const source = useDocumentsSource(search)
   const folders = useFolders()
   const filtered = Boolean(search.q || search.status || search.folder)
@@ -29,11 +29,7 @@ const DocumentsPage = () => {
       <PageHeader
         title={heading?.title ?? DOCUMENTS_COPY.title}
         description={heading?.description ?? DOCUMENTS_COPY.description}
-        actions={
-          <Button variant="primary" leadingIcon={<Sparkles />} onClick={() => showTranslate()}>
-            {DOCUMENTS_COPY.newTranslation}
-          </Button>
-        }
+        actions={<NewTranslationLink />}
       />
       <DocumentsToolbar
         search={search}
@@ -50,7 +46,7 @@ const DocumentsPage = () => {
           onShowAll={() => setSearch({})}
           onRetry={source.refetch}
           onClearFilters={() => setSearch(search.folder ? { folder: search.folder } : {})}
-          onFile={(file) => showTranslate({ kind: 'upload', file })}
+          onFile={translatePdf}
         />
         {source.hasMore ? (
           <div className={styles.footer}>

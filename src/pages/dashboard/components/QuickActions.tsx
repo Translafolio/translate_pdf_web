@@ -3,7 +3,6 @@ import { Image, Languages, ScanText, Wrench } from 'lucide-react'
 import type { ReactNode } from 'react'
 import Chip from '../../../shared/components/ui/Chip'
 import Panel from '../../../shared/components/ui/Panel'
-import { useTranslateDialog } from '../../../shared/stores/useTranslateDialog'
 import { DASHBOARD_COPY, QUICK_ACTIONS } from '../constants/dashboardCopy'
 import styles from '../DashboardPage.module.css'
 
@@ -30,14 +29,13 @@ const ActionBody = ({ icon, tint, title, description, preview = false }: ActionB
 
 /** Translate is real; the other tools are previews (PLAN.md §5.1, §5.7). */
 const QuickActions = () => {
-  const showTranslate = useTranslateDialog((state) => state.show)
   return (
     <Panel title={DASHBOARD_COPY.quickActions}>
       <ul className={styles.quickGrid}>
         <li>
-          <button type="button" className={styles.quickAction} aria-haspopup="dialog" onClick={() => showTranslate()}>
+          <Link to="/translate" className={styles.quickAction}>
             <ActionBody icon={<Languages />} tint="ai" {...QUICK_ACTIONS.translate} />
-          </button>
+          </Link>
         </li>
         <li>
           <Link to="/tools/images-to-pdf" className={styles.quickAction}>

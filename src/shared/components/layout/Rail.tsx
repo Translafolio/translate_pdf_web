@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { Clock3, Cpu, FileText, HardDrive, House, LayoutGrid, PanelLeft, Settings, Sparkles } from 'lucide-react'
 import { SHELL_LABELS } from '../../constants/shellLabels'
-import { useTranslateDialog } from '../../stores/useTranslateDialog'
 import Logo from '../brand/Logo'
+import { buttonClasses } from '../ui/buttonClasses'
 import IconButton from '../ui/IconButton'
 import Tooltip from '../ui/Tooltip'
 import styles from './AppShell.module.css'
@@ -23,7 +23,6 @@ const panelToggleLabel = (expanded: boolean | null) => {
 /** The narrow icon column on the left (image 2). */
 const Rail = ({ panelExpanded, panelId, onTogglePanel }: RailProps) => {
   const toggleLabel = panelToggleLabel(panelExpanded)
-  const showTranslate = useTranslateDialog((state) => state.show)
   return (
     <nav className={styles.rail} aria-label={SHELL_LABELS.primaryNav}>
       <Link to="/" className={styles.railLogo}>
@@ -72,14 +71,13 @@ const Rail = ({ panelExpanded, panelId, onTogglePanel }: RailProps) => {
         </li>
       </ul>
       <Tooltip content={SHELL_LABELS.translateDocument} side="right">
-        <IconButton
-          className={styles.railAction}
-          label={SHELL_LABELS.translateDocument}
-          variant="ai"
-          icon={<Sparkles />}
-          aria-haspopup="dialog"
-          onClick={() => showTranslate()}
-        />
+        <Link
+          to="/translate"
+          className={buttonClasses({ variant: 'ai', iconOnly: true, className: styles.railAction })}
+          aria-label={SHELL_LABELS.translateDocument}
+        >
+          <Sparkles aria-hidden="true" size={20} />
+        </Link>
       </Tooltip>
       <span className={styles.railSpacer} />
       <Tooltip content={SHELL_LABELS.settings} side="right">

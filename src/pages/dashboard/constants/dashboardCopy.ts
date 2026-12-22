@@ -3,7 +3,6 @@ import type { DashboardPeriod } from '../../../app/searchParams'
 export const DASHBOARD_COPY = {
   description: 'Translate PDFs while keeping their layout.',
   period: 'Period',
-  newTranslation: 'New translation',
   quickActions: 'Quick actions',
   recent: 'Recent documents',
   allDocuments: 'All documents',

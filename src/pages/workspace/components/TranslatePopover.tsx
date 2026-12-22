@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { ChevronDown, FileStack, FileText, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import LanguagePairField from '../../../shared/components/translate/LanguagePairField'
@@ -5,7 +6,6 @@ import Button from '../../../shared/components/ui/Button'
 import Popover from '../../../shared/components/ui/Popover'
 import { useJobActions } from '../../../shared/hooks/useJobActions'
 import type { PdfFile } from '../../../shared/models/api'
-import { useTranslateDialog } from '../../../shared/stores/useTranslateDialog'
 import { translatePreferences } from '../../../shared/utils/storage/translatePreferences'
 import { toRunOptions, translateFormDefaults } from '../../../shared/utils/translateOptions'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
@@ -19,7 +19,6 @@ const TranslatePopover = ({ file, page }: TranslatePopoverProps) => {
   const [pair, setPair] = useState(() => translatePreferences.get())
   const [missing, setMissing] = useState(false)
   const { start } = useJobActions()
-  const showDialog = useTranslateDialog((state) => state.show)
 
   const translate = (pages: number[] | null) => {
     if (!pair.sourceLanguage || !pair.targetLanguage) {
@@ -30,11 +29,6 @@ const TranslatePopover = ({ file, page }: TranslatePopoverProps) => {
     const options = toRunOptions(translateFormDefaults(pair, null))
     start({ kind: 'stored', file }, { ...options, pages })
     setOpen(false)
-  }
-
-  const moreOptions = () => {
-    setOpen(false)
-    showDialog({ kind: 'stored', file })
   }
 
   return (
@@ -73,9 +67,9 @@ const TranslatePopover = ({ file, page }: TranslatePopoverProps) => {
             <span>{WORKSPACE_COPY.translateCurrentText(page)}</span>
           </span>
         </button>
-        <button type="button" className={styles.moreOptions} onClick={moreOptions}>
+        <Link to="/translate" search={{ file: file.id }} className={styles.moreOptions}>
           {WORKSPACE_COPY.moreOptions}
-        </button>
+        </Link>
       </div>
     </Popover>
   )

@@ -2,13 +2,12 @@ import { FileUp } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { DOCUMENT_LABELS } from '../../constants/documentLabels'
 import { usePdfDrop } from '../../hooks/usePdfDrop'
-import { useTranslateDialog } from '../../stores/useTranslateDialog'
+import { useTranslatePdf } from '../../hooks/useTranslatePdf'
 import styles from './documents.module.css'
 
-/** Wraps a page so that dropping a PDF anywhere on it opens the translate dialog. */
+/** Wraps a page so that dropping a PDF anywhere on it opens the translate page with it. */
 const PdfDropArea = ({ children }: { children: ReactNode }) => {
-  const show = useTranslateDialog((state) => state.show)
-  const { isDragging, handlers } = usePdfDrop((file) => show({ kind: 'upload', file }))
+  const { isDragging, handlers } = usePdfDrop(useTranslatePdf())
 
   return (
     <div className={styles.dropArea} {...handlers}>

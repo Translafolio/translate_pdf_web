@@ -168,6 +168,11 @@
   border-radius: 14px;
 }
 
+.railAction[data-status='active'] {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+}
+
 .railSpacer {
   flex: 1;
 }
@@ -435,13 +440,10 @@
   gap: 2px;
   width: 100%;
   padding: 2px 0 6px;
-  border: 0;
-  background: none;
   color: var(--ink-500);
-  font: inherit;
   font-size: 11px;
   font-weight: var(--weight-medium);
-  cursor: pointer;
+  text-decoration: none;
 }
 
 .tabActionIcon {

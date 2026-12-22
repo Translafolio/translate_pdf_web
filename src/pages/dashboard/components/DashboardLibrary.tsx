@@ -8,8 +8,8 @@ import EmptyState from '../../../shared/components/ui/EmptyState'
 import InlineAlert from '../../../shared/components/ui/InlineAlert'
 import Panel from '../../../shared/components/ui/Panel'
 import Skeleton from '../../../shared/components/ui/Skeleton'
+import { useTranslatePdf } from '../../../shared/hooks/useTranslatePdf'
 import type { PdfFile } from '../../../shared/models/api'
-import { useTranslateDialog } from '../../../shared/stores/useTranslateDialog'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { DASHBOARD_COPY } from '../constants/dashboardCopy'
 import styles from '../DashboardPage.module.css'
@@ -30,7 +30,7 @@ export type DashboardLibraryProps = {
 
 /** Recent documents and the documents table, or their loading, error and empty states. */
 const DashboardLibrary = ({ files, isPending, error, onRetry }: DashboardLibraryProps) => {
-  const showTranslate = useTranslateDialog((state) => state.show)
+  const translatePdf = useTranslatePdf()
 
   if (isPending) {
     return (
@@ -62,7 +62,7 @@ const DashboardLibrary = ({ files, isPending, error, onRetry }: DashboardLibrary
           title={DASHBOARD_COPY.emptyDrop}
           accept="application/pdf,.pdf"
           onFiles={([file]) => {
-            if (file) showTranslate({ kind: 'upload', file })
+            if (file) translatePdf(file)
           }}
         />
       </Card>

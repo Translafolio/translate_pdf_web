@@ -3,7 +3,6 @@ import type { StorageSort } from '../../../app/searchParams'
 export const STORAGE_COPY = {
   title: 'Storage',
   description: 'What each of your documents takes up, and the room you have left.',
-  newTranslation: 'New translation',
   usage: 'Space used',
   usageOf: (used: string, max: string) => `${used} of ${max}`,
   usageLabel: 'Storage used',

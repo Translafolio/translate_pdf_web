@@ -2,10 +2,9 @@ import { Link } from '@tanstack/react-router'
 import { Languages } from 'lucide-react'
 import DocumentActionsMenu from '../../../shared/components/documents/DocumentActionsMenu'
 import DocumentStatusChip from '../../../shared/components/documents/DocumentStatusChip'
-import Button from '../../../shared/components/ui/Button'
+import { buttonClasses } from '../../../shared/components/ui/buttonClasses'
 import type { PdfFile, Run } from '../../../shared/models/api'
 import type { Folder } from '../../../shared/models/folders'
-import { useTranslateDialog } from '../../../shared/stores/useTranslateDialog'
 import { OVERVIEW_COPY } from '../constants/overviewCopy'
 import styles from '../DocumentOverviewPage.module.css'
 
@@ -31,7 +30,6 @@ const OverviewHeader = ({
   onDownloadTranslation,
   onDelete,
 }: OverviewHeaderProps) => {
-  const showTranslate = useTranslateDialog((state) => state.show)
 
   return (
     <header>
@@ -59,9 +57,10 @@ const OverviewHeader = ({
         {file ? <DocumentStatusChip run={latest} /> : null}
         {file ? (
           <div className={styles.titleActions}>
-            <Button leadingIcon={<Languages />} onClick={() => showTranslate({ kind: 'stored', file })}>
+            <Link to="/translate" search={{ file: file.id }} className={buttonClasses()}>
+              <Languages aria-hidden="true" size={18} />
               {OVERVIEW_COPY.translate}
-            </Button>
+            </Link>
             <DocumentActionsMenu
               file={file}
               run={latest}

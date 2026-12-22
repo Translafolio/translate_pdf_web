@@ -1,14 +1,12 @@
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import type { StorageSearch, StorageSort } from '../../app/searchParams'
 import PageHeader from '../../shared/components/layout/PageHeader'
-import Button from '../../shared/components/ui/Button'
+import NewTranslationLink from '../../shared/components/translate/NewTranslationLink'
 import SearchField from '../../shared/components/ui/SearchField'
 import Select from '../../shared/components/ui/Select'
 import { useAllFiles } from '../../shared/hooks/useFiles'
 import type { PdfFile } from '../../shared/models/api'
-import { useTranslateDialog } from '../../shared/stores/useTranslateDialog'
 import StorageContent from './components/StorageContent'
 import StorageSummary from './components/StorageSummary'
 import { DEFAULT_SORT, SORT_OPTIONS, STORAGE_COPY } from './constants/storageCopy'
@@ -19,7 +17,6 @@ import { storageRows, totalBytes } from './utils/storageFiles'
 const StoragePage = () => {
   const search = useSearch({ from: '/app/storage' })
   const navigate = useNavigate({ from: '/storage' })
-  const showTranslate = useTranslateDialog((state) => state.show)
   const files = useAllFiles()
   const [toDelete, setToDelete] = useState<PdfFile | null>(null)
   const all = files.data ?? []
@@ -33,11 +30,7 @@ const StoragePage = () => {
       <PageHeader
         title={STORAGE_COPY.title}
         description={STORAGE_COPY.description}
-        actions={
-          <Button variant="primary" leadingIcon={<Sparkles />} onClick={() => showTranslate()}>
-            {STORAGE_COPY.newTranslation}
-          </Button>
-        }
+        actions={<NewTranslationLink />}
       />
       <StorageSummary />
       <div className={styles.toolbar}>

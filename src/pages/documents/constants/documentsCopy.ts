@@ -5,7 +5,6 @@ export type StatusOption = DocumentStatusFilter | 'all'
 export const DOCUMENTS_COPY = {
   title: 'Documents',
   description: 'Every PDF you uploaded, and its translations.',
-  newTranslation: 'New translation',
   statusFilter: 'Show',
   all: 'All',
   translated: 'Translated',

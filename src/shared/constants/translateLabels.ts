@@ -1,5 +1,6 @@
-/** Copy for the translate dialog (PLAN.md §5.2). */
+/** Copy for the translate page (PLAN.md §5.2). */
 export const TRANSLATE_LABELS = {
+  newTranslation: 'New translation',
   title: 'Translate a document',
   description: 'The translation runs in the background. Follow it in the corner of the screen.',
   dropTitle: 'Drop a PDF here',
@@ -23,6 +24,7 @@ export const TRANSLATE_LABELS = {
   existingPlaceholder: 'Search your documents',
   existingLoading: 'Loading your documents…',
   existingFailed: "Couldn't load your documents.",
+  documentFailed: "Couldn't load that document. Choose another one below.",
   existingEmpty: 'You have no documents yet. Drop a new PDF instead.',
   pages: 'Pages',
   allPages: 'All pages',

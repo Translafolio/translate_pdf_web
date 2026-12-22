@@ -20,6 +20,7 @@ import {
   validateDocumentsSearch,
   validateWorkspaceSearch,
   validateSignInSearch,
+  validateTranslateSearch,
 } from './searchParams'
 
 const isSignedIn = () => useSession.getState().session !== null
@@ -97,6 +98,12 @@ const workspaceRoute = createRoute({
   validateSearch: validateWorkspaceSearch,
   component: lazyRouteComponent(() => import('../pages/workspace/WorkspacePage')),
 })
+const translateRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/translate',
+  validateSearch: validateTranslateSearch,
+  component: lazyRouteComponent(() => import('../pages/translate/TranslatePage')),
+})
 const storageRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/storage',
@@ -148,6 +155,7 @@ const routeTree = rootRoute.addChildren([
     documentRoute,
     runRoute,
     workspaceRoute,
+    translateRoute,
     activityRoute,
     storageRoute,
     toolsRoute,

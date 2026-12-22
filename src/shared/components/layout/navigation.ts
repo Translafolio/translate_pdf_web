@@ -14,6 +14,7 @@ export const SECTION_TITLES: Record<ShellSection, string> = {
 const SECTION_BY_SEGMENT: Record<string, ShellSection> = {
   documents: 'documents',
   storage: 'documents',
+  translate: 'documents',
   activity: 'activity',
   models: 'models',
   tools: 'tools',

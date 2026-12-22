@@ -25,6 +25,12 @@ export const validateDocumentsSearch = (search: Record<string, unknown>): Docume
   folder: nonEmptyString(search.folder),
 })
 
+/** `file` is a document of the account to translate; without it the page asks for one. */
+export type TranslateSearch = { file?: string }
+export const validateTranslateSearch = (search: Record<string, unknown>): TranslateSearch => ({
+  file: nonEmptyString(search.file),
+})
+
 const DASHBOARD_PERIODS = ['week', 'month'] as const
 export type DashboardPeriod = (typeof DASHBOARD_PERIODS)[number]
 

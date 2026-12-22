@@ -1,14 +1,12 @@
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import PdfDropArea from '../../shared/components/documents/PdfDropArea'
 import PageHeader from '../../shared/components/layout/PageHeader'
-import Button from '../../shared/components/ui/Button'
+import NewTranslationLink from '../../shared/components/translate/NewTranslationLink'
 import Select from '../../shared/components/ui/Select'
 import Skeleton from '../../shared/components/ui/Skeleton'
 import { useCurrentUser } from '../../shared/hooks/useCurrentUser'
 import { useFilePages } from '../../shared/hooks/useFiles'
-import { useTranslateDialog } from '../../shared/stores/useTranslateDialog'
 import ActivityFeed from './components/ActivityFeed'
 import DashboardLibrary from './components/DashboardLibrary'
 import QuickActions from './components/QuickActions'
@@ -20,13 +18,12 @@ import { greetingFor } from './utils/greeting'
 const GREETING_SKELETON_WIDTH = 320
 const GREETING_SKELETON_HEIGHT = 40
 
-/** Home (images 1, 0, 5; PLAN.md §5.1). Dropping a PDF anywhere opens the translate dialog. */
+/** Home (images 1, 0, 5; PLAN.md §5.1). Dropping a PDF anywhere opens the translate page with it. */
 const DashboardPage = () => {
   const { data: user, isPending: userPending } = useCurrentUser()
   const [greeting] = useState(() => greetingFor(new Date()))
   const { period = DEFAULT_PERIOD } = useSearch({ from: '/app/' })
   const navigate = useNavigate({ from: '/' })
-  const showTranslate = useTranslateDialog((state) => state.show)
   // The documents page's first page, so both share one cache entry.
   const pages = useFilePages()
   const files = pages.data?.pages[0]?.items
@@ -59,9 +56,7 @@ const DashboardPage = () => {
                   value={period}
                   onValueChange={choosePeriod}
                 />
-                <Button variant="primary" leadingIcon={<Sparkles />} onClick={() => showTranslate()}>
-                  {DASHBOARD_COPY.newTranslation}
-                </Button>
+                <NewTranslationLink />
               </div>
             }
           />

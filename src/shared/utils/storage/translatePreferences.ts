@@ -1,7 +1,7 @@
 import type { RunOptions } from '../../models/api'
 
 /**
- * The last language pair and document type used, so the translate dialog
+ * The last language pair and document type used, so the translate page
  * starts where the user left off (PLAN.md §5.2). Losing them is harmless.
  */
 const STORAGE_KEY = 'translafolio.translate.preferences'

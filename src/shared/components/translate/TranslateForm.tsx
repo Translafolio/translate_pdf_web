@@ -7,7 +7,6 @@ import { useAllFiles } from '../../hooks/useFiles'
 import { useJobActions } from '../../hooks/useJobActions'
 import type { PdfFile } from '../../models/api'
 import { translateFormSchema, type TranslateFormValues } from '../../models/translateForm'
-import type { TranslateTarget } from '../../stores/useTranslateDialog'
 import { translatePreferences } from '../../utils/storage/translatePreferences'
 import { toRunOptions, translateFormDefaults } from '../../utils/translateOptions'
 import fieldStyles from '../ui/Field.module.css'
@@ -22,8 +21,12 @@ import styles from './translate.module.css'
 
 export type TranslateFormProps = {
   id: string
-  target: TranslateTarget
-  onSubmitted: () => void
+  /** A document of the account to translate. It can't be changed in the form. */
+  stored: PdfFile | null
+  /** A new PDF to start with. */
+  upload: File | null
+  /** Called once the work is handed over, with the document's id when it has one. */
+  onSubmitted: (fileId: string | null) => void
 }
 
 const SOURCE_OPTIONS = [
@@ -32,12 +35,9 @@ const SOURCE_OPTIONS = [
 ]
 
 /** Chooses the file, languages and options, then hands the work to a toast (PLAN.md §5.2). */
-const TranslateForm = ({ id, target, onSubmitted }: TranslateFormProps) => {
+const TranslateForm = ({ id, stored, upload: dropped, onSubmitted }: TranslateFormProps) => {
   const { start } = useJobActions()
-  const stored = target.kind === 'stored' ? target.file : null
-  const [defaults] = useState(() =>
-    translateFormDefaults(translatePreferences.get(), target.kind === 'upload' ? target.file : null, stored),
-  )
+  const [defaults] = useState(() => translateFormDefaults(translatePreferences.get(), dropped, stored))
   const {
     control,
     register,
@@ -78,7 +78,7 @@ const TranslateForm = ({ id, target, onSubmitted }: TranslateFormProps) => {
     const existing = stored ?? files.data?.find((file) => file.id === values.fileId)
     if (values.source === 'existing' && existing) start({ kind: 'stored', file: existing }, options)
     else if (values.source === 'upload' && values.upload) start({ kind: 'upload', file: values.upload }, options)
-    onSubmitted()
+    onSubmitted(values.source === 'existing' ? values.fileId : null)
   }
 
   return (

@@ -4,7 +4,6 @@ import { DOCUMENT_LABELS } from '../../constants/documentLabels'
 import { FOLDER_LABELS } from '../../constants/folderLabels'
 import type { PdfFile, Run } from '../../models/api'
 import { useMoveToFolder } from '../../stores/useMoveToFolder'
-import { useTranslateDialog } from '../../stores/useTranslateDialog'
 import { hasResult } from '../../utils/runs/documentStatus'
 import IconButton from '../ui/IconButton'
 import Menu, { type MenuItem } from '../ui/Menu'
@@ -26,7 +25,6 @@ const DocumentActionsMenu = ({
   onDelete,
 }: DocumentActionsMenuProps) => {
   const navigate = useNavigate()
-  const showTranslate = useTranslateDialog((state) => state.show)
   const showMove = useMoveToFolder((state) => state.show)
 
   const items: MenuItem[] = [
@@ -40,7 +38,7 @@ const DocumentActionsMenu = ({
       id: 'translate',
       label: DOCUMENT_LABELS.translate,
       icon: <Languages />,
-      onSelect: () => showTranslate({ kind: 'stored', file }),
+      onSelect: () => navigate({ to: '/translate', search: { file: file.id } }),
     },
     {
       id: 'move',

@@ -2,7 +2,6 @@ import { Link } from '@tanstack/react-router'
 import { Image, Languages, ScanText, Wrench } from 'lucide-react'
 import PageHeader from '../../shared/components/layout/PageHeader'
 import InlineAlert from '../../shared/components/ui/InlineAlert'
-import { useTranslateDialog } from '../../shared/stores/useTranslateDialog'
 import ToolCard from './components/ToolCard'
 import { TOOLS_COPY } from './constants/toolsCopy'
 import styles from './ToolsPage.module.css'
@@ -11,7 +10,6 @@ const [translate, ocr, images, pdf] = TOOLS_COPY.tools
 
 /** The tools hub: the translate flow and the previewed tools (PLAN.md §5.7). */
 const ToolsPage = () => {
-  const showTranslate = useTranslateDialog((state) => state.show)
   return (
     <div className={styles.page}>
       <PageHeader title={TOOLS_COPY.title} description={TOOLS_COPY.description} />
@@ -21,9 +19,9 @@ const ToolsPage = () => {
           icon={<Languages />}
           {...translate}
           action={
-            <button type="button" className={styles.toolAction} onClick={() => showTranslate()}>
+            <Link to="/translate" className={styles.toolAction}>
               <span className="visually-hidden">{translate.title}</span>
-            </button>
+            </Link>
           }
         />
         <ToolCard
