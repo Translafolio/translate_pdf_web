@@ -61,6 +61,18 @@
   white-space: nowrap;
 }
 
+/* "3 of 40", in green once every page is translated */
+.translatedPages {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.translatedPages[data-complete] {
+  color: var(--success-fg);
+  font-weight: var(--weight-medium);
+}
+
 /* Thumbnails */
 .thumbnail {
   position: relative;

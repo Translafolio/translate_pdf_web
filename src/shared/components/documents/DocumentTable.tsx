@@ -13,13 +13,12 @@ import InlineAlert from '../ui/InlineAlert'
 import Table, { type TableColumn } from '../ui/Table'
 import DeleteFileDialog from './DeleteFileDialog'
 import DocumentActionsMenu from './DocumentActionsMenu'
-import DocumentStatusChip from './DocumentStatusChip'
 import styles from './documents.module.css'
 
 export type DocumentTableProps = {
   files: PdfFile[]
   caption?: string
-  /** Compact shows only name, upload time, status and actions, as on the dashboard. */
+  /** Compact shows only name, upload time, translated pages and actions, as on the dashboard. */
   variant?: 'full' | 'compact'
 }
 
@@ -55,8 +54,6 @@ const LastRunCell = ({ file, context }: RowProps) => {
   return <RelativeTime iso={run.created_at} now={context.now} />
 }
 
-const StatusCell = ({ file }: { file: PdfFile }) => <DocumentStatusChip run={useLiveRun(file)} />
-
 const ActionsCell = ({ file, context }: RowProps) => (
   <DocumentActionsMenu
     file={file}
@@ -67,7 +64,7 @@ const ActionsCell = ({ file, context }: RowProps) => (
   />
 )
 
-const COMPACT_COLUMNS = new Set(['name', 'uploaded', 'status', 'actions'])
+const COMPACT_COLUMNS = new Set(['name', 'uploaded', 'translated', 'actions'])
 
 const buildColumns = (context: RowContext): TableColumn<PdfFile>[] => [
   { id: 'name', header: DOCUMENT_LABELS.name, primary: true, cell: (file) => <NameCell file={file} /> },
@@ -89,7 +86,15 @@ const buildColumns = (context: RowContext): TableColumn<PdfFile>[] => [
     cell: (file) => <RelativeTime iso={file.created_at} now={context.now} />,
   },
   { id: 'last-run', header: DOCUMENT_LABELS.lastRun, cell: (file) => <LastRunCell file={file} context={context} /> },
-  { id: 'status', header: DOCUMENT_LABELS.status, cell: (file) => <StatusCell file={file} /> },
+  {
+    id: 'translated',
+    header: DOCUMENT_LABELS.translatedPages,
+    cell: (file) => (
+      <span className={styles.translatedPages} data-complete={file.translated_pages === file.page_count || undefined}>
+        {DOCUMENT_LABELS.pagesOf(file.translated_pages, file.page_count)}
+      </span>
+    ),
+  },
   {
     id: 'actions',
     header: DOCUMENT_LABELS.actions,
@@ -100,7 +105,7 @@ const buildColumns = (context: RowContext): TableColumn<PdfFile>[] => [
   },
 ]
 
-/** Files with their status and row actions. Becomes cards on narrow containers. */
+/** Files with how much of each is translated, and row actions. Becomes cards on narrow containers. */
 const DocumentTable = ({ files, caption = DOCUMENT_LABELS.tableCaption, variant = 'full' }: DocumentTableProps) => {
   const now = useNow()
   const downloads = useDocumentDownloads()

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { DOCUMENT_LABELS } from '../../../shared/constants/documentLabels'
 import type { PdfFile, Run } from '../../../shared/models/api'
 import { formatBytes, formatCount, formatDateTime, formatRelativeTime } from '../../../shared/utils/format'
 import { languagePair } from '../../../shared/utils/runs/documentStatus'
@@ -24,6 +25,8 @@ const DocumentProperties = ({ file, latest, now, folder }: DocumentPropertiesPro
   <dl className={styles.properties} aria-label={OVERVIEW_COPY.properties}>
     <dt>{OVERVIEW_COPY.pages}</dt>
     <dd>{formatCount(file.page_count)}</dd>
+    <dt>{DOCUMENT_LABELS.translatedPages}</dt>
+    <dd>{DOCUMENT_LABELS.pagesOf(file.translated_pages, file.page_count)}</dd>
     <dt>{OVERVIEW_COPY.size}</dt>
     <dd>{formatBytes(file.size_bytes)}</dd>
     <dt>{OVERVIEW_COPY.uploaded}</dt>

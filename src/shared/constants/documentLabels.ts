@@ -1,3 +1,5 @@
+import { formatCount } from '../utils/format'
+
 /** Copy for document lists, cards and their actions. */
 export const DOCUMENT_LABELS = {
   openModelSettings: 'Open model settings',
@@ -7,7 +9,8 @@ export const DOCUMENT_LABELS = {
   size: 'Size',
   uploaded: 'Uploaded',
   lastRun: 'Last run',
-  status: 'Status',
+  translatedPages: 'Translated pages',
+  pagesOf: (translated: number, total: number) => `${formatCount(translated)} of ${formatCount(total)}`,
   actions: 'Actions',
   never: '—',
   actionsFor: (name: string) => `Actions for ${name}`,

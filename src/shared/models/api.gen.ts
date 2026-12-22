@@ -840,6 +840,8 @@ export interface components {
             name: string;
             size_bytes: number;
             page_count: number;
+            /** @description How many of its pages are in the result of at least one completed run. */
+            translated_pages: number;
             /** Format: date-time */
             created_at: string;
             /** @description The file's newest run, or null when it has none. */
