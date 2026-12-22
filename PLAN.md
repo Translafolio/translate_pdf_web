@@ -1126,6 +1126,54 @@ Notes:
   - Run events no longer refresh the file and run lists on every replayed
     event, only when the status changes.
 
+### After v1: round 2, tests and live checks ✅
+
+- [x] **Tests.** All API tests pass (660, 100% coverage) and the SDK is back at
+      100% (1,432). Every failure was an outdated test, but the new tests and a
+      live run found the bugs below.
+- [x] **Failure cause live.** Events carry no `error_cause`, so the reason
+      showed only after a reload. `followRun` now reads the finished run once.
+- [x] **Update PDF.** Edited pages stay pending until a PDF with them exists, so
+      a canceled or failed update can be tried again, also after a reload.
+- [x] **Replayed history.** A run rendered again replayed its past into the UI:
+      up to 13 requests per list, and the editor was rebuilt. An end now counts
+      only once the server closes the stream.
+- [x] **API and SDK.**
+  - The rendering step no longer shows the previous render's state while a new
+    one waits.
+  - Failures while rendering keep the provider's cause, and HTTP 402 counts as
+    `rate_limited`.
+  - `openrouter/auto` and `groq/compound` keep their prefix.
+  - A control character in `GET /files?q=` answers 422, not 500.
+  - The OpenAI model list no longer has `container`, which is a price entry.
+- **Known:** the viewer paints page 1 only when the whole PDF has arrived. A
+  47 MB scan takes 1 s locally, 20 s at 20 Mbit/s and 80 s at 5 Mbit/s.
+- **Known:** after an update of some pages, Activity counts only those pages,
+  and the run's duration includes the time until the update.
+
+### Phase 9: ship it (proposed)
+
+The three parts are finished only on one machine. The order matters: the API
+can't be released before the SDK.
+
+- [ ] Web: a GitHub repository, a first push, and a README in place of Vite's.
+- [ ] SDK: merge `feature/text-edits` and release it.
+- [ ] API: install the released SDK instead of `vendor/`, then merge and release.
+      Existing databases need the statements for `runs.error_cause` and
+      `file_contents.thumbnail`.
+- [ ] Web: a Docker image whose server also proxies `/v1`, with a strict
+      Content-Security-Policy (§5.8), added to the API's Compose file.
+- [ ] Web: CI for lint, types and build, and a check that `api.gen.ts` matches
+      the contract.
+
+### Phase 10: real data in place of mocks (proposed)
+
+- [ ] Large scans: page 1's thumbnail and download progress until the PDF is in.
+- [ ] Token usage: the SDK already counts tokens per step; the API has to store
+      and return them.
+- [ ] Glossary: `GET /series` and `GET /glossary-terms`, so entries can be seen.
+- [ ] Folders in the API, so they follow the account and not the browser.
+
 ---
 
 ## 9. Open questions
