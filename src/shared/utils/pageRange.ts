@@ -29,3 +29,19 @@ export const parsePageList = (input: string, maxPage = MAX_PAGE_NUMBER): PageLis
   if (pages.size === 0) return { error: 'format' }
   return { pages: [...pages].sort((a, b) => a - b) }
 }
+
+type PageSelection = { pagesMode: 'all' | 'range' | 'list'; pageFrom: string; pageTo: string; pageList: string }
+
+/** The pages a form asks for, or null for all of them. */
+export const selectedPages = (values: PageSelection): number[] | null => {
+  if (values.pagesMode === 'range') {
+    const first = parsePageNumber(values.pageFrom)
+    const last = parsePageNumber(values.pageTo)
+    return first === null || last === null ? null : pagesBetween(first, last)
+  }
+  if (values.pagesMode === 'list') {
+    const parsed = parsePageList(values.pageList)
+    return 'pages' in parsed ? parsed.pages : null
+  }
+  return null
+}

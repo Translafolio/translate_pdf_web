@@ -16,12 +16,8 @@ export const fetchFile = async (path: string, signal?: AbortSignal): Promise<Blo
   return response.blob()
 }
 
-/**
- * Downloads a PDF that needs the bearer token: fetch it as a blob, save it
- * through a temporary object URL, then revoke the URL (PLAN.md §7.3).
- */
-export const downloadPdf = async (path: string, fileName: string) => {
-  const blob = await fetchFile(path)
+/** Saves a blob through a temporary object URL, then revokes the URL (PLAN.md §7.3). */
+export const saveBlob = (blob: Blob, fileName: string) => {
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url
@@ -32,6 +28,9 @@ export const downloadPdf = async (path: string, fileName: string) => {
   anchor.remove()
   window.setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS)
 }
+
+/** Downloads a PDF that needs the bearer token. */
+export const downloadPdf = async (path: string, fileName: string) => saveBlob(await fetchFile(path), fileName)
 
 const PDF_EXTENSION = /\.pdf$/i
 

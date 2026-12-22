@@ -1,7 +1,7 @@
 import { DEFAULT_RUN_OPTIONS } from '../constants/runLabels'
 import type { PdfFile, RunOptions } from '../models/api'
 import type { TranslateFormValues } from '../models/translateForm'
-import { pagesBetween, parsePageList, parsePageNumber } from './pageRange'
+import { selectedPages } from './pageRange'
 import type { TranslatePreferences } from './storage/translatePreferences'
 
 /**
@@ -32,19 +32,6 @@ export const translateFormDefaults = (
   credentialId: '',
   model: '',
 })
-
-const selectedPages = (values: TranslateFormValues): number[] | null => {
-  if (values.pagesMode === 'range') {
-    const first = parsePageNumber(values.pageFrom)
-    const last = parsePageNumber(values.pageTo)
-    return first === null || last === null ? null : pagesBetween(first, last)
-  }
-  if (values.pagesMode === 'list') {
-    const parsed = parsePageList(values.pageList)
-    return 'pages' in parsed ? parsed.pages : null
-  }
-  return null
-}
 
 /** The request body of `POST /files/{file_id}/runs`. */
 export const toRunOptions = (values: TranslateFormValues): RunOptions => ({

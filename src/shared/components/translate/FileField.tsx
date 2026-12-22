@@ -13,6 +13,14 @@ export type FileFieldProps = {
   upload: File | null
   onUploadChange: (file: File | null) => void
   error?: string
+  /** What the dropzone asks for, when it takes more than a PDF. */
+  drop?: { title: string; hint: string; accept: string }
+}
+
+const PDF_DROP = {
+  title: TRANSLATE_LABELS.dropTitle,
+  hint: TRANSLATE_LABELS.dropHint,
+  accept: 'application/pdf,.pdf',
 }
 
 type SummaryProps = {
@@ -39,8 +47,8 @@ const FileSummary = ({ name, meta, invalid, onRemove }: SummaryProps) => (
   </div>
 )
 
-/** The PDF to translate: a stored file, the one chosen, or a dropzone. */
-const FileField = ({ stored, upload, onUploadChange, error }: FileFieldProps) => {
+/** The file to work on: a stored one, the one chosen, or a dropzone. */
+const FileField = ({ stored, upload, onUploadChange, error, drop = PDF_DROP }: FileFieldProps) => {
   if (stored) {
     const meta = `${TRANSLATE_LABELS.pageSummary(stored.page_count)} · ${formatBytes(stored.size_bytes)}`
     return <FileSummary name={stored.name} meta={meta} invalid={false} />
@@ -56,9 +64,9 @@ const FileField = ({ stored, upload, onUploadChange, error }: FileFieldProps) =>
         />
       ) : (
         <Dropzone
-          title={TRANSLATE_LABELS.dropTitle}
-          description={TRANSLATE_LABELS.dropHint}
-          accept="application/pdf,.pdf"
+          title={drop.title}
+          description={drop.hint}
+          accept={drop.accept}
           onFiles={([file]) => onUploadChange(file ?? null)}
         />
       )}

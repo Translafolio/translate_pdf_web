@@ -50,9 +50,9 @@ const TranslateForm = ({ id, stored, upload: dropped, onSubmitted }: TranslateFo
     mode: 'onTouched',
     defaultValues: defaults,
   })
-  const [source, upload, fileId, sourceLanguage, targetLanguage] = useWatch({
+  const [source, upload, fileId, sourceLanguage, targetLanguage, pagesMode, pageCount] = useWatch({
     control,
-    name: ['source', 'upload', 'fileId', 'sourceLanguage', 'targetLanguage'],
+    name: ['source', 'upload', 'fileId', 'sourceLanguage', 'targetLanguage', 'pagesMode', 'pageCount'],
   })
   const files = useAllFiles(!stored && source === 'existing')
 
@@ -125,8 +125,18 @@ const TranslateForm = ({ id, stored, upload: dropped, onSubmitted }: TranslateFo
         />
         <p className={fieldStyles.hint}>{TRANSLATE_LABELS.documentTypeHint}</p>
       </div>
-      <OcrEngineField control={control} />
-      <PagesField control={control} register={register} errors={errors} />
+      <Controller
+        control={control}
+        name="ocrEngine"
+        render={({ field }) => <OcrEngineField value={field.value} onValueChange={field.onChange} />}
+      />
+      <PagesField
+        mode={pagesMode}
+        onModeChange={(mode) => setValue('pagesMode', mode)}
+        pageCount={pageCount}
+        inputs={{ pageFrom: register('pageFrom'), pageTo: register('pageTo'), pageList: register('pageList') }}
+        errors={errors}
+      />
       <AdvancedOptions control={control} register={register} errors={errors} />
     </form>
   )

@@ -75,7 +75,7 @@ export const TRANSLATE_ERRORS = {
   pageTooLow: 'Pages start at 1.',
   pageTooHigh: (maxPage: number) => `The last page is ${maxPage}.`,
   pageToBeforeFrom: (first: number) => `End at page ${first} or after it.`,
-  pageListRequired: 'Enter the pages to translate.',
+  pageListRequired: 'Enter the page numbers.',
   pageListFormat: 'Use page numbers separated by commas, such as 1, 4, 9.',
   seriesTooLong: 'Use at most 255 characters.',
 } as const
