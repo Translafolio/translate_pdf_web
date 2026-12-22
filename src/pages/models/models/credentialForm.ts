@@ -1,7 +1,7 @@
 import { z } from 'zod'
+import { PROVIDER_VALUES } from '../../../shared/constants/providers'
 import type { LlmCredential, LlmCredentialInput } from '../../../shared/models/api'
 import { CREDENTIAL_ERRORS } from '../constants/modelsCopy'
-import { PROVIDER_VALUES } from '../constants/providers'
 
 const API_KEY_PATTERN = /^[\x21-\x7E]+$/
 const URL_PATTERN = /^https?:\/\/[^\s/$.?#][^\s]*$/i

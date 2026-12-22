@@ -1,3 +1,5 @@
+import { MODEL_STEP_LABELS } from '../../../shared/constants/modelLabels'
+
 export const MODELS_COPY = {
   title: 'Models',
   description: 'Your LLM credentials, and which model each step of a translation uses.',
@@ -67,10 +69,10 @@ export const MODELS_COPY = {
 
 export const STEP_COPY = {
   default: { label: 'Default', hint: 'Used by every step without its own model.' },
-  translation: { label: 'Translation', hint: 'Translates the text.' },
-  ocr: { label: 'OCR', hint: 'Reads the pages with the “LLM OCR” engine. Needs a model that accepts images.' },
-  layout: { label: 'Layout', hint: 'Places each translation on the page. Needs a model that accepts images.' },
-  font_selection: { label: 'Font selection', hint: 'Chooses fonts that match the original.' },
+  translation: { label: MODEL_STEP_LABELS.translation, hint: 'Translates the text.' },
+  ocr: { label: MODEL_STEP_LABELS.ocr, hint: 'Reads the pages with the “LLM OCR” engine. Needs a model that accepts images.' },
+  layout: { label: MODEL_STEP_LABELS.layout, hint: 'Places each translation on the page. Needs a model that accepts images.' },
+  font_selection: { label: MODEL_STEP_LABELS.font_selection, hint: 'Chooses fonts that match the original.' },
 } as const
 
 export const ROUTING_ERRORS = {

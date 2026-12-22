@@ -31,6 +31,7 @@ const RunFollower = ({ jobId, run }: RunFollowerProps) => {
           if (previous?.status !== next.status) {
             void queryClient.invalidateQueries({ queryKey: queryKeys.runs })
             void queryClient.invalidateQueries({ queryKey: queryKeys.files })
+            void queryClient.invalidateQueries({ queryKey: queryKeys.tokenUsage })
           }
         },
         onGone: () =>

@@ -123,6 +123,23 @@
   overflow-wrap: anywhere;
 }
 
+.tokens {
+  display: inline-flex;
+  flex-direction: column;
+}
+
+.tokensSplit {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.tokensSum {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
 /* What happened, along a line */
 .timeline {
   display: flex;

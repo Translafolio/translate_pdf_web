@@ -5,9 +5,9 @@ import PasswordField from '../../../shared/components/ui/PasswordField'
 import Select from '../../../shared/components/ui/Select'
 import Switch from '../../../shared/components/ui/Switch'
 import TextField from '../../../shared/components/ui/TextField'
+import { PROVIDERS } from '../../../shared/constants/providers'
 import type { LlmCredential, LlmCredentialInput } from '../../../shared/models/api'
 import { MODELS_COPY } from '../constants/modelsCopy'
-import { PROVIDERS } from '../constants/providers'
 import {
   createCredentialFormSchema,
   credentialFormDefaults,

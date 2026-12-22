@@ -53,6 +53,13 @@ export const RUN_COPY = {
   context: (tokens: string) => `${tokens} context`,
   output: (tokens: string) => `${tokens} output`,
   modelDefaults: "Model's own",
+  tokens: 'Tokens used',
+  tokensSplit: (prompt: string, completion: string) => `${prompt} prompt · ${completion} completion`,
+  tokensTotal: 'Total',
+  tokensSum: (tokens: string, prompt: string, completion: string, calls: string) =>
+    `${tokens} tokens (${prompt} prompt, ${completion} completion) in ${calls}`,
+  tokensCached: 'This run used no tokens: everything came from your cache.',
+  tokensNone: 'No tokens were recorded for this run.',
   // Times
   times: 'Times',
   created: 'Created',

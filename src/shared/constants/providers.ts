@@ -1,4 +1,4 @@
-import type { LlmProvider } from '../../../shared/models/api'
+import type { LlmProvider } from '../models/api'
 
 export type ProviderInfo = { value: LlmProvider; label: string }
 

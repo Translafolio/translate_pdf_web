@@ -4,6 +4,7 @@ import { useJobs } from '../stores/useJobs'
 import { apiClient, unwrap } from '../utils/api/apiClient'
 import { queryKeys } from '../utils/api/queryKeys'
 import { isRunSettled } from '../utils/runs/runEvents'
+import { sumTokenUsage } from '../utils/runs/tokenUsage'
 
 /** The activity feed, notifications and resume read this many of the newest runs. */
 const RECENT_LIMIT = 100
@@ -82,6 +83,15 @@ export const useLiveRun = (file: PdfFile): Run | null => {
   return listed
 }
 
+/**
+ * Events carry no token counts, so a run followed live keeps the ones it started
+ * with. Counts only grow: the fetched ones are newer when they have more calls.
+ */
+const withFetchedTokens = (live: Run, fetched: Run | undefined): Run =>
+  fetched && sumTokenUsage(fetched.token_usage).calls > sumTokenUsage(live.token_usage).calls
+    ? { ...live, token_usage: fetched.token_usage }
+    : live
+
 /** One run, with live progress from this tab's toast laid over it. */
 export const useRun = (runId: string) => {
   const query = useQuery({
@@ -90,7 +100,7 @@ export const useRun = (runId: string) => {
     refetchInterval: ({ state }) => (state.data && !isRunSettled(state.data) ? ACTIVE_REFRESH_MS : false),
   })
   const live = useJobs((state) => state.jobs.find((job) => job.run?.id === runId)?.run ?? null)
-  return { ...query, run: live ?? query.data ?? null }
+  return { ...query, run: live ? withFetchedTokens(live, query.data) : (query.data ?? null) }
 }
 
 /** One file's runs, newest first, for its overview and workspace. */

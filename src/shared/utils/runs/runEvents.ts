@@ -15,7 +15,8 @@ const pendingStep = (name: RunStepName): RunStep => ({
 
 /**
  * The run as it was before its first event. A stream replays every event from
- * the start, so replaying onto this rebuilds the current state exactly.
+ * the start, so replaying onto this rebuilds the current state exactly. Events
+ * carry no token counts, so the run keeps those it has.
  */
 export const blankRun = (run: Run): Run => ({
   ...run,

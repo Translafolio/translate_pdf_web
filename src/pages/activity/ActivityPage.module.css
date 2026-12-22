@@ -123,50 +123,39 @@
   gap: var(--space-1);
 }
 
-.cardTitle {
+/* Token usage */
+.usageModel {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  flex-direction: column;
+  overflow-wrap: anywhere;
 }
 
-/* Token usage (mock) */
-.usage {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-sm);
-}
-
-.usage th,
-.usage td {
-  padding: var(--space-2) var(--space-2);
-  text-align: start;
-}
-
-.usage thead th {
+.usageProvider {
   color: var(--color-text-muted);
   font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
-.usage tbody th {
-  font-weight: var(--weight-medium);
+/* Rows are cards here (see Table), with every value at the end. */
+@container (max-width: 640px) {
+  .usageModel {
+    text-align: end;
+  }
 }
 
-.usage tbody tr + tr {
-  border-top: 1px solid var(--color-line);
-}
-
-.usage td:last-child {
+.usageTotal {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-3);
-  font-variant-numeric: tabular-nums;
+}
+
+/* The same width in every row, so the bars line up and compare. */
+.usageNumber {
+  min-width: 10ch;
 }
 
 .usageBar {
-  flex: 1;
+  flex: 0 0 96px;
   height: 8px;
   overflow: hidden;
   border-radius: var(--radius-pill);
@@ -175,9 +164,16 @@
 
 .usageBar span {
   display: block;
+  min-width: 2px;
   height: 100%;
   border-radius: inherit;
   background: var(--gradient-ai);
+}
+
+.usageSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .statusCell {

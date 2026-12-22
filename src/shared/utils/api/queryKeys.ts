@@ -26,6 +26,9 @@ export const queryKeys = {
   run: (runId: string) => ['runs', 'detail', runId] as const,
   runEvents: (runId: string) => ['runs', 'events', runId] as const,
   pageBlocks: (runId: string, page: number) => ['runs', 'blocks', runId, page] as const,
+  /** Every period of the account's token usage. */
+  tokenUsage: ['token-usage'] as const,
+  recentTokenUsage: (days: number) => ['token-usage', days] as const,
   languages: ['languages'] as const,
   llmSettings: ['llm-settings'] as const,
   credentials: ['llm-credentials'] as const,
