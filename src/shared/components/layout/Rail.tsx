@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Clock3, Cpu, FileText, House, LayoutGrid, PanelLeft, Settings, Sparkles } from 'lucide-react'
+import { Clock3, Cpu, FileText, HardDrive, House, LayoutGrid, PanelLeft, Settings, Sparkles } from 'lucide-react'
 import { SHELL_LABELS } from '../../constants/shellLabels'
 import { useTranslateDialog } from '../../stores/useTranslateDialog'
 import Logo from '../brand/Logo'
@@ -48,6 +48,11 @@ const Rail = ({ panelExpanded, panelId, onTogglePanel }: RailProps) => {
         <li>
           <Tooltip content={SHELL_LABELS.documents} side="right">
             <RailLink to="/documents" label={SHELL_LABELS.documents} icon={<FileText />} />
+          </Tooltip>
+        </li>
+        <li>
+          <Tooltip content={SHELL_LABELS.storage} side="right">
+            <RailLink to="/storage" label={SHELL_LABELS.storage} icon={<HardDrive />} />
           </Tooltip>
         </li>
         <li>
