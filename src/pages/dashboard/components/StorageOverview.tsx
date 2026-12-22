@@ -17,12 +17,14 @@ const COLORS = {
   translated: 'var(--brand-500)',
   inProgress: 'var(--peach-400)',
   original: 'var(--brand-200)',
+  extracted: 'var(--brand-800)',
 } as const
 
 const LABELS = {
   translated: DASHBOARD_COPY.storageTranslated,
   inProgress: DASHBOARD_COPY.storageInProgress,
   original: DASHBOARD_COPY.storageOriginal,
+  extracted: DASHBOARD_COPY.storageExtracted,
 } as const
 
 /** Space used against the quota, by translation status (image 5; PLAN.md §6.4.4). */

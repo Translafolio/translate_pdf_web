@@ -48,7 +48,8 @@ export interface paths {
         /**
          * Show your storage and its limits
          * @description `used_bytes` is what the quota counts: every file in full, even when its content is
-         *     shared, and edited PDFs. Uploads and renders that don't fit fail with `storage_full`.
+         *     shared, edited PDFs and extracted text. Uploads, renders and text extractions that
+         *     don't fit fail with `storage_full`.
          *
          *     `translated_bytes` and `in_progress_bytes` split the files by their latest run:
          *     `completed`, and `queued` or `running`. The rest of the files' bytes have no run, or a
@@ -340,7 +341,8 @@ export interface paths {
          * Get a picture of the first page
          * @description A JPEG of the original's first page, at most 480 pixels wide, so lists need not
          *     open every PDF. It is drawn on the first request and kept. When the page can't
-         *     be drawn the answer is 404.
+         *     be drawn the answer is 404, also later: it is not tried again. Pictures of one
+         *     account are drawn one at a time.
          */
         get: operations["getFileThumbnail"];
         put?: never;
@@ -390,6 +392,9 @@ export interface paths {
          *     `ocr` model of your saved LLM settings (`llm_settings_required`); the other engines
          *     need no settings. It counts toward the unfinished runs of your account
          *     (`too_many_active_runs`).
+         *
+         *     The text counts toward your storage, like your files, until you delete the
+         *     extraction or the file. Refused when your storage is full (`storage_full`).
          *
          *     When an unfinished extraction of this file already has the same options and model,
          *     that one is returned instead, with status 200. This does not apply to one that is
@@ -1230,6 +1235,8 @@ export interface components {
             in_progress_bytes: number;
             /** @description Edited PDFs of your runs. */
             edited_bytes: number;
+            /** @description Text of your text extractions. */
+            extracted_bytes: number;
         };
         FilePage: {
             items: components["schemas"]["File"][];
@@ -1506,7 +1513,7 @@ export interface components {
         ExtractedPage: {
             /** @description The page's number in the uploaded PDF. */
             page: number;
-            /** @description In reading order, with a blank line between blocks. Empty for a page without text. */
+            /** @description In reading order, with a blank line between blocks. Empty for a page without text. Longer text is cut off. */
             text: string;
         };
         ToolInput: {

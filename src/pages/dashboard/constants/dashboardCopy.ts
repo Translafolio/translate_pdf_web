@@ -14,6 +14,7 @@ export const DASHBOARD_COPY = {
   storageTranslated: 'Translated',
   storageInProgress: 'In progress',
   storageOriginal: 'Not translated',
+  storageExtracted: 'Extracted text',
   storageFull: 'Your storage is almost full. Delete documents you no longer need to make room.',
   storageFilesFull: (max: string) => `You're close to the limit of ${max} files. Delete some to upload more.`,
   storageFailed: "Couldn't load your storage",

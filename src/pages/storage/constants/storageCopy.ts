@@ -11,6 +11,7 @@ export const STORAGE_COPY = {
   pages: 'Pages',
   originals: 'Original PDFs',
   edited: 'Edited PDFs',
+  extracted: 'Extracted text',
   usageFailed: "Couldn't load your storage totals",
   search: 'Search by name',
   sort: 'Sort by',

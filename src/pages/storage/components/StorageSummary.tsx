@@ -21,6 +21,7 @@ const StorageSummary = () => {
     )
   }
   const { data } = usage
+  const originalBytes = data.used_bytes - data.edited_bytes - data.extracted_bytes
   const share = data.max_bytes > 0 ? Math.min(data.used_bytes / data.max_bytes, 1) : 0
   const stats = [
     {
@@ -28,8 +29,9 @@ const StorageSummary = () => {
       value: STORAGE_COPY.documentsOf(formatCount(data.file_count), formatCount(data.max_files)),
     },
     { label: STORAGE_COPY.pages, value: formatCount(data.page_count) },
-    { label: STORAGE_COPY.originals, value: formatBytes(data.used_bytes - data.edited_bytes) },
+    { label: STORAGE_COPY.originals, value: formatBytes(originalBytes) },
     { label: STORAGE_COPY.edited, value: formatBytes(data.edited_bytes) },
+    { label: STORAGE_COPY.extracted, value: formatBytes(data.extracted_bytes) },
   ]
 
   return (
