@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import './app/zodConfig'
 import '@fontsource-variable/outfit'
 import './styles/global.css'
 import App from './app/App'
