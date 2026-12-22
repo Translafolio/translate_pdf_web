@@ -49,7 +49,18 @@ const ActivityList = ({ runs, onNavigate }: ActivityListProps) => {
               ) : (
                 <span className={styles.name}>{ACTIVITY_LABELS.unknownFile}</span>
               )}
-              <span className={styles.summary}>{activity.summary}</span>
+              {name ? (
+                <Link
+                  to="/documents/$fileId/runs/$runId"
+                  params={{ fileId: run.file_id, runId: run.id }}
+                  className={styles.summary}
+                  onClick={onNavigate}
+                >
+                  {activity.summary}
+                </Link>
+              ) : (
+                <span className={styles.summary}>{activity.summary}</span>
+              )}
               <time className={styles.time} dateTime={activity.at} title={formatDateTime(activity.at)}>
                 {formatRelativeTime(activity.at, now)}
               </time>

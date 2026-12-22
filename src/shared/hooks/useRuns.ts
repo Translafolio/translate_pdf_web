@@ -82,6 +82,17 @@ export const useLiveRun = (file: PdfFile): Run | null => {
   return listed
 }
 
+/** One run, with live progress from this tab's toast laid over it. */
+export const useRun = (runId: string) => {
+  const query = useQuery({
+    queryKey: queryKeys.run(runId),
+    queryFn: ({ signal }) => unwrap(apiClient.GET('/runs/{run_id}', { params: { path: { run_id: runId } }, signal })),
+    refetchInterval: ({ state }) => (state.data && !isRunSettled(state.data) ? ACTIVE_REFRESH_MS : false),
+  })
+  const live = useJobs((state) => state.jobs.find((job) => job.run?.id === runId)?.run ?? null)
+  return { ...query, run: live ?? query.data ?? null }
+}
+
 /** One file's runs, newest first, for its overview and workspace. */
 export const useFileRuns = (fileId: string) =>
   useQuery({

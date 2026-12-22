@@ -19,6 +19,8 @@ export const queryKeys = {
   runs: ['runs'] as const,
   recentRuns: ['runs', 'recent'] as const,
   fileRuns: (fileId: string) => ['runs', 'file', fileId] as const,
+  run: (runId: string) => ['runs', 'detail', runId] as const,
+  runEvents: (runId: string) => ['runs', 'events', runId] as const,
   pageBlocks: (runId: string, page: number) => ['runs', 'blocks', runId, page] as const,
   languages: ['languages'] as const,
   llmSettings: ['llm-settings'] as const,

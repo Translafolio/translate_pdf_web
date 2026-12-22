@@ -1,5 +1,7 @@
+import { Link } from '@tanstack/react-router'
 import DocumentStatusChip from '../../../shared/components/documents/DocumentStatusChip'
 import Button from '../../../shared/components/ui/Button'
+import { RUN_LABELS } from '../../../shared/constants/runLabels'
 import type { Run } from '../../../shared/models/api'
 import { formatDateTime, formatRelativeTime } from '../../../shared/utils/format'
 import { hasResult, languagePair } from '../../../shared/utils/runs/documentStatus'
@@ -26,6 +28,14 @@ const RunHistory = ({ runs, shownRunId, now, onShow }: RunHistoryProps) => (
           <time dateTime={run.created_at} title={formatDateTime(run.created_at)}>
             {formatRelativeTime(run.created_at, now)}
           </time>
+          {' · '}
+          <Link
+            to="/documents/$fileId/runs/$runId"
+            params={{ fileId: run.file_id, runId: run.id }}
+            className={styles.detailsLink}
+          >
+            {RUN_LABELS.details}
+          </Link>
         </span>
         <span className={styles.historyAction}>
           {run.id === shownRunId ? <span className={styles.showing}>{WORKSPACE_COPY.showing}</span> : null}

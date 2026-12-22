@@ -1,6 +1,5 @@
 import { Link } from '@tanstack/react-router'
 import { History, Settings, X } from 'lucide-react'
-import { useState } from 'react'
 import DocumentStatusChip from '../../../shared/components/documents/DocumentStatusChip'
 import RetryRunButton from '../../../shared/components/documents/RetryRunButton'
 import Button from '../../../shared/components/ui/Button'
@@ -9,10 +8,10 @@ import EmptyState from '../../../shared/components/ui/EmptyState'
 import InlineAlert from '../../../shared/components/ui/InlineAlert'
 import StepProgress from '../../../shared/components/ui/StepProgress'
 import { runFailureHelp } from '../../../shared/utils/runs/runFailure'
+import { RUN_LABELS } from '../../../shared/constants/runLabels'
+import { useCancelRun } from '../../../shared/hooks/useCancelRun'
 import { useNow } from '../../../shared/hooks/useNow'
 import type { PdfFile, Run } from '../../../shared/models/api'
-import { apiClient, unwrap } from '../../../shared/utils/api/apiClient'
-import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { toProgressSteps } from '../../../shared/utils/jobs/jobView'
 import { isRunSettled } from '../../../shared/utils/runs/runEvents'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
@@ -33,7 +32,7 @@ export type RunPanelProps = {
 /** The latest run's live steps, its options, the error with a way out, and history (image 6). */
 const RunPanel = ({ file, runs, shownRunId, onShow, onChanged }: RunPanelProps) => {
   const now = useNow()
-  const [cancelError, setCancelError] = useState<string | null>(null)
+  const { cancel, error: cancelError } = useCancelRun(onChanged)
   const latest = runs[0] ?? null
 
   if (!latest) {
@@ -51,16 +50,6 @@ const RunPanel = ({ file, runs, shownRunId, onShow, onChanged }: RunPanelProps) 
   const help = runFailureHelp(latest)
   const steps = toProgressSteps(latest, latest.rendering ? 'rendering' : undefined)
 
-  const cancel = async () => {
-    setCancelError(null)
-    try {
-      await unwrap(apiClient.POST('/runs/{run_id}/cancel', { params: { path: { run_id: latest.id } } }))
-      onChanged()
-    } catch (error) {
-      setCancelError(`${WORKSPACE_COPY.cancelFailed} ${errorMessage(error)}`)
-    }
-  }
-
   return (
     <aside className={styles.panel} aria-labelledby="run-panel-title">
       <header className={styles.panelHeader}>
@@ -73,8 +62,8 @@ const RunPanel = ({ file, runs, shownRunId, onShow, onChanged }: RunPanelProps) 
         <section className={styles.panelSection} aria-label={WORKSPACE_COPY.steps}>
           <StepProgress steps={steps} />
           {latest.rendering ? null : (
-            <Button size="sm" leadingIcon={<X />} onClick={() => void cancel()}>
-              {WORKSPACE_COPY.cancel}
+            <Button size="sm" leadingIcon={<X />} onClick={() => void cancel(latest)}>
+              {RUN_LABELS.cancel}
             </Button>
           )}
           {cancelError ? <p className={styles.errorText}>{cancelError}</p> : null}

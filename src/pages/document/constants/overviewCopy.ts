@@ -26,8 +26,6 @@ export const OVERVIEW_COPY = {
   runsEmptyText: 'Translate this document to see its runs here.',
   runsFailed: "Couldn't load the runs",
   download: 'Download',
-  cancel: 'Cancel',
-  cancelFailed: "Couldn't cancel. It may have just finished.",
   view: 'View',
   duration: (text: string) => `took ${text}`,
   pagesOf: (count: number) => `${count} ${count === 1 ? 'page' : 'pages'}`,

@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { ChevronDown, Download, FileText, RotateCcw, Settings } from 'lucide-react'
 import { useEffect, useState, type FocusEvent } from 'react'
 import { JOB_LABELS } from '../../constants/jobLabels'
+import { RUN_LABELS } from '../../constants/runLabels'
 import { useJobActions } from '../../hooks/useJobActions'
 import type { Job } from '../../models/jobs'
 import { useJobs } from '../../stores/useJobs'
@@ -53,6 +54,15 @@ const JobActions = ({ job, view }: JobActionsProps) => {
   if (!retryable && !view.needsSettings) return null
   return (
     <>
+      {stage === 'failed' && job.run ? (
+        <Link
+          to="/documents/$fileId/runs/$runId"
+          params={{ fileId: job.run.file_id, runId: job.run.id }}
+          className={buttonClasses({ size: 'sm', variant: 'ghost' })}
+        >
+          {RUN_LABELS.details}
+        </Link>
+      ) : null}
       {view.needsSettings ? (
         <Link to="/models" className={buttonClasses({ size: 'sm' })}>
           <Settings aria-hidden="true" size={16} />

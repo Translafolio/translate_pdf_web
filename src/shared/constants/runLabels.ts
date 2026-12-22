@@ -5,6 +5,9 @@ import type { RunError, RunErrorCause, RunOptions, RunStepName } from '../models
 export const RUN_LABELS = {
   retry: 'Retry',
   retryWithSavedModels: 'Retry with my current models',
+  details: 'Details',
+  cancel: 'Cancel',
+  cancelFailed: "Couldn't cancel. It may have just finished.",
 } as const
 
 export const STEP_LABELS: Record<RunStepName, string> = {

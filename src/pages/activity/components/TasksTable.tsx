@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import DocumentStatusChip from '../../../shared/components/documents/DocumentStatusChip'
 import RunFailureReason from '../../../shared/components/documents/RunFailureReason'
 import Table, { type TableColumn } from '../../../shared/components/ui/Table'
+import { RUN_LABELS } from '../../../shared/constants/runLabels'
 import { useFileNames } from '../../../shared/hooks/useFiles'
 import type { Run } from '../../../shared/models/api'
 import { formatDateTime, formatDuration, formatRelativeTime } from '../../../shared/utils/format'
@@ -49,6 +50,16 @@ const TasksTable = ({ runs, now, onCanceled }: TasksTableProps) => {
         <span className={styles.statusCell}>
           <DocumentStatusChip run={run} />
           <RunFailureReason run={run} compact />
+          {names.has(run.file_id) ? (
+            <Link
+              to="/documents/$fileId/runs/$runId"
+              params={{ fileId: run.file_id, runId: run.id }}
+              className={styles.detailsLink}
+              aria-label={ACTIVITY_COPY.detailsOf(nameOf(run))}
+            >
+              {RUN_LABELS.details}
+            </Link>
+          ) : null}
         </span>
       ),
     },

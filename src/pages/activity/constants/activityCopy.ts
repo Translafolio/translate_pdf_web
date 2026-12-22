@@ -16,6 +16,7 @@ export const ACTIVITY_COPY = {
   cancel: (name: string) => `Cancel the translation of ${name}`,
   cancelFailed: "Couldn't cancel. It may have just finished.",
   progress: (percent: number) => `${percent}% done`,
+  detailsOf: (name: string) => `Details of the run of ${name}`,
   unknownFile: 'A deleted document',
   empty: 'No runs in the last 30 days',
   emptyText: 'Translations you start show up here with their progress.',

@@ -90,6 +90,7 @@ const documentRoute = createRoute({
   path: '/documents/$fileId',
   component: lazyRouteComponent(() => import('../pages/document/DocumentOverviewPage')),
 })
+const runRoute = appChild('/documents/$fileId/runs/$runId', () => import('../pages/run/RunPage'))
 const workspaceRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/documents/$fileId/view',
@@ -145,6 +146,7 @@ const routeTree = rootRoute.addChildren([
     dashboardRoute,
     documentsRoute,
     documentRoute,
+    runRoute,
     workspaceRoute,
     activityRoute,
     storageRoute,

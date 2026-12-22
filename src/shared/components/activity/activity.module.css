@@ -59,6 +59,12 @@ a.name:hover {
 
 .summary {
   color: var(--color-text);
+  text-decoration: none;
+}
+
+a.summary:hover {
+  color: var(--color-link);
+  text-decoration: underline;
 }
 
 .time {

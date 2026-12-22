@@ -50,8 +50,6 @@ export const WORKSPACE_COPY = {
   allPages: 'All',
   cache: 'Cache',
   fromCache: 'From your cache',
-  cancel: 'Cancel',
-  cancelFailed: "Couldn't cancel. It may have just finished.",
   openSettings: 'Open model settings',
   history: 'History',
   showing: 'Showing',

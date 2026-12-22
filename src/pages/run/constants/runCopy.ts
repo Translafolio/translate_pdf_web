@@ -1,0 +1,110 @@
+import type { RunStepName } from '../../../shared/models/api'
+
+export const RUN_COPY = {
+  breadcrumb: 'Breadcrumb',
+  documents: 'Documents',
+  fallbackDocument: 'Document',
+  title: (from: string, to: string) => `${from} to ${to}`,
+  fallbackTitle: 'Run',
+  viewResult: 'View result',
+  download: 'Download',
+  downloadFailed: "Couldn't download the PDF",
+  cancelFailed: "Couldn't cancel the run",
+  openModels: 'Open model settings',
+  failedAt: (step: string) => `Stopped at: ${step}`,
+  notFoundTitle: 'Run not found',
+  notFoundText: 'Its document may have been deleted, or the link is wrong.',
+  backToDocuments: 'Back to documents',
+  loadFailed: "Couldn't load this run",
+  retry: 'Try again',
+  // Steps
+  steps: 'Steps',
+  stepsCaption: 'What each step did',
+  step: 'Step',
+  status: 'Status',
+  pages: 'Pages',
+  cached: 'From cache',
+  time: 'Time',
+  pagesOf: (done: number, total: number) => `${done} of ${total}`,
+  none: '—',
+  // Configuration
+  configuration: 'Configuration',
+  documentType: 'Document type',
+  ocrEngine: 'OCR engine',
+  ocrQuality: 'OCR quality',
+  pagesOption: 'Pages',
+  allPages: (count: number | null) => (count === null ? 'All pages' : `All ${count} pages`),
+  series: 'Glossary series',
+  noSeries: 'None',
+  cache: 'Earlier results',
+  cacheOff: 'Not reused, all work done again',
+  cacheAllowed: 'Reused where possible',
+  cacheHit: 'The whole PDF came from your cache',
+  runId: 'Run ID',
+  // Models
+  models: 'Models',
+  modelsText: 'The models this run used, whatever your settings are now.',
+  modelsCaption: 'Model of each job',
+  job: 'Used for',
+  model: 'Model',
+  credential: 'Credential',
+  limits: 'Token limits',
+  deletedCredential: 'Deleted credential',
+  context: (tokens: string) => `${tokens} context`,
+  output: (tokens: string) => `${tokens} output`,
+  modelDefaults: "Model's own",
+  // Times
+  times: 'Times',
+  created: 'Created',
+  started: 'Started',
+  finished: 'Finished',
+  waited: 'Waited in the queue',
+  took: 'Took',
+  notYet: 'Not yet',
+  // History
+  history: 'History',
+  historyFailed: "Couldn't load what happened in this run",
+  historyEmpty: 'Nothing has happened yet.',
+  showPages: 'Show every page',
+} as const
+
+export const STEP_NAMES: Record<RunStepName, string> = {
+  ocr: 'Reading the pages',
+  translation: 'Translating the text',
+  rendering: 'Building the PDF',
+}
+
+export const STEP_STATUS_LABELS = {
+  pending: 'Waiting',
+  running: 'In progress',
+  completed: 'Done',
+  failed: 'Failed',
+  stopped: 'Stopped',
+} as const
+
+export const MODEL_JOBS = {
+  ocr: 'Reading the pages',
+  translation: 'Translating',
+  layout: 'Placing the text',
+  font_selection: 'Choosing fonts',
+} as const
+
+export const TIMELINE_COPY = {
+  queued: 'Added to the queue',
+  requeued: 'Back in the queue after the server stopped',
+  updateQueued: 'Update of the PDF requested',
+  started: 'Started',
+  restarted: 'Started again',
+  cacheHit: 'The whole PDF came from your cache',
+  stepStarted: (step: string) => `${step}: started`,
+  stepCompleted: (step: string) => `${step}: done`,
+  stepFailed: (step: string) => `${step}: failed`,
+  page: (step: string, page: number) => `${step}: page ${page}`,
+  pageCount: (count: number) => `${count} ${count === 1 ? 'page' : 'pages'}`,
+  fromCache: (count: number) => `${count} from your cache`,
+  completed: 'Translation finished',
+  updated: 'PDF updated with your edits',
+  updateStopped: 'Update stopped, the previous PDF was kept',
+  failed: 'Run failed',
+  canceled: 'Canceled',
+} as const
