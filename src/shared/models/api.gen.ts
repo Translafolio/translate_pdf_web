@@ -1599,7 +1599,7 @@ export interface components {
             page: number;
             /** @description Position on the page in reading order, from 1. */
             order: number;
-            /** @description The text as it was read. */
+            /** @description The text as it was read, without its style. */
             source_text: string;
             /** @description Your edit, or else the machine translation. */
             translated_text: string;
@@ -1608,7 +1608,10 @@ export interface components {
             bbox: components["schemas"]["BoundingBox"];
         };
         BlockEdit: {
-            /** @description Plain text, not only spaces. Line breaks are kept. */
+            /**
+             * @description Not only spaces. Line breaks are kept. `<b>`, `<i>`, `<sub>` and `<sup>` style the
+             *     text of a run with the `document` type.
+             */
             translated_text: string;
         };
         RenderRequest: {
