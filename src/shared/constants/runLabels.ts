@@ -1,6 +1,12 @@
 import type { DocumentStatusKind } from '../models/documentStatus'
 import type { RunError, RunErrorCause, RunOptions, RunStepName } from '../models/api'
 
+/** Actions on a run, wherever runs are listed. */
+export const RUN_LABELS = {
+  retry: 'Retry',
+  retryWithSavedModels: 'Retry with my current models',
+} as const
+
 export const STEP_LABELS: Record<RunStepName, string> = {
   ocr: 'OCR',
   translation: 'Translating',

@@ -1,7 +1,10 @@
 import type { PdfFile, Run, RunOptions } from './api'
 
+/** Enough of a stored file to start a run of it. */
+export type StoredFileRef = Pick<PdfFile, 'id' | 'name'>
+
 /** Where a job's PDF comes from: a new upload, or a file the account already has. */
-export type JobSource = { kind: 'upload'; file: File } | { kind: 'stored'; file: PdfFile }
+export type JobSource = { kind: 'upload'; file: File } | { kind: 'stored'; file: StoredFileRef }
 
 export type JobFailure = {
   message: string

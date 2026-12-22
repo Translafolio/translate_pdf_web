@@ -1,7 +1,7 @@
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { JOB_LABELS } from '../constants/jobLabels'
 import type { PdfFile, ProblemCode, Run, RunOptions } from '../models/api'
-import type { Job, JobFailure, JobSource } from '../models/jobs'
+import type { Job, JobFailure, JobSource, StoredFileRef } from '../models/jobs'
 import { useJobs } from '../stores/useJobs'
 import { apiClient, unwrap } from '../utils/api/apiClient'
 import { isApiError } from '../utils/api/ApiError'
@@ -30,16 +30,27 @@ const failureFor = (error: unknown): JobFailure => ({
 
 const jobs = () => useJobs.getState()
 
-const createRun = async (queryClient: QueryClient, jobId: string, fileId: string, options: RunOptions) => {
+const createRun = async (
+  queryClient: QueryClient,
+  jobId: string,
+  fileId: string,
+  options: RunOptions,
+): Promise<Run> => {
   const run = await unwrap(
     apiClient.POST('/files/{file_id}/runs', { params: { path: { file_id: fileId } }, body: options }),
   )
   jobs().setRun(jobId, run, !isRunSettled(run))
   void queryClient.invalidateQueries({ queryKey: queryKeys.runs })
   void queryClient.invalidateQueries({ queryKey: queryKeys.files })
+  return run
 }
 
-const uploadThenRun = async (queryClient: QueryClient, jobId: string, file: File, options: RunOptions) => {
+const uploadThenRun = async (
+  queryClient: QueryClient,
+  jobId: string,
+  file: File,
+  options: RunOptions,
+): Promise<Run> => {
   const controller = new AbortController()
   uploads.set(jobId, controller)
   jobs().setUpload(jobId, { loaded: 0, total: file.size })
@@ -50,19 +61,21 @@ const uploadThenRun = async (queryClient: QueryClient, jobId: string, file: File
     })
     jobs().setFile(jobId, stored)
     void queryClient.invalidateQueries({ queryKey: queryKeys.files })
-    await createRun(queryClient, jobId, stored.id, options)
+    return await createRun(queryClient, jobId, stored.id, options)
   } finally {
     uploads.delete(jobId)
   }
 }
 
-const execute = async (work: Promise<void>, jobId: string) => {
+/** Waits for the run. A problem goes to the toast, and gives null. */
+const execute = async (work: Promise<Run>, jobId: string): Promise<Run | null> => {
   try {
-    await work
+    return await work
   } catch (error) {
     // Canceled while uploading: nothing reached the server, so the toast goes away.
     if (isAbortError(error)) jobs().dismiss(jobId)
     else jobs().fail(jobId, failureFor(error))
+    return null
   }
 }
 
@@ -77,7 +90,7 @@ const retryOptions = (job: Job): RunOptions | null => {
 export const useJobActions = () => {
   const queryClient = useQueryClient()
 
-  const start = (source: JobSource, options: RunOptions) => {
+  const begin = (source: JobSource, options: RunOptions) => {
     const jobId = jobs().add({
       fileName: source.file.name,
       fileId: source.kind === 'stored' ? source.file.id : null,
@@ -88,7 +101,19 @@ export const useJobActions = () => {
       source.kind === 'upload'
         ? uploadThenRun(queryClient, jobId, source.file, options)
         : createRun(queryClient, jobId, source.file.id, options)
-    void execute(work, jobId)
+    return execute(work, jobId)
+  }
+
+  const start = (source: JobSource, options: RunOptions) => void begin(source, options)
+
+  /**
+   * Starts a run of the past again with the options and models it had, or with
+   * the models saved now. Its old toast makes room for the new one.
+   */
+  const rerun = (file: StoredFileRef, run: Run, withSavedModels = false) => {
+    const old = jobs().jobs.find((job) => job.run?.id === run.id)
+    if (old) jobs().dismiss(old.id)
+    return begin({ kind: 'stored', file }, withSavedModels ? { ...run.options, llm: null } : run.options)
   }
 
   const retry = (job: Job) => {
@@ -146,5 +171,5 @@ export const useJobActions = () => {
     return updated
   }
 
-  return { start, retry, cancel, download, render }
+  return { start, rerun, retry, cancel, download, render }
 }

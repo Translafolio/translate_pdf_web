@@ -52,7 +52,6 @@ export const WORKSPACE_COPY = {
   fromCache: 'From your cache',
   cancel: 'Cancel',
   cancelFailed: "Couldn't cancel. It may have just finished.",
-  retryRun: 'Translate again',
   openSettings: 'Open model settings',
   history: 'History',
   showing: 'Showing',

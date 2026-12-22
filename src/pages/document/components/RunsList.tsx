@@ -2,6 +2,7 @@ import { Download, Eye, History, X } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import DocumentStatusChip from '../../../shared/components/documents/DocumentStatusChip'
+import RetryRunButton from '../../../shared/components/documents/RetryRunButton'
 import RunFailureReason from '../../../shared/components/documents/RunFailureReason'
 import { buttonClasses } from '../../../shared/components/ui/buttonClasses'
 import Button from '../../../shared/components/ui/Button'
@@ -81,6 +82,7 @@ const RunRow = ({ file, run, now, onDownload, onCanceled }: RunRowProps) => {
             </Button>
           </>
         ) : null}
+        <RetryRunButton file={file} run={run} />
         {!isRunSettled(run) && !run.rendering ? (
           <Button size="sm" variant="ghost" leadingIcon={<X />} onClick={() => void cancel()}>
             {OVERVIEW_COPY.cancel}

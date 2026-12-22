@@ -67,7 +67,7 @@ const TasksTable = ({ runs, now, onCanceled }: TasksTableProps) => {
       id: 'tracking',
       header: ACTIVITY_COPY.tracking,
       align: 'end',
-      cell: (run) => <TrackingCell run={run} fileName={nameOf(run)} onCanceled={onCanceled} />,
+      cell: (run) => <TrackingCell run={run} fileName={nameOf(run)} deleted={!names.has(run.file_id)} onCanceled={onCanceled} />,
     },
   ]
 

@@ -1,5 +1,6 @@
 import { Square } from 'lucide-react'
 import { useState } from 'react'
+import RetryRunButton from '../../../shared/components/documents/RetryRunButton'
 import ProgressRing from '../../../shared/components/ui/ProgressRing'
 import Tooltip from '../../../shared/components/ui/Tooltip'
 import type { Run } from '../../../shared/models/api'
@@ -9,11 +10,20 @@ import { isRunSettled } from '../../../shared/utils/runs/runEvents'
 import { ACTIVITY_COPY } from '../constants/activityCopy'
 import styles from '../ActivityPage.module.css'
 
-export type TrackingCellProps = { run: Run; fileName: string; onCanceled: () => void }
+export type TrackingCellProps = {
+  run: Run
+  fileName: string
+  /** The document was deleted, so the run can't start again. */
+  deleted: boolean
+  onCanceled: () => void
+}
 
-/** A progress ring and a round stop button while a run is active (image 10). */
-const TrackingCell = ({ run, fileName, onCanceled }: TrackingCellProps) => {
+/** A progress ring and a round stop button while a run is active (image 10), or Retry once it failed. */
+const TrackingCell = ({ run, fileName, deleted, onCanceled }: TrackingCellProps) => {
   const [failed, setFailed] = useState(false)
+  if (!deleted && (run.status === 'failed' || run.status === 'canceled')) {
+    return <RetryRunButton file={{ id: run.file_id, name: fileName }} run={run} />
+  }
   if (isRunSettled(run)) return <span className={styles.muted}>—</span>
   const share = run.rendering ? renderingProgress(run) : runProgress(run)
   const percent = Math.round(share * 100)

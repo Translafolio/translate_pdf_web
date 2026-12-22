@@ -1,14 +1,14 @@
 import { Link } from '@tanstack/react-router'
-import { History, RotateCcw, Settings, X } from 'lucide-react'
+import { History, Settings, X } from 'lucide-react'
 import { useState } from 'react'
 import DocumentStatusChip from '../../../shared/components/documents/DocumentStatusChip'
+import RetryRunButton from '../../../shared/components/documents/RetryRunButton'
 import Button from '../../../shared/components/ui/Button'
 import { buttonClasses } from '../../../shared/components/ui/buttonClasses'
 import EmptyState from '../../../shared/components/ui/EmptyState'
 import InlineAlert from '../../../shared/components/ui/InlineAlert'
 import StepProgress from '../../../shared/components/ui/StepProgress'
 import { runFailureHelp } from '../../../shared/utils/runs/runFailure'
-import { useJobActions } from '../../../shared/hooks/useJobActions'
 import { useNow } from '../../../shared/hooks/useNow'
 import type { PdfFile, Run } from '../../../shared/models/api'
 import { apiClient, unwrap } from '../../../shared/utils/api/apiClient'
@@ -33,7 +33,6 @@ export type RunPanelProps = {
 /** The latest run's live steps, its options, the error with a way out, and history (image 6). */
 const RunPanel = ({ file, runs, shownRunId, onShow, onChanged }: RunPanelProps) => {
   const now = useNow()
-  const { start } = useJobActions()
   const [cancelError, setCancelError] = useState<string | null>(null)
   const latest = runs[0] ?? null
 
@@ -86,20 +85,15 @@ const RunPanel = ({ file, runs, shownRunId, onShow, onChanged }: RunPanelProps) 
           tone="danger"
           title={help.message}
           action={
-            help.needsSettings ? (
-              <Link to="/models" className={buttonClasses({ size: 'sm' })}>
-                <Settings aria-hidden="true" size={16} />
-                {WORKSPACE_COPY.openSettings}
-              </Link>
-            ) : (
-              <Button
-                size="sm"
-                leadingIcon={<RotateCcw />}
-                onClick={() => start({ kind: 'stored', file }, { ...latest.options, llm: null })}
-              >
-                {WORKSPACE_COPY.retryRun}
-              </Button>
-            )
+            <>
+              <RetryRunButton file={file} run={latest} variant="secondary" />
+              {help.needsSettings ? (
+                <Link to="/models" className={buttonClasses({ size: 'sm' })}>
+                  <Settings aria-hidden="true" size={16} />
+                  {WORKSPACE_COPY.openSettings}
+                </Link>
+              ) : null}
+            </>
           }
         />
       ) : null}
