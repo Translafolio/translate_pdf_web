@@ -32,7 +32,7 @@ const Workspace = ({ file }: { file: PdfFile }) => {
   const [attempt, setAttempt] = useState(0)
 
   const run = state.translatedRun
-  const { original, translated, translatedPage, aspect, openError } = useWorkspaceDocuments(file, run, state.view, attempt)
+  const { original, translated, translatedPage, aspect, preview, download, openError } = useWorkspaceDocuments(file, run, state.view, attempt)
 
   const scrollToPage = (page: number) => {
     scrollRef.current?.querySelector(`[data-page="${page}"]`)?.scrollIntoView({ block: 'start' })
@@ -79,7 +79,7 @@ const Workspace = ({ file }: { file: PdfFile }) => {
         />
       ) : null}
       <div className={styles.body} data-panel={panelOpen || undefined}>
-        <ThumbnailRail document={original} pageCount={pageCount} page={state.page} translated={state.partial ? state.translatedPages : null} onSelect={goTo} onStep={step} />
+        <ThumbnailRail document={original} preview={preview} pageCount={pageCount} page={state.page} translated={state.partial ? state.translatedPages : null} onSelect={goTo} onStep={step} />
         <PageCanvas
           scrollRef={scrollRef}
           view={state.view}
@@ -88,6 +88,8 @@ const Workspace = ({ file }: { file: PdfFile }) => {
           translated={translated}
           translatedPage={translatedPage}
           aspect={aspect}
+          preview={preview}
+          download={download}
           zoom={state.zoom}
           page={state.page}
           onPageInView={state.setPage}

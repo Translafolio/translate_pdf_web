@@ -2,10 +2,12 @@ import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { useEffectEvent, useLayoutEffect, type RefObject } from 'react'
 import type { WorkspaceView } from '../../../app/searchParams'
 import { useElementWidth } from '../../../shared/hooks/useElementWidth'
+import type { PdfDownload } from '../../../shared/hooks/usePdfDocument'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
 import { useVisiblePage } from '../hooks/useVisiblePage'
 import { sheetWidth } from '../utils/sheetWidth'
 import styles from '../WorkspacePage.module.css'
+import OpeningPill from './OpeningPill'
 import PageSlot from './PageSlot'
 
 export type PageCanvasProps = {
@@ -19,6 +21,10 @@ export type PageCanvasProps = {
   translatedPage: ReadonlyMap<number, number>
   /** The first page's height ÷ width, for sheets not drawn yet. */
   aspect: number | null
+  /** Page 1 of the original as a picture, until the PDF is there. */
+  preview: string | null
+  /** What is still to arrive of the PDFs in view. */
+  download: PdfDownload | null
   zoom: number
   /** The current page, kept in view when the layout changes. */
   page: number
@@ -38,6 +44,8 @@ const PageCanvas = ({
   translated,
   translatedPage,
   aspect,
+  preview,
+  download,
   zoom,
   page,
   onPageInView,
@@ -59,6 +67,7 @@ const PageCanvas = ({
 
   return (
     <div ref={scrollRef} className={styles.canvas} tabIndex={0} role="region" aria-label={WORKSPACE_COPY.pages}>
+      {download ? <OpeningPill download={download} /> : null}
       {pages.map((number) => (
         <div key={number} className={styles.pageRow} data-page={number}>
           {showOriginal ? (
@@ -68,6 +77,7 @@ const PageCanvas = ({
               width={width}
               aspect={aspect}
               label={WORKSPACE_COPY.originalPage(number)}
+              preview={number === 1 ? preview : null}
               pill={number}
             />
           ) : null}

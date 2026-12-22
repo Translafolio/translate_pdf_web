@@ -13,6 +13,8 @@ const OVERSCAN = 4
 
 export type ThumbnailRailProps = {
   document: PDFDocumentProxy | null
+  /** Page 1 as a picture, until the PDF is there. */
+  preview: string | null
   pageCount: number
   page: number
   /** The pages the shown run translated, to stand out; null when it translated all. */
@@ -25,7 +27,7 @@ export type ThumbnailRailProps = {
  * Page thumbnails. Only the rows near the visible part are mounted, so a
  * long PDF stays light (PLAN.md §5.4).
  */
-const ThumbnailRail = ({ document, pageCount, page, translated, onSelect, onStep }: ThumbnailRailProps) => {
+const ThumbnailRail = ({ document, preview, pageCount, page, translated, onSelect, onStep }: ThumbnailRailProps) => {
   const list = useRef<HTMLDivElement>(null)
   const [scrollTop, setScrollTop] = useState(0)
   const [height, setHeight] = useState(0)
@@ -101,9 +103,10 @@ const ThumbnailRail = ({ document, pageCount, page, translated, onSelect, onStep
                   width={THUMB_WIDTH}
                   priority={RENDER_PRIORITY.thumbnail}
                   className={styles.thumbSheet}
+                  preview={row === 1 ? preview : null}
                 />
               ) : (
-                <span className={styles.thumbPlaceholder} />
+                <span className={styles.thumbPlaceholder}>{row === 1 && preview ? <img src={preview} alt="" /> : null}</span>
               )}
               <span className={styles.thumbNumber}>
                 {highlighted.has(row) ? <Check aria-hidden="true" size={12} strokeWidth={3} /> : null}

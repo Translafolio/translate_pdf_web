@@ -14,12 +14,14 @@ export type PageSlotProps = {
   /** Height ÷ width to assume until the page is read. */
   aspect: number | null
   label: string
+  /** A picture of the page that shows until it is drawn. */
+  preview?: string | null
   /** The page number shown on the sheet's pill, in the original's numbering. */
   pill: number
 }
 
 /** One sheet: the page itself, a skeleton while the PDF opens, or a note that the run skipped it. */
-const PageSlot = ({ document, pageNumber, width, aspect, label, pill }: PageSlotProps) => {
+const PageSlot = ({ document, pageNumber, width, aspect, label, preview, pill }: PageSlotProps) => {
   const height = Math.round(width * (aspect ?? PLACEHOLDER_ASPECT))
   if (pageNumber === null) {
     return (
@@ -28,9 +30,15 @@ const PageSlot = ({ document, pageNumber, width, aspect, label, pill }: PageSlot
       </div>
     )
   }
-  if (!document) return <div className={styles.loadingSheet} style={{ width, height }} aria-busy="true" />
+  if (!document) {
+    return (
+      <div className={styles.loadingSheet} style={{ width, height }} data-preview={Boolean(preview)} aria-busy="true">
+        {preview ? <img src={preview} alt={label} /> : null}
+      </div>
+    )
+  }
   return (
-    <PdfPage document={document} pageNumber={pageNumber} width={width} aspectHint={aspect} label={label}>
+    <PdfPage document={document} pageNumber={pageNumber} width={width} aspectHint={aspect} label={label} preview={preview}>
       <span className={styles.pagePill} aria-hidden="true">
         {pill}
       </span>

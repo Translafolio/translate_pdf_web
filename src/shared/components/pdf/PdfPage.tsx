@@ -23,6 +23,8 @@ export type PdfPageProps = {
   className?: string
   /** Drawing order among pages near the screen; see RENDER_PRIORITY. */
   priority?: number
+  /** A picture of the page that shows until it is drawn. */
+  preview?: string | null
   /** Drawn over the page, such as a page number pill. */
   children?: ReactNode
 }
@@ -38,6 +40,7 @@ const PdfPage = ({
   label,
   className,
   priority = RENDER_PRIORITY.page,
+  preview,
   children,
 }: PdfPageProps) => {
   const sheet = useRef<HTMLDivElement>(null)
@@ -46,6 +49,7 @@ const PdfPage = ({
   const [measured, setMeasured] = useState<number | null>(null)
   const aspect = measured ?? aspectHint ?? DEFAULT_ASPECT
   const [failed, setFailed] = useState(false)
+  const [drawn, setDrawn] = useState(false)
 
   useEffect(() => {
     const target = canvas.current
@@ -71,7 +75,9 @@ const PdfPage = ({
         target.height = Math.ceil(viewport.height)
         task = page.render({ canvas: target, viewport, background: '#ffffff' })
         await task.promise
-        if (!stopped) setFailed(false)
+        if (stopped) return
+        setFailed(false)
+        setDrawn(true)
       } catch (error) {
         if (!stopped && !isCancel(error)) setFailed(true)
       }
@@ -95,6 +101,7 @@ const PdfPage = ({
       data-failed={failed || undefined}
     >
       <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
+      {preview && !drawn ? <img src={preview} alt="" className={styles.preview} /> : null}
       {children}
     </div>
   )
