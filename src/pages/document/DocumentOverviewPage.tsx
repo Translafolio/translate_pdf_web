@@ -27,10 +27,10 @@ const DocumentOverviewPage = () => {
   const downloads = useDocumentDownloads()
   const now = useNow()
   const [deleting, setDeleting] = useState<PdfFile | null>(null)
-  const folders = useFolders()
-  const folder = fileQuery.data ? folders.folderOf(fileQuery.data.id) : null
+  const { folders } = useFolders()
 
   const file = fileQuery.data ?? null
+  const folder = folders.find((candidate) => candidate.id === file?.folder_id) ?? null
   const latest = runsQuery.runs?.[0] ?? file?.latest_run ?? null
   const notFound = isNotFound(fileQuery.error)
   const fallbackTitle = notFound ? OVERVIEW_COPY.notFoundTitle : OVERVIEW_COPY.fallbackTitle

@@ -6,16 +6,20 @@
 import type { FileRunState } from '../../models/api'
 
 /** The filters of a file list, normalized so equal filters share a cache entry. */
-export type FileQuery = { q?: string; status?: FileRunState[] }
+export type FileQuery = { q?: string; status?: FileRunState[]; folder_id?: string; unsorted?: true }
 
 export const queryKeys = {
   currentUser: ['users', 'me'] as const,
   files: ['files'] as const,
+  /** Every filtered, paged list of files. */
+  fileLists: ['files', 'pages'] as const,
   filePages: (query: FileQuery, pageSize: number) => ['files', 'pages', query, pageSize] as const,
   /** Every file, for pickers and the storage page. */
   allFiles: ['files', 'all'] as const,
   storageUsage: ['files', 'usage'] as const,
+  fileDetails: ['files', 'detail'] as const,
   file: (fileId: string) => ['files', 'detail', fileId] as const,
+  folders: ['folders'] as const,
   runs: ['runs'] as const,
   recentRuns: ['runs', 'recent'] as const,
   fileRuns: (fileId: string) => ['runs', 'file', fileId] as const,

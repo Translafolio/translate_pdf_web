@@ -17,7 +17,7 @@ export const validateSignInSearch = (search: Record<string, unknown>): SignInSea
   redirect: nonEmptyString(search.redirect),
 })
 
-/** `folder` is a local folder id, or "unsorted" for documents in no folder. */
+/** `folder` is a folder id, or "unsorted" for documents in no folder. */
 export type DocumentsSearch = { q?: string; status?: DocumentStatusFilter; folder?: string }
 export const validateDocumentsSearch = (search: Record<string, unknown>): DocumentsSearch => ({
   q: nonEmptyString(search.q),

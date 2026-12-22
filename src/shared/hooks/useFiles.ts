@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query'
 import type { FilePage, FileRunState, PdfFile } from '../models/api'
+import { UNSORTED_FOLDER } from '../models/folders'
 import { apiClient, unwrap } from '../utils/api/apiClient'
 import { queryKeys, type FileQuery } from '../utils/api/queryKeys'
 import { isRunSettled } from '../utils/runs/runEvents'
@@ -15,11 +16,15 @@ export type FileFilters = {
   q?: string
   /** Statuses of the file's latest run; `none` is a file without runs. */
   status?: FileRunState[]
+  /** A folder's id, or `unsorted` for files in no folder. */
+  folder?: string
 }
 
-const toQuery = ({ q, status }: FileFilters): FileQuery => ({
+const toQuery = ({ q, status, folder }: FileFilters): FileQuery => ({
   q: q?.trim() || undefined,
   status: status?.length ? status.toSorted() : undefined,
+  folder_id: folder === UNSORTED_FOLDER ? undefined : folder,
+  unsorted: folder === UNSORTED_FOLDER || undefined,
 })
 
 const listFiles = (query: FileQuery, limit: number, cursor: string | undefined, signal?: AbortSignal): Promise<FilePage> =>
@@ -29,18 +34,20 @@ const hasActiveRun = (pages: FilePage[] | undefined) =>
   pages?.some((page) => page.items.some((file) => file.latest_run && !isRunSettled(file.latest_run))) ?? false
 
 /** Files that match the filters, newest first, a page at a time, each with its latest run. */
-export const useFilePages = (filters: FileFilters = {}, pageSize = PAGE_SIZE) => {
+export const useFilePages = (filters: FileFilters = {}, pageSize = PAGE_SIZE, enabled = true) => {
   const query = toQuery(filters)
   return useInfiniteQuery({
     queryKey: queryKeys.filePages(query, pageSize),
     queryFn: ({ pageParam, signal }) => listFiles(query, pageSize, pageParam, signal),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.next_cursor ?? undefined,
+    enabled,
     refetchInterval: (state) => (hasActiveRun(state.state.data?.pages) ? ACTIVE_REFRESH_MS : false),
   })
 }
 
-const listAllFiles = async (signal: AbortSignal): Promise<PdfFile[]> => {
+/** Reads every file of the account, newest first. */
+export const listAllFiles = async (signal: AbortSignal): Promise<PdfFile[]> => {
   const files: PdfFile[] = []
   let cursor: string | undefined
   do {

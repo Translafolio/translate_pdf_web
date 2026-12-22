@@ -1,14 +1,17 @@
 import { Link } from '@tanstack/react-router'
 import LetterAvatar from '../../../shared/components/ui/LetterAvatar'
-import type { PdfFile } from '../../../shared/models/api'
-import type { Folder } from '../../../shared/models/folders'
+import type { Folder, PdfFile } from '../../../shared/models/api'
 import { useMoveToFolder } from '../../../shared/stores/useMoveToFolder'
 import { OVERVIEW_COPY } from '../constants/overviewCopy'
 import styles from '../DocumentOverviewPage.module.css'
 
-export type FolderPropertyProps = { file: PdfFile; folder: Folder | null }
+export type FolderPropertyProps = {
+  file: PdfFile
+  /** Null when it is in none, or when the folders are not loaded. */
+  folder: Folder | null
+}
 
-/** The document's local folder with a way to move it. */
+/** The document's folder, with a way to move it. */
 const FolderProperty = ({ file, folder }: FolderPropertyProps) => {
   const showMove = useMoveToFolder((state) => state.show)
   return (
@@ -19,7 +22,7 @@ const FolderProperty = ({ file, folder }: FolderPropertyProps) => {
           {folder.name}
         </Link>
       ) : (
-        <span>{OVERVIEW_COPY.noFolder}</span>
+        <span>{file.folder_id ? OVERVIEW_COPY.none : OVERVIEW_COPY.noFolder}</span>
       )}
       <button type="button" className={styles.linkButton} onClick={() => showMove(file)}>
         {OVERVIEW_COPY.move}

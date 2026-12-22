@@ -1,6 +1,7 @@
 import { Outlet, useLocation } from '@tanstack/react-router'
 import { useId, useState } from 'react'
 import { SHELL_LABELS } from '../../constants/shellLabels'
+import { useImportLocalFolders } from '../../hooks/useImportLocalFolders'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { shellPreferences } from '../../utils/storage/shellPreferences'
 import JobsHost from '../jobs/JobsHost'
@@ -22,6 +23,7 @@ const MAIN_ID = 'main-content'
  * below 768px the rail becomes a bottom tab bar.
  */
 const AppShell = () => {
+  useImportLocalFolders()
   const panelId = useId()
   const isWide = useMediaQuery(WIDE_QUERY)
   const isNarrow = useMediaQuery(NARROW_QUERY)

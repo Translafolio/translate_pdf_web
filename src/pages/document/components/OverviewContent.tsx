@@ -1,5 +1,4 @@
-import type { PdfFile, Run } from '../../../shared/models/api'
-import type { Folder } from '../../../shared/models/folders'
+import type { Folder, PdfFile, Run } from '../../../shared/models/api'
 import { formatDateTime, formatRelativeTime } from '../../../shared/utils/format'
 import { latestTranslatedRun } from '../../../shared/utils/runs/resultPages'
 import { isRunSettled } from '../../../shared/utils/runs/runEvents'

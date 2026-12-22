@@ -25,6 +25,22 @@
   min-width: 0;
 }
 
+/* While the table is not cards, the name takes the room that is left and is cut
+   off there, instead of pushing the actions out of view. */
+@container table (min-width: 641px) {
+  td:has(> .nameCell) {
+    width: 100%;
+    max-width: 0;
+  }
+}
+
+@container table-compact (min-width: 421px) {
+  td:has(> .nameCell) {
+    width: 100%;
+    max-width: 0;
+  }
+}
+
 .fileIcon {
   display: grid;
   flex-shrink: 0;

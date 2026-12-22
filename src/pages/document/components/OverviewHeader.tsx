@@ -3,8 +3,7 @@ import { Languages } from 'lucide-react'
 import DocumentActionsMenu from '../../../shared/components/documents/DocumentActionsMenu'
 import DocumentStatusChip from '../../../shared/components/documents/DocumentStatusChip'
 import { buttonClasses } from '../../../shared/components/ui/buttonClasses'
-import type { PdfFile, Run } from '../../../shared/models/api'
-import type { Folder } from '../../../shared/models/folders'
+import type { Folder, PdfFile, Run } from '../../../shared/models/api'
 import { OVERVIEW_COPY } from '../constants/overviewCopy'
 import styles from '../DocumentOverviewPage.module.css'
 
@@ -12,7 +11,7 @@ export type OverviewHeaderProps = {
   /** The file, or null while it loads or when it could not be found. */
   file: PdfFile | null
   title: string
-  /** The local folder holding the document, shown in the breadcrumb. */
+  /** The folder holding the document, shown in the breadcrumb. */
   folder: Folder | null
   latest: Run | null
   onDownloadOriginal: (file: PdfFile) => void
