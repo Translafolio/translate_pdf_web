@@ -6,16 +6,27 @@ export type ImagePreviewProps = {
   alt: string
 }
 
-/** One chosen image, turned by its rotation. Its object URL lives as long as the element. */
+/**
+ * One chosen image, turned like its page will be. The browser applies the
+ * orientation that a camera stored, as the server does. The object URL lives
+ * as long as the element.
+ */
 const ImagePreview = ({ item, alt }: ImagePreviewProps) => {
-  const { file } = item
+  const { file, quarterTurns } = item
   const showFile = (image: HTMLImageElement | null) => {
     if (!image) return undefined
     const url = URL.createObjectURL(file)
     image.src = url
     return () => URL.revokeObjectURL(url)
   }
-  return <img ref={showFile} alt={alt} style={{ rotate: `${item.rotation}deg` }} />
+  return (
+    <img
+      ref={showFile}
+      alt={alt}
+      data-sideways={quarterTurns % 2 === 1 || undefined}
+      style={{ rotate: `${quarterTurns * 90}deg` }}
+    />
+  )
 }
 
 export default ImagePreview

@@ -18,7 +18,7 @@
     grid-template-columns: 280px minmax(0, 1fr);
   }
 
-  .canvas {
+  .canvasArea {
     grid-row: span 2;
     grid-column: 2;
   }
@@ -29,7 +29,7 @@
     grid-template-columns: 280px minmax(0, 1fr) 260px;
   }
 
-  .canvas {
+  .canvasArea {
     grid-row: auto;
   }
 }
@@ -55,6 +55,33 @@
   color: var(--color-text-strong);
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
+}
+
+.imagesArea,
+.canvasArea,
+.settings {
+  min-width: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.imagesArea[inert],
+.canvasArea[inert],
+.settings[inert] {
+  opacity: 0.6;
+}
+
+.result {
+  max-width: 640px;
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-sm), var(--highlight-inset);
 }
 
 .imageList {
@@ -112,8 +139,8 @@
 }
 
 .thumb img {
-  max-width: 100%;
-  max-height: 100%;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
   transition: rotate var(--dur-base) var(--ease-bubble);
 }
@@ -141,23 +168,43 @@
   background: var(--color-surface-canvas);
 }
 
+/* A page to scale: container units measure the margins by its width. */
 .sheet {
+  position: relative;
   display: grid;
   place-items: center;
-  width: min(100%, 420px);
-  max-height: 70vh;
+  width: min(100%, 420px, 70vh / var(--sheet-aspect));
+  aspect-ratio: 1 / var(--sheet-aspect);
+  container-type: size;
   overflow: hidden;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-xs);
   background: #fff;
   box-shadow: var(--shadow-md);
-  transition: aspect-ratio var(--dur-base) var(--ease-out);
 }
 
+.sheetArea {
+  position: absolute;
+  inset: var(--sheet-margin);
+  container-type: size;
+}
+
+/* As large as fits, small pictures too. */
 .sheet img {
-  max-width: 100%;
-  max-height: 100%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100cqw;
+  height: 100cqh;
+  max-width: none;
   object-fit: contain;
-  transition: rotate var(--dur-base) var(--ease-bubble);
+  translate: -50% -50%;
+  transition: rotate var(--dur-base) var(--ease-out);
+}
+
+/* Turned by its side, a picture fits by its turned size. */
+.sheet img[data-sideways] {
+  width: 100cqh;
+  height: 100cqw;
 }
 
 .sheetEmpty {
@@ -188,5 +235,4 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin-top: var(--space-2);
 }

@@ -1,6 +1,9 @@
-import { ArrowDown, ArrowUp, RotateCw, X } from 'lucide-react'
+import { RotateCw, X } from 'lucide-react'
 import Dropzone from '../../../../shared/components/ui/Dropzone'
 import IconButton from '../../../../shared/components/ui/IconButton'
+import InlineAlert from '../../../../shared/components/ui/InlineAlert'
+import MoveButtons from '../../components/MoveButtons'
+import { TOOL_RUN_COPY } from '../../constants/toolRunCopy'
 import { IMAGES_COPY } from '../constants/imagesCopy'
 import type { ImageList } from '../hooks/useImageList'
 import ImagePreview from './ImagePreview'
@@ -15,6 +18,7 @@ const ImageListPanel = ({ list }: { list: ImageList }) => (
       {IMAGES_COPY.images}
     </h2>
     <Dropzone title={IMAGES_COPY.dropTitle} description={IMAGES_COPY.dropText} accept={ACCEPT} multiple onFiles={list.add} />
+    {list.problem ? <InlineAlert tone="warning" title={list.problem} /> : null}
     {list.items.length === 0 ? <p className={styles.muted}>{IMAGES_COPY.empty}</p> : null}
     <ol className={styles.imageList}>
       {list.items.map((item, index) => (
@@ -32,24 +36,14 @@ const ImageListPanel = ({ list }: { list: ImageList }) => (
             <span className={styles.imageName}>{item.file.name}</span>
           </button>
           <span className={styles.imageActions}>
-            <IconButton
-              size="sm"
-              variant="ghost"
-              label={IMAGES_COPY.moveUp(item.file.name)}
-              icon={<ArrowUp />}
-              disabled={index === 0}
-              onClick={() => list.move(item.id, -1)}
-            />
-            <IconButton
-              size="sm"
-              variant="ghost"
-              label={IMAGES_COPY.moveDown(item.file.name)}
-              icon={<ArrowDown />}
-              disabled={index === list.items.length - 1}
-              onClick={() => list.move(item.id, 1)}
+            <MoveButtons
+              name={item.file.name}
+              index={index}
+              count={list.items.length}
+              onMove={(step) => list.move(item.id, step)}
             />
             <IconButton size="sm" variant="ghost" label={IMAGES_COPY.rotate(item.file.name)} icon={<RotateCw />} onClick={() => list.rotate(item.id)} />
-            <IconButton size="sm" variant="ghost" label={IMAGES_COPY.remove(item.file.name)} icon={<X />} onClick={() => list.remove(item.id)} />
+            <IconButton size="sm" variant="ghost" label={TOOL_RUN_COPY.remove(item.file.name)} icon={<X />} onClick={() => list.remove(item.id)} />
           </span>
         </li>
       ))}

@@ -1,16 +1,13 @@
 export const IMAGES_COPY = {
   title: 'Images to PDF',
   description: 'Import, arrange and combine images into one PDF.',
-  previewNote: 'Preview: arranging works, but the PDF itself is created once the server supports it.',
   images: 'Images',
-  add: 'Add images',
   dropTitle: 'Drop images here',
-  dropText: 'PNG, JPEG or WebP. Add as many as you like.',
+  dropText: 'PNG, JPEG or WebP, up to 100.',
   empty: 'No images yet.',
-  moveUp: (name: string) => `Move ${name} up`,
-  moveDown: (name: string) => `Move ${name} down`,
+  notImage: 'Only PNG, JPEG and WebP images can be used. The others were not added.',
+  tooMany: (most: number) => `One PDF takes at most ${most} images. The rest were not added.`,
   rotate: (name: string) => `Rotate ${name}`,
-  remove: (name: string) => `Remove ${name}`,
   select: (name: string, index: number) => `Page ${index}: ${name}`,
   page: 'Page preview',
   pageOf: (index: number, count: number) => `Page ${index} of ${count}`,
@@ -24,9 +21,9 @@ export const IMAGES_COPY = {
   margins: { none: 'None', small: 'Small', large: 'Large' },
   create: 'Create PDF',
   createTranslate: 'Create & translate',
-  creating: 'Creating…',
-  created: (count: number) =>
-    `Preview complete: ${count} ${count === 1 ? 'page was' : 'pages were'} arranged. Creating the PDF file arrives with server support.`,
+  name: 'File name',
+  defaultName: 'images',
+  back: 'Back to the images',
 } as const
 
 export const PAGE_SIZES = [
