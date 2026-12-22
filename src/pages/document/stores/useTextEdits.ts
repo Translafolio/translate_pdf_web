@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { editedPages } from '../../../shared/utils/storage/editedPages'
+import { editedPages, renderingPages } from '../../../shared/utils/storage/editedPages'
 
 export type SaveState = 'saving' | 'failed'
 
@@ -17,8 +17,13 @@ type TextEditsState = {
   open: (runId: string) => void
   setSave: (blockId: string, state: SaveState | null, retry?: () => void) => void
   markEdited: (page: number) => void
-  clearPages: (pages: number[]) => void
+  /** The API took these pages to render again. */
+  submitPages: (pages: number[]) => void
+  /** The render of the submitted pages is over. Without success they are pending again. */
+  settlePages: (runId: string, succeeded: boolean) => void
 }
+
+const sortedPages = (pages: Iterable<number>) => [...new Set(pages)].toSorted((a, b) => a - b)
 
 /** The save state of the text editor, for its header and "Update PDF" bar. */
 export const useTextEdits = create<TextEditsState>((set, get) => ({
@@ -47,16 +52,27 @@ export const useTextEdits = create<TextEditsState>((set, get) => ({
   markEdited: (page) => {
     const { runId, pendingPages } = get()
     if (!runId || pendingPages.includes(page)) return
-    const next = [...pendingPages, page].toSorted((a, b) => a - b)
+    const next = sortedPages([...pendingPages, page])
     editedPages.set(runId, next)
     set({ pendingPages: next })
   },
 
-  clearPages: (pages) => {
+  submitPages: (pages) => {
     const { runId, pendingPages } = get()
     if (!runId) return
-    const cleared = new Set(pages)
-    const next = pendingPages.filter((page) => !cleared.has(page))
+    const submitted = new Set(pages)
+    const next = pendingPages.filter((page) => !submitted.has(page))
+    renderingPages.set(runId, pages)
+    editedPages.set(runId, next)
+    set({ pendingPages: next })
+  },
+
+  settlePages: (runId, succeeded) => {
+    const submitted = renderingPages.get(runId)
+    if (submitted.length === 0 || get().runId !== runId) return
+    renderingPages.set(runId, [])
+    if (succeeded) return
+    const next = sortedPages([...get().pendingPages, ...submitted])
     editedPages.set(runId, next)
     set({ pendingPages: next })
   },

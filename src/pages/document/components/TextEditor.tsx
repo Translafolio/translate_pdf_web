@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import EmptyState from '../../../shared/components/ui/EmptyState'
 import type { PdfFile, Run } from '../../../shared/models/api'
 import { resultPages } from '../../../shared/utils/runs/resultPages'
+import { isRunSettled, renderingSucceeded } from '../../../shared/utils/runs/runEvents'
 import { OVERVIEW_COPY } from '../constants/overviewCopy'
 import { useTextEdits } from '../stores/useTextEdits'
 import styles from '../DocumentOverviewPage.module.css'
@@ -21,11 +22,17 @@ export type TextEditorProps = {
 /** The translated text, page by page, as a Notion-like editable document (PLAN.md §5.3). */
 const TextEditor = ({ file, run, waiting }: TextEditorProps) => {
   const open = useTextEdits((state) => state.open)
+  const settlePages = useTextEdits((state) => state.settlePages)
   const runId = run?.id ?? null
 
   useEffect(() => {
     if (runId) open(runId)
   }, [runId, open])
+
+  // Pages stay edited until a PDF with them exists, also after a reload.
+  useEffect(() => {
+    if (run && isRunSettled(run)) settlePages(run.id, renderingSucceeded(run))
+  }, [run, settlePages])
 
   return (
     <section className={styles.editor} aria-labelledby="translated-text">

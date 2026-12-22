@@ -14,7 +14,7 @@ export type UpdatePdfBarProps = { file: PdfFile; run: Run }
 const UpdatePdfBar = ({ file, run }: UpdatePdfBarProps) => {
   const pendingPages = useTextEdits((state) => state.pendingPages)
   const saving = useTextEdits((state) => Object.values(state.saves).includes('saving'))
-  const clearPages = useTextEdits((state) => state.clearPages)
+  const submitPages = useTextEdits((state) => state.submitPages)
   const { render } = useJobActions()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -26,7 +26,7 @@ const UpdatePdfBar = ({ file, run }: UpdatePdfBarProps) => {
     setBusy(true)
     setError(null)
     render(file, run, pages)
-      .then(() => clearPages(pages))
+      .then(() => submitPages(pages))
       .catch((caught: unknown) => setError(`${OVERVIEW_COPY.updateFailed}. ${errorMessage(caught)}`))
       .finally(() => setBusy(false))
   }

@@ -93,6 +93,12 @@ export const applyRunEvent = (run: Run, event: RunEvent): Run => {
   }
 }
 
+/** Whether the PDF shows the edits of the last re-render. A canceled one leaves its step stopped. */
+export const renderingSucceeded = (run: Run) =>
+  run.status === 'completed' &&
+  !run.rendering &&
+  run.steps.some((step) => step.name === 'rendering' && step.status === 'completed')
+
 /** Whether re-rendering edited pages failed: the run stayed completed with its old result. */
 export const renderingFailed = (run: Run) =>
   run.status === 'completed' && run.steps.some((step) => step.name === 'rendering' && step.status === 'failed')
