@@ -26,7 +26,6 @@ export const translateFormDefaults = (
   pageList: '',
   ocrEngine: DEFAULT_RUN_OPTIONS.ocrEngine,
   ocrQuality: DEFAULT_RUN_OPTIONS.ocrQuality,
-  series: '',
   noCache: false,
   customModel: false,
   credentialId: '',
@@ -41,7 +40,6 @@ export const toRunOptions = (values: TranslateFormValues): RunOptions => ({
   ocr_engine: values.ocrEngine,
   ocr_quality: values.ocrQuality,
   pages: selectedPages(values),
-  series: values.series.trim() === '' ? null : values.series.trim(),
   no_cache: values.noCache,
   // Null uses the saved model settings.
   llm: values.customModel

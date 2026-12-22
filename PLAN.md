@@ -24,7 +24,7 @@ update this file in the same change.
 | Translate a document (all pages or chosen pages) | Real | Build against the API, with live progress |
 | Live run progress (SSE) and run history | Real | Build against the API |
 | LLM credentials and per-step model settings | Real | Build against the API |
-| Glossary: series and terms (no delete) | Real | Build later (Phase 7), lists in Phase 10 |
+| Glossary: series and terms | Removed on 2026-12-22: it was shared, so any user could change everyone's | Removed |
 | OCR only (text extraction) | Real | Build against the API, with live progress |
 | Images to PDF | Real | Build against the API |
 | PDF tools (merge, split, compress…) | Real | Build against the API |
@@ -233,7 +233,6 @@ gets the same tint.
 | `/tools/images-to-pdf` | Images to PDF | 9 |
 | `/tools/pdf` | PDF tools hub | 0 |
 | `/models` | LLM credentials and per-step models (`/settings/models` redirects here) | — |
-| `/settings/glossary` | See and add series and terms | — |
 | `/settings/account` | Profile, sign out, delete account | — |
 
 Filters, the view mode, the current page and zoom live in **search params**, so
@@ -324,8 +323,7 @@ progress live in **bottom-right toasts** that persist across routes.
    - **Document type:** a segmented control, Manga or Document.
    - **Pages:** All, or a range input such as `1-5, 8`.
    - **Advanced** (a disclosure): OCR engine, OCR quality (a 5-step slider),
-     series (for the glossary), "Don't reuse cached results" (`no_cache`), and a
-     per-run model override.
+     "Don't reuse cached results" (`no_cache`), and a per-run model override.
    - If no LLM settings are saved, show an inline callout that links to
      `/models` before submitting (`llm_settings_required`).
 3. **Submit:** the page gives way to the document, or to the documents list for
@@ -451,11 +449,6 @@ progress live in **bottom-right toasts** that persist across routes.
     selection. Each row has a credential select and a model input, plus advanced
     token limits. The optional rows have a "Use default" toggle. Layout and OCR
     are hinted as needing image-capable models.
-- **Glossary:** an "Add series" form (title and aliases) and an "Add term" form
-  (series, source language, term, kind, and translations per target language).
-  Above them, "Saved glossary" lists the server's series and the terms of the
-  chosen one, both searchable and paged. Entries are shared by every account
-  and can't be removed. Series fields suggest the registered titles.
 - **Account:** username, email, created date, and sign out. The danger zone
   deletes the account after the password is confirmed.
 
@@ -549,7 +542,6 @@ for `credential_unavailable`, "Delete some files" for `storage_full`, and so on.
 | Remember me | `remember_me` on sign-in | Built against §6.4.2 |
 | Pause/resume | Cancel only | Cancel only |
 | Server-side search | None | Client-side filter over loaded pages |
-| Glossary entries | No delete | Lists and forms; a warning before saving |
 | Rename a file | None | Read-only name |
 
 ### 6.4 Backend requests (for `translate_pdf_api`)

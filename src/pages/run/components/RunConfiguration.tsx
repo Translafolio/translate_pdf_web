@@ -15,7 +15,7 @@ const cacheText = (run: Run) => {
 /** Every option the run was started with. */
 const RunConfiguration = ({ run, pageCount }: RunConfigurationProps) => {
   const labels = optionLabels(run.options)
-  const { pages, series } = run.options
+  const { pages } = run.options
   return (
     <Panel title={RUN_COPY.configuration}>
       <dl className={styles.properties}>
@@ -27,8 +27,6 @@ const RunConfiguration = ({ run, pageCount }: RunConfigurationProps) => {
         <dd>{labels.ocrEngine}</dd>
         <dt>{RUN_COPY.ocrQuality}</dt>
         <dd>{labels.ocrQuality}</dd>
-        <dt>{RUN_COPY.series}</dt>
-        <dd>{series ?? RUN_COPY.noSeries}</dd>
         <dt>{RUN_COPY.cache}</dt>
         <dd>{cacheText(run)}</dd>
         <dt>{RUN_COPY.runId}</dt>

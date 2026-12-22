@@ -11,7 +11,7 @@ export const ACCOUNT_COPY = {
   signOutText: 'Sign out of this browser. Other devices stay signed in.',
   danger: 'Danger zone',
   deleteText:
-    'Delete the account with its credentials, model settings, files, translations and cache. Series and glossary terms stay, because they are shared.',
+    'Delete the account with its credentials, model settings, files, translations and cache.',
   deleteButton: 'Delete account',
   dialogTitle: 'Delete your account?',
   dialogText: "This can't be undone. Type your password to confirm.",

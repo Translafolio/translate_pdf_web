@@ -14,7 +14,6 @@ import {
   Route,
   UserRound,
   Wrench,
-  BookA,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { SHELL_LABELS } from '../../constants/shellLabels'
@@ -151,11 +150,6 @@ const SettingsNav = ({ onNavigate }: { onNavigate?: () => void }) => (
     <li>
       <PanelLink to="/settings/account" icon={<UserRound />} onClick={onNavigate}>
         {SHELL_LABELS.account}
-      </PanelLink>
-    </li>
-    <li>
-      <PanelLink to="/settings/glossary" icon={<BookA />} onClick={onNavigate}>
-        {SHELL_LABELS.glossary}
       </PanelLink>
     </li>
   </Group>

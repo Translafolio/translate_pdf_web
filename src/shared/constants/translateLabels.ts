@@ -40,8 +40,6 @@ export const TRANSLATE_LABELS = {
   ocrEngineHint: 'How the text on each page is read.',
   ocrQuality: 'OCR quality',
   ocrQualityHint: 'Higher reads small text better but is slower.',
-  series: 'Series',
-  seriesHint: 'Uses that series’ glossary. Leave empty for none.',
   noCache: "Don't reuse earlier results",
   noCacheHint: 'Does all the work again, even for pages translated before.',
   customModel: 'Use another model for this run',
@@ -77,5 +75,4 @@ export const TRANSLATE_ERRORS = {
   pageToBeforeFrom: (first: number) => `End at page ${first} or after it.`,
   pageListRequired: 'Enter the page numbers.',
   pageListFormat: 'Use page numbers separated by commas, such as 1, 4, 9.',
-  seriesTooLong: 'Use at most 255 characters.',
 } as const

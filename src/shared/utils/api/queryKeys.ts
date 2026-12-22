@@ -34,11 +34,6 @@ export const queryKeys = {
   credentials: ['llm-credentials'] as const,
   knownModels: (provider: string) => ['llm-models', provider] as const,
   thumbnail: (fileId: string) => ['thumbnail', fileId] as const,
-  /** Every list of the server's shared series and terms. */
-  glossary: ['glossary'] as const,
-  seriesPages: (q: string | undefined) => ['glossary', 'series', 'pages', q] as const,
-  seriesSuggestions: (q: string | undefined) => ['glossary', 'series', 'suggestions', q] as const,
-  glossaryTermPages: (series: string, q: string | undefined) => ['glossary', 'terms', series, q] as const,
   /** Under `files`, because deleting a document deletes its extractions. */
   recentExtractions: ['files', 'extractions', 'recent'] as const,
   extraction: (extractionId: string) => ['files', 'extractions', 'detail', extractionId] as const,

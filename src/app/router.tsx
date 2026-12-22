@@ -137,7 +137,6 @@ const oldModelsRoute = createRoute({
     throw redirect({ to: '/models', replace: true })
   },
 })
-const glossaryRoute = appChild('/settings/glossary', () => import('../pages/settings/glossary/GlossarySettingsPage'))
 const accountRoute = appChild('/settings/account', () => import('../pages/settings/account/AccountSettingsPage'))
 
 /**
@@ -173,7 +172,6 @@ const routeTree = rootRoute.addChildren([
     modelsRoute,
     settingsRoute,
     oldModelsRoute,
-    glossaryRoute,
     accountRoute,
   ]),
   ...devRoutes,

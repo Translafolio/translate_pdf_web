@@ -39,6 +39,5 @@ export const SHELL_LABELS = {
   onThisPage: 'On this page',
   credentials: 'Credentials',
   modelRouting: 'Model routing',
-  glossary: 'Glossary',
   account: 'Account',
 } as const

@@ -34,8 +34,6 @@ export const RUN_COPY = {
   ocrQuality: 'OCR quality',
   pagesOption: 'Pages',
   allPages: (count: number | null) => (count === null ? 'All pages' : `All ${count} pages`),
-  series: 'Glossary series',
-  noSeries: 'None',
   cache: 'Earlier results',
   cacheOff: 'Not reused, all work done again',
   cacheAllowed: 'Reused where possible',

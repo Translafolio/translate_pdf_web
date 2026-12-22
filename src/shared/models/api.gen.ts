@@ -98,8 +98,7 @@ export interface paths {
         /**
          * Delete the signed-in account
          * @description Deletes the account with its sessions, credentials, settings, files, runs and results,
-         *     and everything in your cache. **This can't be undone.** Series and glossary terms
-         *     stay, because they are shared and not linked to an account.
+         *     and everything in your cache. **This can't be undone.**
          *
          *     Send your password again. Wrong ones count as failed sign-ins. Refused while a run is
          *     queued or running (`run_active`).
@@ -967,56 +966,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/series": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List the registered series, by title
-         * @description Shared by all users, so it includes what other users registered.
-         */
-        get: operations["listSeries"];
-        put?: never;
-        /**
-         * Register a series, or add titles to one
-         * @description Shared by all users.
-         */
-        post: operations["saveSeries"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/glossary-terms": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List the terms of a series, by term
-         * @description Shared by all users, so it includes what other users saved. Answers 404 for a series
-         *     that is not registered.
-         */
-        get: operations["listGlossaryTerms"];
-        put?: never;
-        /**
-         * Save a term and its translations
-         * @description Shared by all users. An unknown series is registered. Later runs of that series no
-         *     longer match older cached results, so they need new LLM work.
-         */
-        post: operations["saveGlossaryTerm"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/languages": {
         parameters: {
             query?: never;
@@ -1283,11 +1232,6 @@ export interface components {
              * @default null
              */
             pages: number[] | null;
-            /**
-             * @description Series whose glossary to use. An unknown one is registered for everyone. Null uses no glossary.
-             * @default null
-             */
-            series: string | null;
             /**
              * @description Do all the work again instead of reusing earlier results.
              * @default false
@@ -1621,73 +1565,6 @@ export interface components {
              */
             pages: number[] | null;
         };
-        Series: {
-            /** @example One Piece */
-            title: string;
-            /**
-             * @description Other titles, added to the ones already known.
-             * @default []
-             */
-            aliases: string[];
-        };
-        SavedSeries: {
-            /** @example One Piece */
-            title: string;
-            /** @description Its other titles, in alphabetical order. */
-            aliases: string[];
-            /** @description How many terms its glossary has. */
-            term_count: number;
-        };
-        SeriesPage: {
-            items: components["schemas"]["SavedSeries"][];
-            /** @description Null on the last page. */
-            next_offset: number | null;
-        };
-        SavedGlossaryTerm: {
-            /**
-             * @description A `code` from `GET /languages`.
-             * @example jpn
-             */
-            source_language: string;
-            /** @example エルバフ */
-            source_term: string;
-            /** @enum {string} */
-            kind: "character" | "place" | "organization" | "technique" | "item" | "other";
-            /**
-             * @description Translation for each target language code.
-             * @example {
-             *       "eng": "Elbaf"
-             *     }
-             */
-            translations: {
-                [key: string]: string;
-            };
-        };
-        GlossaryTermPage: {
-            items: components["schemas"]["SavedGlossaryTerm"][];
-            /** @description Null on the last page. */
-            next_offset: number | null;
-        };
-        GlossaryTerm: {
-            series: string;
-            source_language: string;
-            /** @example エルバフ */
-            source_term: string;
-            /**
-             * @default other
-             * @enum {string}
-             */
-            kind: "character" | "place" | "organization" | "technique" | "item" | "other";
-            /**
-             * @description Translation for each target language code.
-             * @example {
-             *       "eng": "Elbaf"
-             *     }
-             */
-            translations: {
-                [key: string]: string;
-            };
-        };
         Language: {
             /** @example es-MX */
             code: string;
@@ -1809,8 +1686,6 @@ export interface components {
         Limit: number;
         /** @description The `next_cursor` of the previous page. */
         Cursor: string;
-        /** @description The `next_offset` of the previous page. */
-        Offset: number;
     };
     requestBodies: never;
     headers: never;
@@ -3150,123 +3025,6 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             413: components["responses"]["TooLarge"];
             415: components["responses"]["UnsupportedMediaType"];
-            422: components["responses"]["InvalidRequest"];
-        };
-    };
-    listSeries: {
-        parameters: {
-            query?: {
-                /**
-                 * @description Only series with this text in the title or in another title, ignoring case.
-                 *     Control characters are refused.
-                 */
-                q?: string;
-                /** @description Most items to return. */
-                limit?: components["parameters"]["Limit"];
-                /** @description The `next_offset` of the previous page. */
-                offset?: components["parameters"]["Offset"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description One page of series. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SeriesPage"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            422: components["responses"]["InvalidRequest"];
-        };
-    };
-    saveSeries: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Series"];
-            };
-        };
-        responses: {
-            /** @description Series saved. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: components["responses"]["Unauthorized"];
-            413: components["responses"]["TooLarge"];
-            422: components["responses"]["InvalidRequest"];
-        };
-    };
-    listGlossaryTerms: {
-        parameters: {
-            query: {
-                /** @description The title of the series, or another title it is known by. */
-                series: string;
-                /**
-                 * @description Only terms with this text in the term or in a translation, ignoring case. Control
-                 *     characters are refused.
-                 */
-                q?: string;
-                /** @description Most items to return. */
-                limit?: components["parameters"]["Limit"];
-                /** @description The `next_offset` of the previous page. */
-                offset?: components["parameters"]["Offset"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description One page of terms. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GlossaryTermPage"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
-            422: components["responses"]["InvalidRequest"];
-        };
-    };
-    saveGlossaryTerm: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GlossaryTerm"];
-            };
-        };
-        responses: {
-            /** @description Term saved. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: components["responses"]["Unauthorized"];
-            413: components["responses"]["TooLarge"];
             422: components["responses"]["InvalidRequest"];
         };
     };

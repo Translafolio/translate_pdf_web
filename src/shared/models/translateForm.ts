@@ -3,7 +3,6 @@ import { TRANSLATE_ERRORS } from '../constants/translateLabels'
 import { isPdf } from '../utils/pdf/isPdf'
 import { checkPageSelection, pageSelectionShape } from './pageSelection'
 
-const SERIES_MAX_LENGTH = 255
 const MODEL_MAX_LENGTH = 80
 const MODEL_PATTERN = /^[\x21-\x7E]+$/
 
@@ -47,7 +46,6 @@ export const translateFormSchema = z
     documentType: z.enum(['manga', 'document']),
     ocrEngine: z.enum(['rapidocr', 'llm_ocr', 'pymupdf', 'pymupdf4llm', 'rapidtess']),
     ocrQuality: z.enum(['low', 'medium_low', 'medium', 'medium_high', 'high']),
-    series: z.string().trim().max(SERIES_MAX_LENGTH, TRANSLATE_ERRORS.seriesTooLong),
     noCache: z.boolean(),
     /** Use another model than the saved settings for this run only. */
     customModel: z.boolean(),
