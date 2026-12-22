@@ -25,7 +25,6 @@ export const DASHBOARD_COPY = {
   retry: 'Try again',
   noActivityTitle: 'No activity this period',
   noActivityText: 'Translations you start show up here.',
-  preview: 'Preview',
 } as const
 
 export const PERIOD_OPTIONS: { value: DashboardPeriod; label: string }[] = [

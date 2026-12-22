@@ -1,19 +1,17 @@
 import { Link } from '@tanstack/react-router'
 import { Image, Languages, ScanText, Wrench } from 'lucide-react'
 import PageHeader from '../../shared/components/layout/PageHeader'
-import InlineAlert from '../../shared/components/ui/InlineAlert'
 import ToolCard from './components/ToolCard'
 import { TOOLS_COPY } from './constants/toolsCopy'
 import styles from './ToolsPage.module.css'
 
 const [translate, ocr, images, pdf] = TOOLS_COPY.tools
 
-/** The tools hub: the translate flow and the previewed tools (PLAN.md §5.7). */
+/** The tools hub: the translate flow and the other tools (PLAN.md §5.7). */
 const ToolsPage = () => {
   return (
     <div className={styles.page}>
       <PageHeader title={TOOLS_COPY.title} description={TOOLS_COPY.description} />
-      <InlineAlert tone="info" title={TOOLS_COPY.previewNote} />
       <ul className={styles.grid}>
         <ToolCard
           icon={<Languages />}

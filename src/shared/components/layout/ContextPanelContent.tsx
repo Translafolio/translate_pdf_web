@@ -19,7 +19,6 @@ import {
 import type { ReactNode } from 'react'
 import { SHELL_LABELS } from '../../constants/shellLabels'
 import FolderGroup from '../folders/FolderGroup'
-import Chip from '../ui/Chip'
 import styles from './AppShell.module.css'
 import { PanelLink } from './links'
 import type { ShellSection } from './navigation'
@@ -40,12 +39,6 @@ const Group = ({ title, children, addon }: GroupProps) => (
     </h3>
     <ul className={styles.groupList}>{children}</ul>
   </section>
-)
-
-const PreviewChip = () => (
-  <Chip tone="info" size="sm">
-    {SHELL_LABELS.preview}
-  </Chip>
 )
 
 const LibraryNav = ({ onNavigate }: { onNavigate?: () => void }) => (
@@ -121,17 +114,17 @@ const ToolsNav = ({ onNavigate }: { onNavigate?: () => void }) => (
       </PanelLink>
     </li>
     <li>
-      <PanelLink to="/tools/ocr" icon={<ScanText />} trailing={<PreviewChip />} onClick={onNavigate}>
+      <PanelLink to="/tools/ocr" icon={<ScanText />} onClick={onNavigate}>
         {SHELL_LABELS.ocr}
       </PanelLink>
     </li>
     <li>
-      <PanelLink to="/tools/images-to-pdf" icon={<Image />} trailing={<PreviewChip />} onClick={onNavigate}>
+      <PanelLink to="/tools/images-to-pdf" icon={<Image />} onClick={onNavigate}>
         {SHELL_LABELS.imagesToPdf}
       </PanelLink>
     </li>
     <li>
-      <PanelLink to="/tools/pdf" icon={<Wrench />} trailing={<PreviewChip />} onClick={onNavigate}>
+      <PanelLink to="/tools/pdf" icon={<Wrench />} onClick={onNavigate}>
         {SHELL_LABELS.pdfTools}
       </PanelLink>
     </li>

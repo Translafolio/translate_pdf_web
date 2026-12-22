@@ -33,7 +33,6 @@ const PdfToolsPage = () => {
             icon={ICONS[tool.id]}
             title={tool.title}
             text={tool.text}
-            preview={false}
             action={
               <button type="button" className={toolStyles.toolAction} onClick={() => setOpenId(tool.id)}>
                 <span className="visually-hidden">{tool.title}</span>

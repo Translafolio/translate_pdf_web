@@ -1,33 +1,25 @@
 import { Link } from '@tanstack/react-router'
 import { Image, Languages, ScanText, Wrench } from 'lucide-react'
 import type { ReactNode } from 'react'
-import Chip from '../../../shared/components/ui/Chip'
 import Panel from '../../../shared/components/ui/Panel'
 import { DASHBOARD_COPY, QUICK_ACTIONS } from '../constants/dashboardCopy'
 import styles from '../DashboardPage.module.css'
 
 type Tint = 'ai' | 'mint' | 'sand' | 'lavender'
 
-type ActionBodyProps = { icon: ReactNode; tint: Tint; title: string; description: string; preview?: boolean }
+type ActionBodyProps = { icon: ReactNode; tint: Tint; title: string; description: string }
 
-const ActionBody = ({ icon, tint, title, description, preview = false }: ActionBodyProps) => (
+const ActionBody = ({ icon, tint, title, description }: ActionBodyProps) => (
   <>
     <span className={styles.quickIcon} data-tint={tint} aria-hidden="true">
       {icon}
     </span>
-    <span className={styles.quickTitle}>
-      {title}
-      {preview ? (
-        <Chip tone="info" size="sm">
-          {DASHBOARD_COPY.preview}
-        </Chip>
-      ) : null}
-    </span>
+    <span className={styles.quickTitle}>{title}</span>
     <span className={styles.quickText}>{description}</span>
   </>
 )
 
-/** Translate is real; the other tools are previews (PLAN.md §5.1, §5.7). */
+/** The way into every tool (PLAN.md §5.1, §5.7). */
 const QuickActions = () => {
   return (
     <Panel title={DASHBOARD_COPY.quickActions}>
@@ -39,17 +31,17 @@ const QuickActions = () => {
         </li>
         <li>
           <Link to="/tools/images-to-pdf" className={styles.quickAction}>
-            <ActionBody icon={<Image />} tint="sand" preview {...QUICK_ACTIONS.imagesToPdf} />
+            <ActionBody icon={<Image />} tint="sand" {...QUICK_ACTIONS.imagesToPdf} />
           </Link>
         </li>
         <li>
           <Link to="/tools/ocr" className={styles.quickAction}>
-            <ActionBody icon={<ScanText />} tint="mint" preview {...QUICK_ACTIONS.ocr} />
+            <ActionBody icon={<ScanText />} tint="mint" {...QUICK_ACTIONS.ocr} />
           </Link>
         </li>
         <li>
           <Link to="/tools/pdf" className={styles.quickAction}>
-            <ActionBody icon={<Wrench />} tint="lavender" preview {...QUICK_ACTIONS.pdfTools} />
+            <ActionBody icon={<Wrench />} tint="lavender" {...QUICK_ACTIONS.pdfTools} />
           </Link>
         </li>
       </ul>

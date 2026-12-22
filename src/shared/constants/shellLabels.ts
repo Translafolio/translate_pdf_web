@@ -33,7 +33,6 @@ export const SHELL_LABELS = {
   ocr: 'OCR',
   imagesToPdf: 'Images to PDF',
   pdfTools: 'PDF tools',
-  preview: 'Preview',
   settingsGroup: 'Preferences',
   shortcuts: 'Shortcuts',
   models: 'Models',

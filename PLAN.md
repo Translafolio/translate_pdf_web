@@ -25,16 +25,15 @@ update this file in the same change.
 | Live run progress (SSE) and run history | Real | Build against the API |
 | LLM credentials and per-step model settings | Real | Build against the API |
 | Glossary: series and terms (write-only) | Real | Build later (Phase 7), forms only |
-| OCR only | Not yet | **Mock**, design complete |
-| Images to PDF | Not yet | **Mock**, design complete |
-| PDF tools (merge, split, compress…) | Not yet | **Mock**, design complete |
-| Folders | Not in API | **Local-only** (browser storage) until the API has them |
+| OCR only (text extraction) | Real | Build against the API, with live progress |
+| Images to PDF | Real | Build against the API |
+| PDF tools (merge, split, compress…) | Real | Build against the API |
+| Folders | Real | Build against the API |
 | Notion-style editing of the translated text | Built, not deployed (§6.4.1) | Build against the contract. A mock adapter covers servers without the endpoints |
-| Token usage | Not in API | **Mock**, clearly labeled |
+| Token usage | Real | Build against the API |
 
-**Mock rule:** every mocked surface shows a visible `Preview` chip. Mock
-adapters live only in `src/mocks/`. A failing real request never falls back to
-mock data silently.
+**No mocks:** every surface uses the API since round 4. A failing request says so
+and never falls back to sample data.
 
 ---
 
@@ -229,9 +228,10 @@ gets the same tint.
 | `/translate` | Translate form, for a new PDF or for `?file=` | — |
 | `/storage` | Quota, totals and the size of each document | — |
 | `/activity` | Runs and tasks, charts, usage (advanced view) | 10 |
-| `/tools/ocr` | OCR (**mock**) | 0 |
-| `/tools/images-to-pdf` | Images to PDF (**mock**) | 9 |
-| `/tools/pdf` | PDF tools hub (**mock**) | 0 |
+| `/tools/ocr` | Extract text: form (`?file=`) and recent extractions | 0 |
+| `/tools/ocr/:extractionId` | One text extraction: progress, then its text | — |
+| `/tools/images-to-pdf` | Images to PDF | 9 |
+| `/tools/pdf` | PDF tools hub | 0 |
 | `/models` | LLM credentials and per-step models (`/settings/models` redirects here) | — |
 | `/settings/glossary` | Add series and terms | — |
 | `/settings/account` | Profile, sign out, delete account | — |
@@ -261,7 +261,7 @@ a URL always reproduces the same view.
   AI gradient icon that opens the translate page. At the bottom: Settings and the
   avatar. The active item is a `--brand-500` rounded-square pill with a white
   icon.
-- **Context panel:** on Home and Documents it holds the folder tree (local-only)
+- **Context panel:** on Home and Documents it holds the account's folders
   with pastel letter avatars, counts and an "Unsorted" group. On Settings it
   holds the settings sub-nav. It can be collapsed, and the choice is persisted.
 - **Top bar:** a pill search field with a `⌘K` / `Ctrl K` hint that filters
@@ -288,7 +288,7 @@ a URL always reproduces the same view.
   primary "New translation" button.
 - **Quick actions** (image 0, restyled light): a 2×2 grid of white bubble cards.
   Each card has a tinted icon circle, a title and a one-line description.
-  Translate is real. OCR, Images to PDF and PDF Tools carry a `Preview` chip.
+  They open Translate, Images to PDF, OCR and PDF Tools.
 - **Recent documents:** a horizontal row of cards. Each card shows a
   first-page thumbnail (rendered client-side with pdf.js, lazily, and cached),
   a status chip in the corner (like the "Product" tags), the name, and a relative
@@ -434,7 +434,8 @@ progress live in **bottom-right toasts** that persist across routes.
   and the others as thin dark lines.
 - **Completed runs over time:** a smooth area line with a dark pill tooltip
   (the "30" bubble).
-- **Token usage** (**mock**, `Preview` chip): per-step tokens by model.
+- **Token usage:** the last 30 days by step and model, from
+  `GET /users/me/token-usage`. A run's page shows its own.
 - Charts are hand-made SVG. Their scope is too small to justify a chart library.
 
 ### 5.6 Models and settings
@@ -456,17 +457,26 @@ progress live in **bottom-right toasts** that persist across routes.
 - **Account:** username, email, created date, and sign out. The danger zone
   deletes the account after the password is confirmed.
 
-### 5.7 Mocked tools
+### 5.7 Tools
 
-- **OCR:** dropzone, then engine and quality, then a result panel with
-  extracted text and copy/download.
+- **OCR** reads the text of a PDF, a picture or a stored document.
+  - The form takes the language, document type, engine, quality and pages. A
+    dropped file is stored in the documents first; a picture becomes a PDF.
+  - An extraction runs on the server and has its own URL, with live progress,
+    cancel and failure like a run. Its text is shown by page, and can be copied
+    or downloaded as `.txt`. It is kept until the document is deleted.
 - **Images to PDF** (image 9, restyled bubbly):
   - Left: an image list with thumbnails.
   - Center: a canvas with reorder and rotate.
-  - Right: page size, orientation and margin.
+  - Right: page size, orientation and margin. Margins are 5 % or 10 % of the
+    page's width, as on the server.
   - Two stacked CTAs: brand "Create PDF" and gradient "Create & translate".
 - **PDF tools hub:** a card grid (Merge, Split, Compress, Rotate, Reorder,
-  Extract pages). Each card opens a mocked flow.
+  Extract pages). Each card opens a dialog that takes dropped files or stored
+  documents.
+- Images to PDF and the PDF tools store nothing on the server. The result can be
+  downloaded, saved to the documents or translated. Discarding an unused result
+  asks first.
 
 ### 5.8 Auth
 
@@ -529,10 +539,10 @@ for `credential_unavailable`, "Delete some files" for `storage_full`, and so on.
 
 | Designed | API reality | Decision |
 | --- | --- | --- |
-| Folders | None | Local-only, per user, in browser storage |
+| Folders | Flat folders | Built against the API |
 | Owners, collaborators, comments | Single-user | Dropped; the feed uses own runs |
 | Storage quota % | No quota endpoint | §9 |
-| Token usage | Not exposed | Mock |
+| Token usage | By step and model | Built against the API |
 | Text editing | Block endpoints, plain text only | Build against §6.4.1 |
 | Remember me | `remember_me` on sign-in | Built against §6.4.2 |
 | Pause/resume | Cancel only | Cancel only |
@@ -766,11 +776,10 @@ src/
 │   ├── stores/          # session, jobs (toasts)
 │   ├── utils/           # api client, sse parser, formatters, storage helper
 │   └── constants/       # copy, aria labels, error messages
-├── pages/
-│   ├── auth/ dashboard/ documents/ document/ workspace/ run/
-│   ├── translate/ models/ storage/ activity/ settings/ tools/
-│   │   └── <page>/{components,hooks,models,utils}/<Page>.tsx
-└── mocks/               # explicit mock adapters (tools, tokens, folders seed)
+└── pages/
+    ├── auth/ dashboard/ documents/ document/ workspace/ run/
+    ├── translate/ models/ storage/ activity/ settings/ tools/
+    │   └── <page>/{components,hooks,models,utils}/<Page>.tsx
 ```
 
 ---
@@ -980,7 +989,7 @@ Notes:
 
 - [x] Tasks table with live progress and cancel.
 - [x] Pages per day and completed runs charts from `GET /runs`.
-- [x] Token usage mock with a `Preview` chip.
+- [x] Token usage mock with a `Preview` chip (real since round 4).
 
 Notes:
 
@@ -1011,29 +1020,7 @@ Notes:
 
 Notes:
 
-- **Folders** live in `localStorage` per account
-  (`shared/utils/storage/folderStorage.ts`), and other tabs follow through the
-  `storage` event.
-  - Folders are flat, not a tree, until the API has them. "Unsorted" lists the
-    documents that are in no folder.
-  - A document can be moved from its actions menu or its overview. Deleting a
-    folder keeps its documents, and deleting a document removes it from its
-    folder.
-  - `/documents?folder=` filters the list. A folder's documents are read by id,
-    so a folder shows the same documents whatever the list's paging.
-- **Tool mocks** are in `src/mocks/toolsMock.ts`. They only wait and return
-  sample results; files never leave the browser. Every mocked screen shows a
-  Preview chip and says it returns sample results.
-  - The tools hub opens the real translate dialog and links to the three mocks.
-  - OCR has a dropzone, engine and quality. The sample text can be copied or
-    downloaded.
-  - Images to PDF lists images with thumbnails, reorder, rotate and remove, and
-    shows a live page preview. Page setup covers size, orientation and margin.
-    "Create PDF" and "Create & translate" end in a preview notice. Object URLs
-    are revoked when an image is removed or the page closes.
-  - PDF tools has six cards: Merge, Split, Compress, Rotate, Reorder and
-    Extract pages. Each opens a dialog with files, its own setting (page ranges
-    and new order are validated), then a run and a preview notice.
+- Folders and the tool flows were mocks here. Round 4 replaced them.
 - **Glossary** uses the real API: `POST /series` (title, other titles) and
   `POST /glossary-terms` (series, source language, term, kind, translations).
   Zod schemas mirror openapi.yaml's limits.
@@ -1176,6 +1163,19 @@ Notes:
 - [x] **Storage in the rail**, and "Translated pages" in place of the status in
       the documents table. The API adds `File.translated_pages`.
 
+### Feedback round 4 ✅
+
+Every feature with a `Preview` chip is real, across the SDK, API and web app.
+
+- [x] **Folders** belong to the account. They are flat; "Unsorted" lists the
+      documents in none. The folders a browser still had are imported once
+      (`shared/hooks/useImportLocalFolders.ts`, which can be deleted later).
+- [x] **Token usage** by step and model, in Activity and on a run's page. Counting
+      starts with this version, and outlives deleted runs and documents.
+- [x] **OCR** as text extractions (§5.7), also from a document's menu.
+- [x] **Images to PDF** and **PDF tools** (§5.7).
+- [x] `src/mocks/` and all `Preview` chips are gone.
+
 ### Phase 9: ship it (proposed)
 
 On hold: the repositories stay local for now.
@@ -1186,20 +1186,18 @@ can't be released before the SDK.
 - [ ] Web: a GitHub repository, a first push, and a README in place of Vite's.
 - [ ] SDK: merge `feature/text-edits` and release it.
 - [ ] API: install the released SDK instead of `vendor/`, then merge and release.
-      Existing databases need the statements for `runs.error_cause` and
-      `file_contents.thumbnail`.
+      Existing databases need the statements for `runs.error_cause`,
+      `file_contents.thumbnail`, and round 4's folders, token usage and text
+      extractions.
 - [ ] Web: a Docker image whose server also proxies `/v1`, with a strict
       Content-Security-Policy (§5.8), added to the API's Compose file.
 - [ ] Web: CI for lint, types and build, and a check that `api.gen.ts` matches
       the contract.
 
-### Phase 10: real data in place of mocks (proposed)
+### Phase 10: more (proposed)
 
 - [ ] Large scans: page 1's thumbnail and download progress until the PDF is in.
-- [ ] Token usage: the SDK already counts tokens per step; the API has to store
-      and return them.
 - [ ] Glossary: `GET /series` and `GET /glossary-terms`, so entries can be seen.
-- [ ] Folders in the API, so they follow the account and not the browser.
 
 ---
 

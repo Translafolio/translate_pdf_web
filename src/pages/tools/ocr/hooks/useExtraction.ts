@@ -25,6 +25,7 @@ export const useExtraction = (extractionId: string) => {
         queryClient.setQueryData(queryKey, extraction)
         if (isExtractionSettled(extraction)) {
           void queryClient.invalidateQueries({ queryKey: queryKeys.recentExtractions })
+          void queryClient.invalidateQueries({ queryKey: queryKeys.tokenUsage })
         }
       },
       // Reading it again answers 404, which the page explains.
