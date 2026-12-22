@@ -24,7 +24,7 @@ update this file in the same change.
 | Translate a document (all pages or chosen pages) | Real | Build against the API, with live progress |
 | Live run progress (SSE) and run history | Real | Build against the API |
 | LLM credentials and per-step model settings | Real | Build against the API |
-| Glossary: series and terms (write-only) | Real | Build later (Phase 7), forms only |
+| Glossary: series and terms (no delete) | Real | Build later (Phase 7), lists in Phase 10 |
 | OCR only (text extraction) | Real | Build against the API, with live progress |
 | Images to PDF | Real | Build against the API |
 | PDF tools (merge, split, compress…) | Real | Build against the API |
@@ -233,7 +233,7 @@ gets the same tint.
 | `/tools/images-to-pdf` | Images to PDF | 9 |
 | `/tools/pdf` | PDF tools hub | 0 |
 | `/models` | LLM credentials and per-step models (`/settings/models` redirects here) | — |
-| `/settings/glossary` | Add series and terms | — |
+| `/settings/glossary` | See and add series and terms | — |
 | `/settings/account` | Profile, sign out, delete account | — |
 
 Filters, the view mode, the current page and zoom live in **search params**, so
@@ -453,7 +453,9 @@ progress live in **bottom-right toasts** that persist across routes.
     are hinted as needing image-capable models.
 - **Glossary:** an "Add series" form (title and aliases) and an "Add term" form
   (series, source language, term, kind, and translations per target language).
-  The API has no list endpoint, so these are forms only.
+  Above them, "Saved glossary" lists the server's series and the terms of the
+  chosen one, both searchable and paged. Entries are shared by every account
+  and can't be removed. Series fields suggest the registered titles.
 - **Account:** username, email, created date, and sign out. The danger zone
   deletes the account after the password is confirmed.
 
@@ -476,7 +478,7 @@ progress live in **bottom-right toasts** that persist across routes.
   documents.
 - Images to PDF and the PDF tools store nothing on the server. The result can be
   downloaded, saved to the documents or translated. Discarding an unused result
-  asks first.
+  asks first, and so does leaving the page with one.
 
 ### 5.8 Auth
 
@@ -547,7 +549,7 @@ for `credential_unavailable`, "Delete some files" for `storage_full`, and so on.
 | Remember me | `remember_me` on sign-in | Built against §6.4.2 |
 | Pause/resume | Cancel only | Cancel only |
 | Server-side search | None | Client-side filter over loaded pages |
-| Glossary list | Write-only | Forms only |
+| Glossary entries | No delete | Lists and forms; a warning before saving |
 | Rename a file | None | Read-only name |
 
 ### 6.4 Backend requests (for `translate_pdf_api`)
@@ -1024,12 +1026,10 @@ Notes:
 - **Glossary** uses the real API: `POST /series` (title, other titles) and
   `POST /glossary-terms` (series, source language, term, kind, translations).
   Zod schemas mirror openapi.yaml's limits.
-  - The API cannot list or remove entries, so the page warns that entries are
-    shared with everyone.
-  - A "Saved on this device" card records what this browser saved, per
-    account. Its series titles are suggested in the term form, because a series
-    only matches when its title is exact.
-  - Feature request for the API: `GET /series` and `GET /glossary-terms`.
+  - The API cannot remove entries, so the page warns that entries are shared
+    with everyone.
+  - A "Saved on this device" card recorded what this browser saved. Phase 10
+    replaced it with the server's lists.
 - **Fix:** with the React Compiler, react-hook-form's `reset()` dropped the
   memoized input refs. The field then kept its text but submitted empty, and
   the next save failed. Resets now pass `keepFieldsRef: true`. This also
@@ -1142,8 +1142,9 @@ Notes:
   - `openrouter/auto` and `groq/compound` keep their prefix.
   - A control character in `GET /files?q=` answers 422, not 500.
   - The OpenAI model list no longer has `container`, which is a price entry.
-- **Known:** the viewer paints page 1 only when the whole PDF has arrived. A
-  47 MB scan takes 1 s locally, 20 s at 20 Mbit/s and 80 s at 5 Mbit/s.
+- **Known:** the viewer paints only when the whole PDF has arrived. A 47 MB
+  scan takes 1 s locally, 20 s at 20 Mbit/s and 80 s at 5 Mbit/s. Phase 10
+  shows page 1's picture and the progress meanwhile.
 - **Known:** after an update of some pages, Activity counts only those pages,
   and the run's duration includes the time until the update.
 
@@ -1194,10 +1195,22 @@ can't be released before the SDK.
 - [ ] Web: CI for lint, types and build, and a check that `api.gen.ts` matches
       the contract.
 
-### Phase 10: more (proposed)
+### Phase 10: more ✅
 
-- [ ] Large scans: page 1's thumbnail and download progress until the PDF is in.
-- [ ] Glossary: `GET /series` and `GET /glossary-terms`, so entries can be seen.
+- [x] **Large scans.** Until the PDF is in, the viewer shows the server's picture
+      of page 1, on the canvas and in the thumbnails, and "Opening the PDF…
+      5.2 MB of 16.6 MB". The picture stays until pdf.js has drawn the page, and
+      its shape sizes the other sheets, so nothing jumps.
+- [x] **Glossary.** `GET /series` and `GET /glossary-terms` (SDK and API) are
+      searchable and paged by offset. The settings page lists what the server
+      has, and the series fields, also in the translation options, suggest
+      registered titles by any of their names.
+- [x] **Unused results.** Leaving a tool page by a link or Back asks first, and
+      closing the tab asks through the browser. Signing out doesn't ask.
+
+Verified in Chrome: a 17 MB scan at 3 MB/s, 57 terms over two pages, searches by
+alias and by translation, a term saved with a suggested series, both ways of
+leaving a tool page, and the glossary at 390 px.
 
 ---
 
