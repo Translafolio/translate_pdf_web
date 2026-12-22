@@ -57,7 +57,6 @@ const TranslateCard = ({ stored }: { stored: PdfFile | null }) => {
       <SettingsNotice settings={settings} />
       <TranslateForm id={formId} stored={stored} upload={stored ? null : upload} onSubmitted={showProgress} />
       <footer className={styles.actions}>
-        <Button onClick={leave}>{TRANSLATE_LABELS.cancel}</Button>
         <Button
           type="submit"
           form={formId}
@@ -68,6 +67,7 @@ const TranslateCard = ({ stored }: { stored: PdfFile | null }) => {
         >
           {TRANSLATE_LABELS.submit}
         </Button>
+        <Button onClick={leave}>{TRANSLATE_LABELS.cancel}</Button>
       </footer>
     </Card>
   )
