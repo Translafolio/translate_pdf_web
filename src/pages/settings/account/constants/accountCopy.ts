@@ -9,6 +9,21 @@ export const ACCOUNT_COPY = {
   retry: 'Try again',
   signOut: 'Sign out',
   signOutText: 'Sign out of this browser. Other devices stay signed in.',
+  security: 'Security',
+  passwordText: 'Changing your password signs out your other devices.',
+  passwordButton: 'Change password',
+  passwordTitle: 'Change your password',
+  passwordDialogText: 'Your other devices are signed out. This one stays signed in.',
+  currentPassword: 'Current password',
+  newPassword: 'New password',
+  newPasswordHint: 'At least 12 characters.',
+  confirmPassword: 'New password again',
+  passwordConfirm: 'Change password',
+  passwordFailed: "Couldn't change the password",
+  passwordChanged: 'Password changed. Your other devices are signed out.',
+  everywhereText: 'Lost a device, or used a shared one? Sign out of all of them, this one included.',
+  everywhereButton: 'Sign out everywhere',
+  everywhereFailed: "Couldn't sign out everywhere",
   danger: 'Danger zone',
   deleteText:
     'Delete the account with its credentials, model settings, files, translations and cache.',
@@ -21,7 +36,8 @@ export const ACCOUNT_COPY = {
   failed: "Couldn't delete the account",
 } as const
 
-export const DELETE_ACCOUNT_ERRORS = {
+export const PASSWORD_ERRORS = {
+  wrongPassword: "That isn't your current password.",
   passwordRequired: 'Enter your password.',
   passwordTooLong: 'Use at most 128 characters.',
 } as const

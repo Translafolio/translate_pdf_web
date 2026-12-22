@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { newPasswordSchema, PASSWORDS_DIFFER } from '../../../shared/models/passwordRules'
 
 /** Mirrors the API's `Login` and `SignUp` rules (openapi.yaml), with readable messages. */
 
@@ -12,7 +13,6 @@ export type SignInFormValues = z.infer<typeof SignInFormSchema>
 
 const USERNAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const NOT_ONLY_SPACES = /\S/
 
 export const SignUpFormSchema = z
   .object({
@@ -28,15 +28,11 @@ export const SignUpFormSchema = z
       .min(5, 'Enter your email.')
       .max(254, 'Use at most 254 characters.')
       .regex(EMAIL_PATTERN, 'Enter an email like name@example.com.'),
-    password: z
-      .string()
-      .min(12, 'Use at least 12 characters.')
-      .max(128, 'Use at most 128 characters.')
-      .regex(NOT_ONLY_SPACES, "A password can't be only spaces."),
+    password: newPasswordSchema,
     confirmPassword: z.string(),
   })
   .refine((values) => values.password === values.confirmPassword, {
-    message: "The passwords don't match.",
+    message: PASSWORDS_DIFFER,
     path: ['confirmPassword'],
   })
 
