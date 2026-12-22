@@ -1,8 +1,5 @@
 .page {
   container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
 }
 
 .layout {
@@ -14,60 +11,33 @@
 
 @container (min-width: 900px) {
   .layout {
-    grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr);
+    grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
   }
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface-card);
-  box-shadow: var(--shadow-sm), var(--highlight-inset);
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
 }
 
-.muted {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.file {
+.form,
+.fields {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-panel);
+  flex-direction: column;
+  gap: var(--space-5);
 }
 
-.file > svg {
-  color: var(--color-primary);
+.fields[inert] {
+  opacity: 0.6;
 }
 
-.fileName {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-weight: var(--weight-medium);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.resultHeader {
+.group {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.resultHeader h2 {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .actions {
@@ -76,20 +46,102 @@
   gap: var(--space-2);
 }
 
-.text {
-  max-height: 480px;
-  margin: 0;
-  padding: var(--space-4);
-  overflow: auto;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-panel);
-  font: inherit;
+.muted {
+  color: var(--color-text-muted);
   font-size: var(--text-sm);
-  line-height: 1.6;
-  white-space: pre-wrap;
 }
 
-.text:focus-visible {
-  outline: none;
+/* Between submitting and the extraction's page */
+.startProgress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.startLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--color-text-strong);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-canvas);
+}
+
+.trackFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transition: width var(--dur-base) var(--ease-out);
+}
+
+/* Recent extractions */
+.recentList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recentRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-xs), var(--highlight-inset);
+  transition: box-shadow var(--dur-base) var(--ease-out);
+}
+
+.recentRow:hover {
+  box-shadow: var(--shadow-md), var(--highlight-inset);
+}
+
+.recentRow:focus-within {
   box-shadow: var(--focus-ring);
+}
+
+.recentText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.recentLink {
+  overflow: hidden;
+  color: var(--color-text-strong);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recentLink:focus-visible {
+  box-shadow: none;
+}
+
+/* The whole row opens the extraction. */
+.recentLink::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  content: '';
+}
+
+@media (max-width: 767px) {
+  .card {
+    padding: var(--space-4);
+  }
 }

@@ -31,6 +31,12 @@ export const validateTranslateSearch = (search: Record<string, unknown>): Transl
   file: nonEmptyString(search.file),
 })
 
+/** `file` is a document of the account to read; without it the page asks for one. */
+export type OcrSearch = { file?: string }
+export const validateOcrSearch = (search: Record<string, unknown>): OcrSearch => ({
+  file: nonEmptyString(search.file),
+})
+
 const DASHBOARD_PERIODS = ['week', 'month'] as const
 export type DashboardPeriod = (typeof DASHBOARD_PERIODS)[number]
 

@@ -12,21 +12,6 @@ const wait = (milliseconds: number, signal?: AbortSignal) =>
     })
   })
 
-const SAMPLE_TEXT = `Sample extracted text
-
-This is what the OCR tool will return once the server offers it: the text of
-each page, in reading order, ready to copy or download.
-
-Page 1
-Delivery notice — Order 2026-118
-Ana ordered 12 blue notebooks. The total price is 36 euros.`
-
-/** Pretends to read the text of a file. */
-export const extractTextMock = async (file: File, signal?: AbortSignal) => {
-  await wait(1400, signal)
-  return `${SAMPLE_TEXT}\n\n(Source: ${file.name})`
-}
-
 /** Pretends to run a PDF tool. */
 export const runPdfToolMock = async (signal?: AbortSignal) => {
   await wait(1600, signal)

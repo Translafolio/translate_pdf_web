@@ -104,6 +104,22 @@
   flex-shrink: 0;
 }
 
+/* Narrow screens: the action goes under the text instead of squeezing it. */
+@media (max-width: 520px) {
+  .alert {
+    flex-wrap: wrap;
+  }
+
+  .alertBody {
+    flex-basis: calc(100% - 18px - var(--space-3));
+  }
+
+  .alertAction:not(:empty) {
+    flex-basis: 100%;
+    padding-inline-start: calc(18px + var(--space-3));
+  }
+}
+
 .alert.info { background: var(--info-bg); color: var(--info-fg); }
 .alert.success { background: var(--success-bg); color: var(--success-fg); }
 .alert.warning { background: var(--warning-bg); color: var(--warning-fg); }

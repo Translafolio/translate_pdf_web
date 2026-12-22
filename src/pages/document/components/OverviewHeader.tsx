@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Languages } from 'lucide-react'
+import { Languages, ScanText } from 'lucide-react'
 import DocumentActionsMenu from '../../../shared/components/documents/DocumentActionsMenu'
 import DocumentStatusChip from '../../../shared/components/documents/DocumentStatusChip'
 import { buttonClasses } from '../../../shared/components/ui/buttonClasses'
@@ -59,6 +59,10 @@ const OverviewHeader = ({
             <Link to="/translate" search={{ file: file.id }} className={buttonClasses()}>
               <Languages aria-hidden="true" size={18} />
               {OVERVIEW_COPY.translate}
+            </Link>
+            <Link to="/tools/ocr" search={{ file: file.id }} className={buttonClasses()}>
+              <ScanText aria-hidden="true" size={18} />
+              {OVERVIEW_COPY.extractText}
             </Link>
             <DocumentActionsMenu
               file={file}

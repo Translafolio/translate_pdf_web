@@ -16,6 +16,7 @@ export const DOCUMENT_LABELS = {
   actionsFor: (name: string) => `Actions for ${name}`,
   open: 'Open',
   translate: 'Translate',
+  extractText: 'Extract text',
   downloadOriginal: 'Download original',
   downloadTranslation: 'Download translation',
   delete: 'Delete',
@@ -27,7 +28,7 @@ export const DOCUMENT_LABELS = {
 export const DELETE_LABELS = {
   title: 'Delete this document?',
   description: (name: string) =>
-    `“${name}” and its translations will be removed from your account. This can't be undone.`,
+    `“${name}”, its translations and its extracted text will be removed from your account. This can't be undone.`,
   confirm: 'Delete document',
   cancel: 'Keep it',
   failed: "Couldn't delete the document",

@@ -18,6 +18,7 @@ import {
   validateStorageSearch,
   validateDashboardSearch,
   validateDocumentsSearch,
+  validateOcrSearch,
   validateWorkspaceSearch,
   validateSignInSearch,
   validateTranslateSearch,
@@ -111,7 +112,13 @@ const storageRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/storage/StoragePage')),
 })
 const toolsRoute = appChild('/tools', () => import('../pages/tools/ToolsPage'))
-const ocrRoute = appChild('/tools/ocr', () => import('../pages/tools/ocr/OcrPage'))
+const ocrRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/tools/ocr',
+  validateSearch: validateOcrSearch,
+  component: lazyRouteComponent(() => import('../pages/tools/ocr/OcrPage')),
+})
+const extractionRoute = appChild('/tools/ocr/$extractionId', () => import('../pages/tools/ocr/ExtractionPage'))
 const imagesToPdfRoute = appChild('/tools/images-to-pdf', () => import('../pages/tools/images-to-pdf/ImagesToPdfPage'))
 const pdfToolsRoute = appChild('/tools/pdf', () => import('../pages/tools/pdf/PdfToolsPage'))
 const modelsRoute = appChild('/models', () => import('../pages/models/ModelsPage'))
@@ -160,6 +167,7 @@ const routeTree = rootRoute.addChildren([
     storageRoute,
     toolsRoute,
     ocrRoute,
+    extractionRoute,
     imagesToPdfRoute,
     pdfToolsRoute,
     modelsRoute,

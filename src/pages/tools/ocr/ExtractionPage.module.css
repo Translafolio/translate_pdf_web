@@ -1,0 +1,222 @@
+.page {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Header */
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.breadcrumb li:not(:last-child)::after {
+  content: '/';
+  margin-inline-start: var(--space-1);
+  color: var(--ink-300);
+}
+
+.breadcrumb a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--color-link);
+  text-decoration: underline;
+}
+
+.breadcrumbName {
+  display: inline-block;
+  max-width: 32ch;
+  overflow: hidden;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+}
+
+.title {
+  min-width: 0;
+  font-size: var(--text-2xl);
+  overflow-wrap: anywhere;
+}
+
+.titleActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+@media (max-width: 767px) {
+  .title {
+    font-size: var(--text-xl);
+  }
+
+  .titleActions {
+    margin-inline-start: 0;
+  }
+}
+
+/* Failure: up to three ways on, so they get their own row. */
+.failure {
+  align-items: flex-start;
+}
+
+.failureActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+
+/* Details beside the progress or the text */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+/* In one column, what is happening comes before the details. */
+.progress {
+  order: -1;
+}
+
+@container (min-width: 900px) {
+  .layout {
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+
+  .progress {
+    order: 0;
+  }
+}
+
+.properties {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.properties dt {
+  color: var(--color-text-muted);
+}
+
+.properties dd {
+  margin: 0;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+/* The text, page by page */
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* Copy and download stay in reach along a long text. */
+.textHeader {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  background: var(--color-surface-canvas);
+}
+
+.textHeader h2 {
+  font-size: var(--text-lg);
+}
+
+.textActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Pages off the screen cost no layout, so 1,500 of them stay smooth. */
+.textPage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-xs), var(--highlight-inset);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
+.textPageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 32px;
+}
+
+.textPageHeader h3 {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.textBody {
+  max-width: 80ch;
+  color: var(--color-text-strong);
+  font-size: var(--text-base);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  text-wrap: wrap;
+  unicode-bidi: plaintext;
+  white-space: pre-wrap;
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@media (max-width: 767px) {
+  /* The page scrolls here, under the top bar. */
+  .textHeader {
+    top: 64px;
+  }
+
+  .textPage {
+    padding: var(--space-4);
+  }
+}

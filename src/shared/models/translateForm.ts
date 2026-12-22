@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { TRANSLATE_ERRORS } from '../constants/translateLabels'
-import { isPdf } from '../utils/isPdf'
+import { isPdf } from '../utils/pdf/isPdf'
 import { checkPageSelection, pageSelectionShape } from './pageSelection'
 
 const SERIES_MAX_LENGTH = 255

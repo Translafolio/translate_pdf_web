@@ -16,7 +16,7 @@ export const fetchFile = async (path: string, signal?: AbortSignal): Promise<Blo
   return response.blob()
 }
 
-/** Saves a blob through a temporary object URL, then revokes the URL (PLAN.md §7.3). */
+/** Saves a file through a temporary object URL, revoked once the download has started (PLAN.md §7.3). */
 export const saveBlob = (blob: Blob, fileName: string) => {
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')

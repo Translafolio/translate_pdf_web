@@ -21,6 +21,7 @@ export const OVERVIEW_COPY = {
   preview: 'Preview',
   openViewer: 'Open viewer',
   translate: 'Translate',
+  extractText: 'Extract text',
   runs: 'Runs',
   runsEmpty: 'Not translated yet',
   runsEmptyText: 'Translate this document to see its runs here.',

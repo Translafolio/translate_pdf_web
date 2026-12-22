@@ -1,32 +1,25 @@
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { JOB_LABELS } from '../constants/jobLabels'
-import type { PdfFile, ProblemCode, Run, RunOptions } from '../models/api'
+import type { PdfFile, Run, RunOptions } from '../models/api'
 import type { Job, JobFailure, JobSource, StoredFileRef } from '../models/jobs'
 import { useJobs } from '../stores/useJobs'
 import { apiClient, unwrap } from '../utils/api/apiClient'
 import { isApiError } from '../utils/api/ApiError'
 import { downloadPdf, translatedFileName } from '../utils/api/downloadPdf'
 import { errorMessage } from '../utils/api/errorMessage'
+import { isSettingsProblem } from '../utils/api/isSettingsProblem'
 import { queryKeys } from '../utils/api/queryKeys'
 import { isAbortError } from '../utils/api/sendWithProgress'
 import { uploadPdf } from '../utils/api/uploadPdf'
 import { shortLanguage } from '../utils/runs/documentStatus'
 import { isRunSettled } from '../utils/runs/runEvents'
 
-/** Errors whose fix is in the model settings, so the toast links there. */
-const SETTINGS_PROBLEMS = new Set<ProblemCode>([
-  'llm_settings_required',
-  'unknown_credential',
-  'endpoint_not_allowed',
-  'api_key_required',
-])
-
 /** Uploads under way, by job id, so Cancel can stop them. */
 const uploads = new Map<string, AbortController>()
 
 const failureFor = (error: unknown): JobFailure => ({
   message: errorMessage(error),
-  needsSettings: isApiError(error) && error.code !== null && SETTINGS_PROBLEMS.has(error.code),
+  needsSettings: isSettingsProblem(error),
 })
 
 const jobs = () => useJobs.getState()

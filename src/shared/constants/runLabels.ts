@@ -53,8 +53,8 @@ export const RUN_ERROR_HELP: Record<RunError, RunErrorHelp> = {
     needsSettings: true,
   },
   rendering_failed: { message: 'Building the translated PDF failed. Try again.', needsSettings: false },
-  timed_out: { message: 'The translation took too long. Try fewer pages at a time.', needsSettings: false },
-  worker_lost: { message: 'The server stopped during the translation. Try again.', needsSettings: false },
+  timed_out: { message: 'It took too long. Try fewer pages at a time.', needsSettings: false },
+  worker_lost: { message: 'The server stopped before it finished. Try again.', needsSettings: false },
   internal_error: { message: 'Something went wrong on the server. Try again.', needsSettings: false },
 }
 

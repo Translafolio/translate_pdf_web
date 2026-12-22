@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import { Download, FileDown, FileText, FolderInput, Languages, MoreHorizontal, Trash2 } from 'lucide-react'
+import { Download, FileDown, FileText, FolderInput, Languages, MoreHorizontal, ScanText, Trash2 } from 'lucide-react'
 import { DOCUMENT_LABELS } from '../../constants/documentLabels'
 import { FOLDER_LABELS } from '../../constants/folderLabels'
 import type { PdfFile, Run } from '../../models/api'
@@ -16,7 +16,7 @@ export type DocumentActionsMenuProps = {
   onDelete: (file: PdfFile) => void
 }
 
-/** Open, Translate, downloads and Delete for one file (PLAN.md §5.1). */
+/** Open, Translate, Extract text, downloads and Delete for one file (PLAN.md §5.1). */
 const DocumentActionsMenu = ({
   file,
   run,
@@ -39,6 +39,12 @@ const DocumentActionsMenu = ({
       label: DOCUMENT_LABELS.translate,
       icon: <Languages />,
       onSelect: () => navigate({ to: '/translate', search: { file: file.id } }),
+    },
+    {
+      id: 'extract-text',
+      label: DOCUMENT_LABELS.extractText,
+      icon: <ScanText />,
+      onSelect: () => navigate({ to: '/tools/ocr', search: { file: file.id } }),
     },
     {
       id: 'move',

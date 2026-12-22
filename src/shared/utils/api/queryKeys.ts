@@ -36,4 +36,10 @@ export const queryKeys = {
   thumbnail: (fileId: string) => ['thumbnail', fileId] as const,
   /** Series and terms saved from this browser; the API has no list for them. */
   savedGlossary: (userId: string) => ['glossary', 'saved', userId] as const,
+  /** Under `files`, because deleting a document deletes its extractions. */
+  recentExtractions: ['files', 'extractions', 'recent'] as const,
+  extraction: (extractionId: string) => ['files', 'extractions', 'detail', extractionId] as const,
+  /** Text that was read never changes, so it stays out of reach of the `files` refreshes. */
+  extractedPages: (extractionId: string) => ['extracted-text', extractionId, 'pages'] as const,
+  extractedText: (extractionId: string) => ['extracted-text', extractionId, 'all'] as const,
 }
