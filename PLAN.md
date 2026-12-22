@@ -227,11 +227,14 @@ gets the same tint.
 | `/documents` | All documents, filterable by `?folder=&status=&q=` | 1, 2 |
 | `/documents/:fileId` | Document overview (Notion-style page) | 3, 4 |
 | `/documents/:fileId/view` | PDF workspace: viewer, translate bar, run panel | 6, 7, 8 |
+| `/documents/:fileId/runs/:runId` | One run: steps, options, models, times and history | — |
+| `/translate` | Translate form, for a new PDF or for `?file=` | — |
+| `/storage` | Quota, totals and the size of each document | — |
 | `/activity` | Runs and tasks, charts, usage (advanced view) | 10 |
 | `/tools/ocr` | OCR (**mock**) | 0 |
 | `/tools/images-to-pdf` | Images to PDF (**mock**) | 9 |
 | `/tools/pdf` | PDF tools hub (**mock**) | 0 |
-| `/settings/models` | LLM credentials and per-step models | — |
+| `/models` | LLM credentials and per-step models (`/settings/models` redirects here) | — |
 | `/settings/glossary` | Add series and terms | — |
 | `/settings/account` | Profile, sign out, delete account | — |
 
@@ -256,8 +259,8 @@ a URL always reproduces the same view.
 ```
 
 - **Rail**, top to bottom: logo, collapse-panel toggle, Home, Documents,
-  Activity, Tools, then a **✦ Translate** button with the soft AI gradient icon
-  that opens the translate dialog from anywhere. At the bottom: Settings and the
+  Storage, Activity, Models, Tools, then a **✦ Translate** link with the soft
+  AI gradient icon that opens the translate page. At the bottom: Settings and the
   avatar. The active item is a `--brand-500` rounded-square pill with a white
   icon.
 - **Context panel:** on Home and Documents it holds the folder tree (local-only)
@@ -293,7 +296,7 @@ a URL always reproduces the same view.
   a status chip in the corner (like the "Product" tags), the name, and a relative
   time.
 - **All documents table:** columns are Name, Pages, Size, Uploaded, Last run,
-  Status and a row menu (Open, Translate, Download original, Download
+  Translated pages ("3 of 40") and a row menu (Open, Translate, Download original, Download
   translation, Delete). The mockup's Owner and Collaborators columns are dropped
   because the API is single-user.
 - **Aside:**
@@ -308,7 +311,7 @@ a URL always reproduces the same view.
     dropzone.
   - Error: an inline alert with a "Try again" button.
 
-### 5.2 Translate dialog and the upload toaster (the core flow)
+### 5.2 Translate page and the upload toaster (the core flow)
 
 The user must be able to submit a file and move on. Upload and translation
 progress live in **bottom-right toasts** that persist across routes.
@@ -316,7 +319,7 @@ progress live in **bottom-right toasts** that persist across routes.
 1. **Entry points:** the ✦ rail button, "New translation", the Translate quick
    action, dropping a PDF anywhere on the dashboard or documents page, and the
    row menu of an existing file (which skips the upload).
-2. **Dialog** (radius `--radius-lg`, pops in):
+2. **Page** (`/translate`, one card):
    - Dropzone or chosen-file summary.
    - **Language pair:** `[Source ▾] ⇄ [Target ▾]`, from `GET /languages`,
      cached for a long time. The last pair used is remembered.
@@ -326,8 +329,9 @@ progress live in **bottom-right toasts** that persist across routes.
      series (for the glossary), "Don't reuse cached results" (`no_cache`), and a
      per-run model override.
    - If no LLM settings are saved, show an inline callout that links to
-     `/settings/models` before submitting (`llm_settings_required`).
-3. **Submit:** the dialog closes immediately and a toast appears:
+     `/models` before submitting (`llm_settings_required`).
+3. **Submit:** the page gives way to the document, or to the documents list for
+   an upload, and a toast appears:
    - Uploading `n%` (XHR, for upload progress).
    - Queued.
    - **OCR** `12/40` → **Translating** `12/40` → **Rendering** `12/40`, as a
@@ -401,9 +405,14 @@ progress live in **bottom-right toasts** that persist across routes.
 
 - **Translate popover** (image 8): a `[English ▾] → [Korean ▾]` row, then two
   big menu rows: "Translate entire document" and "Translate current page"
-  (`pages: [n]`), and a "More options…" link that opens the full dialog.
+  (`pages: [n]`), and a "More options…" link that opens the translate page.
 - **Thumbnails:** white rounded thumbnails; the selected one gets a 2px
-  `--brand-500` ring and a page-number pill. Virtualize the list.
+  `--brand-500` ring and a page-number pill. Virtualize the list. When the run
+  shown translated only some pages, those get a green ring and a check, and the
+  others are dimmed.
+- **Runs of some pages:** the canvas shows only the translated pages, under a
+  "Translated pages 3 of 40" bar whose switch brings the others back (`?all`).
+  Choosing a hidden page turns it on. The Original view always shows every page.
 - **Canvas:** pages render lazily with pdf.js on `--surface-canvas`. Each page
   is a white sheet with `--radius-md` and `--shadow-md`.
   - **Split** view shows original and translation side by side with synced
@@ -430,9 +439,9 @@ progress live in **bottom-right toasts** that persist across routes.
 - **Token usage** (**mock**, `Preview` chip): per-step tokens by model.
 - Charts are hand-made SVG. Their scope is too small to justify a chart library.
 
-### 5.6 Settings
+### 5.6 Models and settings
 
-- **Models:**
+- **Models** (`/models`, its own step in the rail):
   - **Credential cards:** a provider letter avatar, name, base URL, and
     `•••• last4`, with Edit and Delete. Deleting is blocked by
     `credential_in_use`, which gets an explanation.
@@ -661,6 +670,8 @@ caps, older files show no status and searches miss them.
   `none`, repeated for several. The documents page sends `q` and `status`, and
   chips read `latest_run`; the library read, the run index and both caps are
   gone.
+- **Added in round 3:** `translated_pages`, how many pages of the file at least
+  one completed run translated.
 
 #### 6.4.4 Storage usage and quota
 
@@ -758,8 +769,8 @@ src/
 │   ├── utils/           # api client, sse parser, formatters, storage helper
 │   └── constants/       # copy, aria labels, error messages
 ├── pages/
-│   ├── auth/ dashboard/ documents/ document/ workspace/
-│   ├── activity/ settings/ tools/
+│   ├── auth/ dashboard/ documents/ document/ workspace/ run/
+│   ├── translate/ models/ storage/ activity/ settings/ tools/
 │   │   └── <page>/{components,hooks,models,utils}/<Page>.tsx
 └── mocks/               # explicit mock adapters (tools, tokens, folders seed)
 ```
@@ -1151,7 +1162,25 @@ Notes:
 - **Known:** after an update of some pages, Activity counts only those pages,
   and the run's duration includes the time until the update.
 
+### After v1: feedback round 3 ✅
+
+- [x] **Retry with the same settings.** A failed or canceled run can be retried
+      from the document, the workspace, Activity and its own page, with the
+      options and models it had. When the models were the cause, "Retry with my
+      current models" uses the saved ones instead.
+- [x] **Run details** (`/documents/:fileId/runs/:runId`): steps with pages, cache
+      and time, options, models, times, failure and history, linked from every
+      list of runs.
+- [x] **Models in the main navigation**, out of Settings.
+- [x] **Translate form as a page** (`/translate`), in place of the dialog.
+- [x] **Runs of some pages** show only those pages, with a switch for the rest,
+      and stand out in the thumbnails (§5.4).
+- [x] **Storage in the rail**, and "Translated pages" in place of the status in
+      the documents table. The API adds `File.translated_pages`.
+
 ### Phase 9: ship it (proposed)
+
+On hold: the repositories stay local for now.
 
 The three parts are finished only on one machine. The order matters: the API
 can't be released before the SDK.
