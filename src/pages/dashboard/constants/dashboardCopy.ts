@@ -36,7 +36,7 @@ export const DEFAULT_PERIOD: DashboardPeriod = 'week'
 
 export const QUICK_ACTIONS = {
   translate: { title: 'Translate document', description: 'Translate PDFs and scanned documents.' },
-  imagesToPdf: { title: 'Images to PDF', description: 'Import, enhance and combine images.' },
+  imagesToPdf: { title: 'Images to PDF', description: 'Import, arrange and combine images.' },
   ocr: { title: 'OCR', description: 'Extract text from scanned documents.' },
   pdfTools: { title: 'PDF tools', description: 'Merge, split, compress and transform.' },
 } as const
