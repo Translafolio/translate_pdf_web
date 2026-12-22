@@ -1,9 +1,11 @@
-import type { Run, RunEvent, RunStep, RunStepName } from '../../models/api'
+import type { Run, RunEvent, RunStatus, RunStep, RunStepName } from '../../models/api'
 
-const SETTLED_STATUSES = new Set<Run['status']>(['completed', 'failed', 'canceled'])
+const SETTLED_STATUSES = new Set<RunStatus>(['completed', 'failed', 'canceled'])
+
+export const isSettledStatus = (status: RunStatus) => SETTLED_STATUSES.has(status)
 
 /** Finished, and not rendering edited pages again either. */
-export const isRunSettled = (run: Run) => SETTLED_STATUSES.has(run.status) && !run.rendering
+export const isRunSettled = (run: Run) => isSettledStatus(run.status) && !run.rendering
 
 const pendingStep = (name: RunStepName): RunStep => ({
   name,
