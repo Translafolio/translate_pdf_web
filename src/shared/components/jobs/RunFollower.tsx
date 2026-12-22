@@ -27,7 +27,7 @@ const RunFollower = ({ jobId, run }: RunFollowerProps) => {
         onRun: (next) => {
           const previous = useJobs.getState().jobs.find((job) => job.id === jobId)?.run
           useJobs.getState().setRun(jobId, next)
-          // The stream replays every event; lists change only when the status does.
+          // Progress comes from the stream; lists change only when the status does.
           if (previous?.status !== next.status) {
             void queryClient.invalidateQueries({ queryKey: queryKeys.runs })
             void queryClient.invalidateQueries({ queryKey: queryKeys.files })

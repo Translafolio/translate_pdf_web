@@ -12,7 +12,7 @@ const POLL_INTERVAL_MS = 3_000
  * missed ones mean the connection died without closing (a proxy can do that).
  */
 const STREAM_IDLE_MS = 45_000
-/** Batches progress so a replay of many events doesn't re-render per event. */
+/** Batches states so a replay of many events doesn't re-render per event. */
 const EMIT_INTERVAL_MS = 120
 
 export type FollowRunOptions = {
@@ -52,16 +52,27 @@ export const followRun = ({ initial, onRun, onGone, onEnd }: FollowRunOptions): 
   let lastSequence = 0
   let emitTimer = 0
 
-  const flush = () => {
+  const emitNow = (next: Run) => {
     window.clearTimeout(emitTimer)
     emitTimer = 0
+    state = next
     if (!signal.aborted) onRun(state)
   }
 
-  const emit = (next: Run, urgent: boolean) => {
+  /**
+   * The replay of a run rendered again passes through states that are over:
+   * its first translation, and the end of each earlier render. An end only
+   * counts once the server closes the stream, which it does right after it.
+   */
+  const isPassing = (run: Run) => isRunSettled(run) || (initial.rendering && !run.rendering)
+
+  const emitSoon = (next: Run) => {
     state = next
-    if (urgent) flush()
-    else if (!emitTimer) emitTimer = window.setTimeout(flush, EMIT_INTERVAL_MS)
+    if (emitTimer) return
+    emitTimer = window.setTimeout(() => {
+      emitTimer = 0
+      if (!isPassing(state)) emitNow(state)
+    }, EMIT_INTERVAL_MS)
   }
 
   /** The finished run as the API has it: events don't say why a provider refused. */
@@ -78,7 +89,7 @@ export const followRun = ({ initial, onRun, onGone, onEnd }: FollowRunOptions): 
     while (!signal.aborted) {
       try {
         const run = await unwrap(apiClient.GET('/runs/{run_id}', { params: { path: { run_id: initial.id } }, signal }))
-        emit(run, true)
+        emitNow(run)
         if (isRunSettled(run)) return
       } catch (error) {
         if (signal.aborted || (isApiError(error) && error.status === 401)) return
@@ -132,12 +143,11 @@ export const followRun = ({ initial, onRun, onGone, onEnd }: FollowRunOptions): 
     for await (const message of readServerSentEvents(response.body, onActivity)) {
       const event = JSON.parse(message.data) as RunEvent
       lastSequence = event.sequence
-      const next = applyRunEvent(state, event)
-      emit(next, next.status !== state.status || next.rendering !== state.rendering || isRunSettled(next))
+      emitSoon(applyRunEvent(state, event))
     }
-    if (isRunSettled(state)) state = await readFinished()
-    flush()
-    return !isRunSettled(state)
+    if (!isRunSettled(state)) return true
+    emitNow(await readFinished())
+    return false
   }
 
   const run = async () => {
@@ -161,7 +171,6 @@ export const followRun = ({ initial, onRun, onGone, onEnd }: FollowRunOptions): 
   }
 
   void run().then(() => {
-    flush()
     if (!signal.aborted) onEnd()
   })
   return () => {
