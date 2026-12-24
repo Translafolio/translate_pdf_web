@@ -12,12 +12,12 @@ image and GitHub release on every merge into `main`.
 - After a stable release, `release/vX.Y.Z` keeps the released commit and `main` is
   merged back into `develop`.
 
-## Rulesets (not applied yet)
+## Rulesets
 
-`translate_pdf_web` is private on the free Translafolio plan, and GitHub refuses rulesets
-there ("Upgrade to GitHub Pro or make this repository public"). The references are
-public. The rulesets are saved in `.github/rulesets/` as they are in `translate_pdf`,
-so they can be applied the moment the repository is public or the plan is upgraded:
+The rulesets are saved in `.github/rulesets/`, as they are in `translate_pdf`, and applied
+to this repository, which is public. To apply them again after a change, replace the
+ruleset of the same name (`gh api repos/Translafolio/translate_pdf_web/rulesets` lists
+their ids):
 
 ```bash
 for file in .github/rulesets/*.json; do
@@ -38,6 +38,24 @@ The two references differ: `translate_pdf` requires the checks `branch-flow` and
 `translate_pdf_api` lists no required checks and allows all three merge methods. The
 stricter `translate_pdf` form is used here. Repository settings are the same in all
 three: workflow permissions default to read, and Actions cannot approve pull requests.
+
+## Actions policy
+
+The files in `.github/actions-policy/` are what the repository's Actions settings are set
+to. Only actions that GitHub owns and the five third-party actions the workflows use may
+run, and every action must be pinned by commit SHA, as the workflows already do. Local
+actions (`./.github/actions/*`) are always allowed. The token of a workflow is read-only
+by default, and Actions cannot approve pull requests.
+
+```bash
+repo=Translafolio/translate_pdf_web
+gh api --method PUT repos/$repo/actions/permissions --input .github/actions-policy/permissions.json
+gh api --method PUT repos/$repo/actions/permissions/selected-actions --input .github/actions-policy/selected-actions.json
+gh api --method PUT repos/$repo/actions/permissions/workflow --input .github/actions-policy/workflow-permissions.json
+```
+
+A new third-party action needs its pattern in `selected-actions.json` and in the settings
+before a workflow can use it. Dependabot raises version bumps of the pinned actions.
 
 ## Workflows
 
