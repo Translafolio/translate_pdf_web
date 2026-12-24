@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: "bun"
+    directory: "/"
+    target-branch: "develop"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "develop"
+    schedule:
+      interval: "weekly"
+
+  # The Bun base images of the web app's own Dockerfile.
+  - package-ecosystem: "docker"
+    directory: "/"
+    target-branch: "develop"
+    schedule:
+      interval: "weekly"
+
+  # The Gitleaks image of the secret scan.
+  - package-ecosystem: "docker"
+    directory: "/.github/actions/checks/gitleaks"
+    target-branch: "develop"
+    schedule:
+      interval: "weekly"

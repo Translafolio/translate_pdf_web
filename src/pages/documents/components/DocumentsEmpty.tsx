@@ -33,9 +33,7 @@ const DocumentsEmpty = ({ reason, onShowAll, onClearFilters, onFile }: Documents
         <Dropzone
           title={DOCUMENTS_COPY.emptyDropTitle}
           accept="application/pdf,.pdf"
-          onFiles={([file]) => {
-            if (file) onFile(file)
-          }}
+          onFiles={([file]) => onFile(file)}
         />
       </Card>
     )

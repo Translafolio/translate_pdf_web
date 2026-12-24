@@ -43,7 +43,7 @@ const DashboardLibrary = ({ files, isPending, error, onRetry }: DashboardLibrary
       </Panel>
     )
   }
-  if (error || !files) {
+  if (error) {
     return (
       <InlineAlert
         tone="danger"
@@ -54,23 +54,22 @@ const DashboardLibrary = ({ files, isPending, error, onRetry }: DashboardLibrary
       </InlineAlert>
     )
   }
-  if (files.length === 0) {
+  const loaded = files as PdfFile[]
+  if (loaded.length === 0) {
     return (
       <Card>
         <EmptyState icon={<Sparkles />} title={DASHBOARD_COPY.emptyTitle} description={DASHBOARD_COPY.emptyText} />
         <Dropzone
           title={DASHBOARD_COPY.emptyDrop}
           accept="application/pdf,.pdf"
-          onFiles={([file]) => {
-            if (file) translatePdf(file)
-          }}
+          onFiles={([file]) => translatePdf(file)}
         />
       </Card>
     )
   }
   return (
     <>
-      <RecentDocuments files={files.slice(0, RECENT_COUNT)} />
+      <RecentDocuments files={loaded.slice(0, RECENT_COUNT)} />
       <Panel
         title={DASHBOARD_COPY.allDocuments}
         actions={
@@ -80,7 +79,7 @@ const DashboardLibrary = ({ files, isPending, error, onRetry }: DashboardLibrary
         }
       >
         <DocumentTable
-          files={files.slice(0, TABLE_COUNT)}
+          files={loaded.slice(0, TABLE_COUNT)}
           caption={DASHBOARD_COPY.allDocuments}
           variant="compact"
         />

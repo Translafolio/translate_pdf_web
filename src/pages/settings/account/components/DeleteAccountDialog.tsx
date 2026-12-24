@@ -64,9 +64,8 @@ const DeleteAccountDialog = ({ open, onClose }: DeleteAccountDialogProps) => {
     <Dialog
       size="sm"
       open={open}
-      onOpenChange={(next) => {
-        if (!next) close()
-      }}
+      // The open prop opens it, so Radix only ever reports that it closed.
+      onOpenChange={close}
       title={ACCOUNT_COPY.dialogTitle}
       description={ACCOUNT_COPY.dialogText}
       footer={

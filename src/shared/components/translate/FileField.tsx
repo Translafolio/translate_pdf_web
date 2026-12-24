@@ -67,7 +67,7 @@ const FileField = ({ stored, upload, onUploadChange, error, drop = PDF_DROP }: F
           title={drop.title}
           description={drop.hint}
           accept={drop.accept}
-          onFiles={([file]) => onUploadChange(file ?? null)}
+          onFiles={([file]) => onUploadChange(file)}
         />
       )}
       {error ? (

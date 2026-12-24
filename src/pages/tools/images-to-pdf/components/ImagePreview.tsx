@@ -13,8 +13,9 @@ export type ImagePreviewProps = {
  */
 const ImagePreview = ({ item, alt }: ImagePreviewProps) => {
   const { file, quarterTurns } = item
-  const showFile = (image: HTMLImageElement | null) => {
-    if (!image) return undefined
+  // A ref callback with a cleanup is never called with null.
+  const showFile = (element: HTMLImageElement | null) => {
+    const image = element as HTMLImageElement
     const url = URL.createObjectURL(file)
     image.src = url
     return () => URL.revokeObjectURL(url)

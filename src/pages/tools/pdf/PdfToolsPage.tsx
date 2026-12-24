@@ -48,9 +48,7 @@ const PdfToolsPage = () => {
       </ul>
       <Dialog
         open={openTool !== null}
-        onOpenChange={(open) => {
-          if (!open) close()
-        }}
+        onOpenChange={close}
         title={openTool?.title ?? ''}
         description={openTool?.text}
       >

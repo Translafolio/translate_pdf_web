@@ -85,9 +85,8 @@ const ChangePasswordDialog = ({ open, onClose, onChanged }: ChangePasswordDialog
     <Dialog
       size="sm"
       open={open}
-      onOpenChange={(next) => {
-        if (!next) close()
-      }}
+      // The open prop opens it, so Radix only ever reports that it closed.
+      onOpenChange={close}
       title={ACCOUNT_COPY.passwordTitle}
       description={ACCOUNT_COPY.passwordDialogText}
       footer={

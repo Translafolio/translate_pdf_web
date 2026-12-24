@@ -17,7 +17,7 @@ import { useAllFiles } from '../../../../shared/hooks/useFiles'
 import { useLlmSettings } from '../../../../shared/hooks/useTranslateReferenceData'
 import type { PdfFile } from '../../../../shared/models/api'
 import { OCR_COPY } from '../constants/ocrCopy'
-import { useStartExtraction } from '../hooks/useStartExtraction'
+import { useStartExtraction, type ExtractionSource } from '../hooks/useStartExtraction'
 import { extractFormSchema, readsPicture, type ExtractFormValues } from '../models/extractForm'
 import styles from '../OcrPage.module.css'
 import { extractFormDefaults, toExtractionOptions } from '../utils/extractOptions'
@@ -72,8 +72,8 @@ const ExtractForm = ({ stored }: { stored: PdfFile | null }) => {
   }
 
   const submit = async (values: ExtractFormValues) => {
-    const chosen = values.source === 'existing' ? values.fileId : values.upload
-    if (!chosen) return
+    // The schema refuses a form without a document or a file.
+    const chosen = (values.source === 'existing' ? values.fileId : values.upload) as ExtractionSource
     lastLanguage.set(values.language)
     const failed = await start(chosen, toExtractionOptions(values))
     if (!failed?.stored) return

@@ -75,9 +75,13 @@ const TranslateForm = ({ id, stored, upload: dropped, onSubmitted }: TranslateFo
       documentType: values.documentType,
     })
     const options = toRunOptions(values)
-    const existing = stored ?? files.data?.find((file) => file.id === values.fileId)
-    if (values.source === 'existing' && existing) start({ kind: 'stored', file: existing }, options)
-    else if (values.source === 'upload' && values.upload) start({ kind: 'upload', file: values.upload }, options)
+    if (values.source === 'upload') {
+      // The schema asks for a PDF when the source is a new upload.
+      start({ kind: 'upload', file: values.upload as File }, options)
+    } else {
+      const existing = stored ?? files.data?.find((file) => file.id === values.fileId)
+      if (existing) start({ kind: 'stored', file: existing }, options)
+    }
     onSubmitted(values.source === 'existing' ? values.fileId : null)
   }
 

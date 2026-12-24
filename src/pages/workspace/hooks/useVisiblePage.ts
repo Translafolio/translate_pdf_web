@@ -15,8 +15,7 @@ export const useVisiblePage = (
   const report = useEffectEvent(onPage)
 
   useEffect(() => {
-    const root = container.current
-    if (!root || rows === '') return
+    const root = container.current as HTMLElement
     const ratios = new Map<number, number>()
     const observer = new IntersectionObserver(
       (entries) => {

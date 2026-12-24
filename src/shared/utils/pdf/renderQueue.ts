@@ -23,8 +23,7 @@ let startScheduled = false
 const startNext = () => {
   while (running < MAX_RUNNING && waiting.length > 0) {
     waiting.sort((a, b) => a.priority - b.priority || a.order - b.order)
-    const job = waiting.shift()
-    if (!job) return
+    const job = waiting.shift() as Job
     running += 1
     void job.work().finally(() => {
       running -= 1

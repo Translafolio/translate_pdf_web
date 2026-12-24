@@ -1,9 +1,9 @@
 import type { ToastTone } from '../../components/ui/Toast'
 import type { ProgressStep } from '../../components/ui/StepProgress'
 import { JOB_LABELS } from '../../constants/jobLabels'
-import { STEP_LABELS, UNKNOWN_RUN_ERROR_HELP } from '../../constants/runLabels'
+import { STEP_LABELS } from '../../constants/runLabels'
 import type { Run } from '../../models/api'
-import type { Job, JobStage } from '../../models/jobs'
+import type { Job, JobFailure, JobStage } from '../../models/jobs'
 import { languagePair, renderingProgress, runProgress } from '../runs/documentStatus'
 import { renderingFailed } from '../runs/runEvents'
 import { runFailureHelp } from '../runs/runFailure'
@@ -59,6 +59,9 @@ const completedDescription = (run: Run) => {
   return `${JOB_LABELS.completed} · ${languagePair(run)}`
 }
 
+/** The run of a job in a stage that only a run can lead to: completed, failed. */
+const runOf = (job: Job) => job.run as Run
+
 const describe = (job: Job, stage: JobStage): string => {
   switch (stage) {
     case 'uploading': {
@@ -74,13 +77,14 @@ const describe = (job: Job, stage: JobStage): string => {
     case 'updating':
       return JOB_LABELS.updating
     case 'completed':
-      return job.run ? completedDescription(job.run) : JOB_LABELS.completed
+      return completedDescription(runOf(job))
     case 'failed':
-      return job.run ? runFailureHelp(job.run).message : UNKNOWN_RUN_ERROR_HELP.message
+      return runFailureHelp(runOf(job)).message
     case 'canceled':
       return JOB_LABELS.canceled
     case 'error':
-      return job.failure?.message ?? UNKNOWN_RUN_ERROR_HELP.message
+      // Only a failure puts a job in the error stage.
+      return (job.failure as JobFailure).message
   }
 }
 
@@ -99,8 +103,8 @@ const stepsOf = (job: Job, stage: JobStage): ProgressStep[] => {
 }
 
 const needsSettingsFor = (job: Job, stage: JobStage) => {
-  if (stage === 'error') return job.failure?.needsSettings ?? false
-  if (stage === 'failed' && job.run) return runFailureHelp(job.run).needsSettings
+  if (stage === 'error') return (job.failure as JobFailure).needsSettings
+  if (stage === 'failed') return runFailureHelp(runOf(job)).needsSettings
   return false
 }
 

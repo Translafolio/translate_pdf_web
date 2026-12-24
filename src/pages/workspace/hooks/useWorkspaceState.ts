@@ -39,8 +39,8 @@ export const useWorkspaceState = (runs: Run[] | undefined, pageCount: number) =>
 
   const zoomIndex = ZOOM_LEVELS.indexOf(zoom as (typeof ZOOM_LEVELS)[number])
   const stepZoom = (step: 1 | -1) => {
-    const next = ZOOM_LEVELS[clamp(zoomIndex + step, 0, ZOOM_LEVELS.length - 1)]
-    if (next !== undefined && next !== zoom) update({ zoom: next })
+    const next = ZOOM_LEVELS[clamp(zoomIndex + step, 0, ZOOM_LEVELS.length - 1)] as number
+    if (next !== zoom) update({ zoom: next })
   }
 
   /** Goes to a page. One that is hidden brings the untranslated pages back. */

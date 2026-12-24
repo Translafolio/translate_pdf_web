@@ -104,9 +104,8 @@ const FolderNameDialog = ({ open, folder, onClose, onCreated }: FolderNameDialog
     <Dialog
       size="sm"
       open={open}
-      onOpenChange={(next) => {
-        if (!next) close()
-      }}
+      // `open` is controlled, so Radix only ever reports that it closed.
+      onOpenChange={close}
       title={folder ? FOLDER_LABELS.renameTitle : FOLDER_LABELS.createTitle}
       footer={
         <>

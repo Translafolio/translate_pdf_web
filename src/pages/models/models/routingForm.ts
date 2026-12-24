@@ -65,10 +65,10 @@ const fromStep = (step: LlmStepSettings | null | undefined, optional: boolean): 
 })
 
 /** Form values from the saved settings; with none saved, the first credential is preselected. */
-export const routingFormDefaults = (settings: LlmSettings | null, firstCredentialId: string | null): RoutingFormValues => {
+export const routingFormDefaults = (settings: LlmSettings | null, firstCredentialId: string): RoutingFormValues => {
   const defaults = fromStep(settings?.default, false)
   return {
-    default: settings ? defaults : { ...defaults, credentialId: firstCredentialId ?? '' },
+    default: settings ? defaults : { ...defaults, credentialId: firstCredentialId },
     translation: fromStep(settings?.translation, true),
     ocr: fromStep(settings?.ocr, true),
     layout: fromStep(settings?.layout, true),

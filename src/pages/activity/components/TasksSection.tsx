@@ -5,6 +5,7 @@ import Button from '../../../shared/components/ui/Button'
 import EmptyState from '../../../shared/components/ui/EmptyState'
 import InlineAlert from '../../../shared/components/ui/InlineAlert'
 import Skeleton from '../../../shared/components/ui/Skeleton'
+import type { Run } from '../../../shared/models/api'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { ACTIVITY_COPY } from '../constants/activityCopy'
 import type { useRunHistory } from '../hooks/useRunHistory'
@@ -22,7 +23,7 @@ export type TasksSectionProps = {
 const TasksSection = ({ history, status, now }: TasksSectionProps) => {
   const navigate = useNavigate({ from: '/activity' })
   if (history.isPending) return <Skeleton height={240} radius="var(--radius-lg)" />
-  if (history.error || !history.runs) {
+  if (history.error) {
     return (
       <InlineAlert
         tone="danger"
@@ -33,8 +34,9 @@ const TasksSection = ({ history, status, now }: TasksSectionProps) => {
       </InlineAlert>
     )
   }
-  const runs = filterRuns(history.runs, status)
-  if (history.runs.length === 0) {
+  const all = history.runs as Run[]
+  const runs = filterRuns(all, status)
+  if (all.length === 0) {
     return <EmptyState icon={<History />} title={ACTIVITY_COPY.empty} description={ACTIVITY_COPY.emptyText} />
   }
   if (runs.length === 0) {
@@ -49,7 +51,7 @@ const TasksSection = ({ history, status, now }: TasksSectionProps) => {
   }
   return (
     <>
-      {history.complete ? null : <p className={styles.muted}>{ACTIVITY_COPY.partial(history.runs.length)}</p>}
+      {history.complete ? null : <p className={styles.muted}>{ACTIVITY_COPY.partial(all.length)}</p>}
       <TasksTable runs={runs} now={now} onCanceled={history.refetch} />
     </>
   )
