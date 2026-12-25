@@ -37,7 +37,7 @@ const ModelRoutingForm = ({ settings, credentials }: ModelRoutingFormProps) => {
   } = useForm<RoutingFormValues>({
     resolver: zodResolver(RoutingFormSchema),
     mode: 'onTouched',
-    defaultValues: routingFormDefaults(settings, credentials[0]?.id ?? null),
+    defaultValues: routingFormDefaults(settings, credentials[0].id),
   })
   const providers = new Map(credentials.map((credential) => [credential.id, credential.provider]))
   const ocrUsesDefault = useWatch({ control, name: 'ocr.useDefault' })

@@ -105,14 +105,15 @@ const RunsList = ({ file, runs, isPending, error, onRetry, onCanceled }: RunsLis
       </div>
     )
   }
-  if (error || !runs) {
+  if (error) {
     return (
       <InlineAlert tone="danger" title={OVERVIEW_COPY.runsFailed} action={<Button size="sm" onClick={onRetry}>{OVERVIEW_COPY.retry}</Button>}>
         {errorMessage(error)}
       </InlineAlert>
     )
   }
-  if (runs.length === 0) {
+  const loaded = runs as Run[]
+  if (loaded.length === 0) {
     return <EmptyState icon={<History />} title={OVERVIEW_COPY.runsEmpty} description={OVERVIEW_COPY.runsEmptyText} />
   }
   return (
@@ -123,7 +124,7 @@ const RunsList = ({ file, runs, isPending, error, onRetry, onCanceled }: RunsLis
         </InlineAlert>
       ) : null}
       <ul className={styles.runs}>
-        {runs.map((run) => (
+        {loaded.map((run) => (
           <RunRow
             key={run.id}
             file={file}

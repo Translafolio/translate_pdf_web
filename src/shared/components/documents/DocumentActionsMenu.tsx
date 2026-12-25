@@ -64,9 +64,8 @@ const DocumentActionsMenu = ({
       label: DOCUMENT_LABELS.downloadTranslation,
       icon: <Download />,
       disabled: !hasResult(run),
-      onSelect: () => {
-        if (run) onDownloadTranslation(file, run)
-      },
+      // Disabled without a result, so there is a run when it is chosen.
+      onSelect: () => onDownloadTranslation(file, run as Run),
     },
     {
       id: 'delete',

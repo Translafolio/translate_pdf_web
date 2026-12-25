@@ -4,7 +4,7 @@ import type { Run } from '../../../shared/models/api'
 import { formatCount } from '../../../shared/utils/format'
 import { ACTIVITY_COPY } from '../constants/activityCopy'
 import { HISTORY_DAYS } from '../hooks/useRunHistory'
-import { lastDays, perDay, runPages } from '../utils/activityStats'
+import { dayKey, lastDays, perDay, runPages } from '../utils/activityStats'
 import styles from '../ActivityPage.module.css'
 
 const BAR_DAYS = 14
@@ -17,7 +17,7 @@ export type ActivityChartsProps = { runs: Run[]; now: number }
 const ActivityCharts = ({ runs, now }: ActivityChartsProps) => {
   const pages = perDay(runs, (run) => runPages(run).done)
   const completed = perDay(runs, () => 1)
-  const today = lastDays(1, now)[0]?.key
+  const today = dayKey(now)
 
   const bars = lastDays(BAR_DAYS, now).map(({ key, time }) => {
     const value = pages.get(key) ?? 0

@@ -48,7 +48,7 @@ const SingleSource = ({ pdfs }: { pdfs: PdfSources }) => {
       upload={source?.kind === 'upload' ? source.file : null}
       onUploadChange={(file) => {
         if (file) pdfs.addUploads([file])
-        else if (source) pdfs.remove(source.id)
+        else pdfs.remove((source as PdfSource).id)
       }}
       error={pdfs.problem ?? undefined}
     />

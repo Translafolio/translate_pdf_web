@@ -35,7 +35,9 @@ const Workspace = ({ file }: { file: PdfFile }) => {
   const { original, translated, translatedPage, aspect, preview, download, openError } = useWorkspaceDocuments(file, run, state.view, attempt)
 
   const scrollToPage = (page: number) => {
-    scrollRef.current?.querySelector(`[data-page="${page}"]`)?.scrollIntoView({ block: 'start' })
+    // The canvas is mounted with the workspace.
+    const canvas = scrollRef.current as HTMLDivElement
+    canvas.querySelector(`[data-page="${page}"]`)?.scrollIntoView({ block: 'start' })
   }
   // A page that was hidden isn't there yet: the canvas scrolls to it once it is.
   const goTo = (page: number) => scrollToPage(state.goTo(page))

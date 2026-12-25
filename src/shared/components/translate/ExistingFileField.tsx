@@ -42,10 +42,8 @@ const ExistingFileField = ({ files, fileId, onFileChange, error }: ExistingFileF
       placeholder={files.isPending ? TRANSLATE_LABELS.existingLoading : TRANSLATE_LABELS.existingPlaceholder}
       options={list.map((file) => ({ value: file.id, label: file.name, description: describe(file) }))}
       value={fileId === '' ? undefined : fileId}
-      onValueChange={(id) => {
-        const file = list.find((candidate) => candidate.id === id)
-        if (file) onFileChange(file)
-      }}
+      // The options come from the list, so the chosen id is always in it.
+      onValueChange={(id) => onFileChange(list.find((candidate) => candidate.id === id) as PdfFile)}
       hint={chosen ? describe(chosen) : undefined}
       error={error}
       disabled={files.isPending}

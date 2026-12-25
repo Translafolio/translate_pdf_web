@@ -45,9 +45,8 @@ const CredentialDialog = ({ open, credential, onClose }: CredentialDialogProps) 
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
-        if (!next) close()
-      }}
+      // The open prop opens it, so Radix only ever reports that it closed.
+      onOpenChange={close}
       title={credential ? MODELS_COPY.editTitle : MODELS_COPY.addTitle}
       footer={
         <>

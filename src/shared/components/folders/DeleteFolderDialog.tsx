@@ -22,12 +22,13 @@ const DeleteFolderDialog = ({ folder, onClose, onDeleted }: DeleteFolderDialogPr
     onClose()
   }
 
+  // The confirm button only exists while the dialog is open, and then there is a folder.
   const confirm = () => {
-    if (!folder) return
-    deletion.mutate(folder, {
+    const target = folder as Folder
+    deletion.mutate(target, {
       onSuccess: () => {
         close()
-        onDeleted?.(folder)
+        onDeleted?.(target)
       },
     })
   }
@@ -36,9 +37,8 @@ const DeleteFolderDialog = ({ folder, onClose, onDeleted }: DeleteFolderDialogPr
     <Dialog
       size="sm"
       open={folder !== null}
-      onOpenChange={(open) => {
-        if (!open) close()
-      }}
+      // The folder prop opens it, so Radix only ever reports that it closed.
+      onOpenChange={close}
       title={FOLDER_LABELS.deleteTitle}
       description={folder ? FOLDER_LABELS.deleteText(folder.name, folder.file_count) : undefined}
       footer={

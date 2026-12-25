@@ -4,6 +4,7 @@ import {
   createRouter,
   lazyRouteComponent,
   redirect,
+  type RouterHistory,
 } from '@tanstack/react-router'
 import type { ComponentType } from 'react'
 import AppShell from '../shared/components/layout/AppShell'
@@ -139,20 +140,6 @@ const oldModelsRoute = createRoute({
 })
 const accountRoute = appChild('/settings/account', () => import('../pages/settings/account/AccountSettingsPage'))
 
-/**
- * Dev-only UI kit. The route is created inside the static DEV branch so that
- * production builds drop it and its chunk entirely.
- */
-const devRoutes = import.meta.env.DEV
-  ? [
-      createRoute({
-        getParentRoute: () => rootRoute,
-        path: '/_kit',
-        component: lazyRouteComponent(() => import('../pages/kit/KitPage')),
-      }),
-    ]
-  : []
-
 const routeTree = rootRoute.addChildren([
   authRoute.addChildren([signInRoute, signUpRoute]),
   appRoute.addChildren([
@@ -174,10 +161,13 @@ const routeTree = rootRoute.addChildren([
     oldModelsRoute,
     accountRoute,
   ]),
-  ...devRoutes,
 ])
 
-export const router = createRouter({ routeTree, defaultPreload: 'intent', defaultErrorComponent: RouteErrorPage })
+/** The app's router. Tests pass a memory history to start at any address. */
+export const createAppRouter = (history?: RouterHistory) =>
+  createRouter({ routeTree, history, defaultPreload: 'intent', defaultErrorComponent: RouteErrorPage })
+
+export const router = createAppRouter()
 
 declare module '@tanstack/react-router' {
   interface Register {

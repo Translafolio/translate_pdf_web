@@ -35,16 +35,13 @@ host or the user.
 
 ## On-demand skills
 
-- Invoke `unit-testing` only when the user explicitly requests tests, coverage, or
-  test verification. Do not create or modify test files or coverage
-  configuration automatically as part of frontend or backend implementation.
+- This repository requires tests: all code under `src/` (see "Coverage") ships with
+  Vitest tests to 100% statements, branches, functions and lines. Other
+  repositories use `unit-testing` only when the user asks for tests.
 - Invoke `security-review` only when the user explicitly requests a security/privacy
   review or explicitly includes it in the task scope. Do not launch it
   automatically because a change happens to touch authentication, data, or
   deployment.
-- Existing tests may be run when the user requests testing or when an explicitly
-  requested project command necessarily includes them, but no new tests should
-  be authored without that request.
 - Implementation skills may hand off to `code-quality-review` when appropriate.
   If the host supports delegation, use only the capabilities authorized by the
   user; if it does not, state the unavailable capability rather than claiming a
@@ -85,3 +82,56 @@ ownership is ambiguous or the repository is empty, ask before scaffolding.
 
 Read the selected package's `SKILL.md` before using it. The package remains
 usable on its own when copied to another host.
+
+## Checks after each change
+
+Run all four after every change, and fix a failure before the next change:
+
+```bash
+bun run doctor    # react-doctor: React diagnostics (errors fail, warnings are shown)
+bun run lint      # oxlint
+bun run coverage  # vitest run --coverage, fails below 100%
+bun run build     # tsc -b && vite build
+```
+
+`bun run check` runs the four in that order. The same checks run in CI
+(`.github/actions/checks`), where the pull request fails when one does.
+
+## Tests and coverage
+
+The thresholds are 100% for statements, branches, functions and lines, over every
+file under `src/` (see `vitest.config.ts`). The scripts under `tests/github/` have
+their own tests there.
+
+Tests mirror `src/` under `tests/`, one test file per source file:
+
+- `src/pages/tools/hooks/useToolRun.ts` is tested by
+  `tests/pages/tools/hooks/useToolRun.test.ts`, and so on for every path.
+- A test covers only the file it is named after. It never takes on the
+  responsibility of another file: no `kit.test.tsx` that tests every component of a
+  folder, and no test that renders the whole app. A file's children are mocked
+  (`vi.mock`, with a stub that records its props) or are shared leaf components; the
+  API is faked at the boundary (`mockGet`, `spyApi`).
+- Files with no logic have no test and are covered by being imported: constants that
+  are only strings (`*Copy.ts`, `activityLabels`, `shellLabels`, `app`), type-only
+  files (`api.ts`, `api.gen.ts`, `documentStatus.ts`, `jobs.ts`, `session.ts`,
+  `models/imageItem.ts`) and CSS. A constants file that holds functions is tested.
+- Import source with `@/` (that is `src/`) and helpers with `@support/` (that is
+  `tests/support/`).
+- `tests/support/` has the shared helpers: `setup.ts` (the shared setup), `renderPage`
+  (a page inside a router, query client and tooltip provider), `renderWithRouter`
+  (anything else that needs a router), `renderHookInPage` (a hook that reads the
+  address), `mockGet` / `Failure` (answer `GET`s by path), `spyApi` /
+  `createQueryWrapper` (for hooks), and `factories` (API objects).
+- New code ships with its tests in the same commit.
+- Never write a coverage-ignore comment or exclude production code to reach the
+  number. Remove dead branches instead.
+
+## Git flow
+
+`main` is released code, `develop` is where work meets, and work happens on a branch
+cut from `develop` (`feature/*` raises the minor version, anything else the patch).
+Open a pull request into `develop`, then `develop` into `main`. Never commit to
+`main` or `develop`. Commits are one per feature, with a short message such as
+`feat:`, `fix:`, `test:`, `chore:`, and no AI co-author line. See `.github/` for
+the workflows and `docs/github-setup.md` for the rulesets.

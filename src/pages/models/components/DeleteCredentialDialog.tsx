@@ -27,9 +27,8 @@ const DeleteCredentialDialog = ({ credential, onClose }: DeleteCredentialDialogP
     <Dialog
       size="sm"
       open={credential !== null}
-      onOpenChange={(open) => {
-        if (!open) close()
-      }}
+      // The credential prop opens it, so Radix only ever reports that it closed.
+      onOpenChange={close}
       title={MODELS_COPY.deleteTitle}
       description={credential ? MODELS_COPY.deleteText(credential.name) : undefined}
       footer={
@@ -39,7 +38,8 @@ const DeleteCredentialDialog = ({ credential, onClose }: DeleteCredentialDialogP
             variant="danger"
             loading={deletion.isPending}
             disabled={inUse}
-            onClick={() => credential && deletion.mutate(credential, { onSuccess: close })}
+            // The button only exists while the dialog is open, and then there is a credential.
+            onClick={() => deletion.mutate(credential as LlmCredential, { onSuccess: close })}
           >
             {MODELS_COPY.deleteConfirm}
           </Button>

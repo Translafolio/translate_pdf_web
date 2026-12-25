@@ -19,7 +19,7 @@ const UpdatePdfBar = ({ file, run }: UpdatePdfBarProps) => {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  if (pendingPages.length === 0 && !error) return null
+  if (pendingPages.length === 0) return null
 
   const update = () => {
     const pages = pendingPages
@@ -36,18 +36,16 @@ const UpdatePdfBar = ({ file, run }: UpdatePdfBarProps) => {
       <span className={styles.updateText} role="status">
         {error ?? (run.rendering ? OVERVIEW_COPY.updating : OVERVIEW_COPY.pagesEdited(pendingPages.length))}
       </span>
-      {pendingPages.length > 0 ? (
-        <Button
-          variant="primary"
-          size="sm"
-          leadingIcon={<RefreshCw />}
-          loading={busy}
-          disabled={saving || run.rendering}
-          onClick={update}
-        >
-          {OVERVIEW_COPY.updatePdf}
-        </Button>
-      ) : null}
+      <Button
+        variant="primary"
+        size="sm"
+        leadingIcon={<RefreshCw />}
+        loading={busy}
+        disabled={saving || run.rendering}
+        onClick={update}
+      >
+        {OVERVIEW_COPY.updatePdf}
+      </Button>
     </div>
   )
 }

@@ -8,9 +8,7 @@ const DiscardDialog = ({ guard }: { guard: DiscardGuard }) => (
   <Dialog
     size="sm"
     open={guard.isAsking}
-    onOpenChange={(open) => {
-      if (!open) guard.keep()
-    }}
+    onOpenChange={guard.keep}
     onClosed={guard.returnFocus}
     title={TOOL_RUN_COPY.discardTitle}
     description={TOOL_RUN_COPY.discardText}

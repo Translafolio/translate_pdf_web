@@ -1,5 +1,6 @@
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useState } from 'react'
+import type { DashboardPeriod } from '../../app/searchParams'
 import PdfDropArea from '../../shared/components/documents/PdfDropArea'
 import PageHeader from '../../shared/components/layout/PageHeader'
 import NewTranslationLink from '../../shared/components/translate/NewTranslationLink'
@@ -26,13 +27,12 @@ const DashboardPage = () => {
   const navigate = useNavigate({ from: '/' })
   // The documents page's first page, so both share one cache entry.
   const pages = useFilePages()
-  const files = pages.data?.pages[0]?.items
+  const files = pages.data?.pages[0].items
 
   const title = user ? `${greeting}, ${user.username}!` : `${greeting}!`
 
   const choosePeriod = (value: string) => {
-    const next = PERIOD_OPTIONS.find((option) => option.value === value)?.value
-    navigate({ search: { period: next === DEFAULT_PERIOD ? undefined : next }, replace: true })
+    navigate({ search: { period: value === DEFAULT_PERIOD ? undefined : (value as DashboardPeriod) }, replace: true })
   }
 
   return (

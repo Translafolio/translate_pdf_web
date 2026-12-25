@@ -1,0 +1,30 @@
+{
+  "bypass_actors": [],
+  "conditions": {
+    "ref_name": {
+      "exclude": [
+        "refs/heads/main",
+        "refs/heads/develop",
+        "refs/heads/feature/**",
+        "refs/heads/feat/**",
+        "refs/heads/bugfix/**",
+        "refs/heads/fix/**",
+        "refs/heads/hotfix/**",
+        "refs/heads/release/**",
+        "refs/heads/chore/**",
+        "refs/heads/dependabot/**/*"
+      ],
+      "include": [
+        "~ALL"
+      ]
+    }
+  },
+  "enforcement": "active",
+  "name": "Conventional branch types",
+  "rules": [
+    {
+      "type": "creation"
+    }
+  ],
+  "target": "branch"
+}
