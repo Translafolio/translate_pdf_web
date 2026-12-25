@@ -22,9 +22,9 @@ const DeleteFileDialog = ({ file, onClose, onDeleted }: DeleteFileDialogProps) =
     onClose()
   }
 
+  // The confirm button only exists while the dialog is open, and then there is a file.
   const confirm = () => {
-    if (!file) return
-    deletion.mutate(file, {
+    deletion.mutate(file as PdfFile, {
       onSuccess: () => {
         close()
         onDeleted?.()
@@ -36,9 +36,8 @@ const DeleteFileDialog = ({ file, onClose, onDeleted }: DeleteFileDialogProps) =
     <Dialog
       size="sm"
       open={file !== null}
-      onOpenChange={(open) => {
-        if (!open) close()
-      }}
+      // The file prop opens it, so Radix only ever reports that it closed.
+      onOpenChange={close}
       title={DELETE_LABELS.title}
       description={file ? DELETE_LABELS.description(file.name) : undefined}
       footer={

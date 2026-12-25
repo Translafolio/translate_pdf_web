@@ -12,7 +12,7 @@ const MARGIN_PERCENT: Record<PageMargin, number> = { none: 0, small: 5, large: 1
 
 /** The selected image on its page, as it would be laid out (image 9, center). */
 const PagePreview = ({ list, setup }: { list: ImageList; setup: PageSetup }) => {
-  const sheet = PAGE_SIZES.find((candidate) => candidate.value === setup.size) ?? PAGE_SIZES[0]
+  const sheet = PAGE_SIZES.find((candidate) => candidate.value === setup.size) as (typeof PAGE_SIZES)[number]
   const aspect = setup.orientation === 'portrait' ? sheet.aspect : 1 / sheet.aspect
   const selected = list.selected
   const index = selected ? list.items.indexOf(selected) + 1 : 0

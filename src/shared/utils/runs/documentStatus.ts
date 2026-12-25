@@ -19,7 +19,7 @@ export const renderingProgress = (run: Run) => {
 }
 
 /** "es-MX" → "ES"; "jpn" → "JPN". */
-export const shortLanguage = (code: string) => (code.split('-')[0] ?? code).toUpperCase()
+export const shortLanguage = (code: string) => code.split('-')[0].toUpperCase()
 
 export const languagePair = (run: Run) =>
   `${shortLanguage(run.options.source_language)}→${shortLanguage(run.options.target_language)}`

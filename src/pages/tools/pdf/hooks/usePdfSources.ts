@@ -37,7 +37,7 @@ export const usePdfSources = ({ multiple, countPages }: PdfSourceOptions) => {
   const count = async (id: string, file: File) => {
     const pageCount = await countPdfPages(file)
     setAll((current) =>
-      current.map((source) => (source.id === id && source.kind === 'upload' ? { ...source, pageCount } : source)),
+      current.map((source) => (source.id === id ? ({ ...source, pageCount } as PdfSource) : source)),
     )
   }
 

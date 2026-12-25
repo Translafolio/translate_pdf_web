@@ -22,7 +22,7 @@ export const useImageList = () => {
     else setProblem(images.length < files.length ? IMAGES_COPY.notImage : null)
     if (added.length === 0) return
     setItems((current) => [...current, ...added])
-    setSelectedId((current) => current ?? added[0]?.id ?? null)
+    setSelectedId((current) => current ?? (added[0] as ImageItem).id)
   }
 
   const remove = (id: string) => {

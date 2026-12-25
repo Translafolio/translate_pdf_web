@@ -52,8 +52,8 @@ const PdfPage = ({
   const [drawn, setDrawn] = useState(false)
 
   useEffect(() => {
-    const target = canvas.current
-    if (!target) return
+    // The canvas is always mounted, so the ref is set when effects run.
+    const target = canvas.current as HTMLCanvasElement
     if (!near) {
       // Frees the bitmap of pages far from the screen.
       target.width = 0
@@ -62,8 +62,8 @@ const PdfPage = ({
     }
     let task: RenderTask | null = null
     let stopped = false
+    // Queued work is dropped on cleanup, so a draw that starts is always wanted.
     const draw = async () => {
-      if (stopped) return
       try {
         const page = await document.getPage(pageNumber)
         if (stopped) return

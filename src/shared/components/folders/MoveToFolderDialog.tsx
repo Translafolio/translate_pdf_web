@@ -58,9 +58,8 @@ const MoveToFolderDialog = () => {
       <Dialog
         size="sm"
         open={file !== null && !naming}
-        onOpenChange={(open) => {
-          if (!open) finish()
-        }}
+        // The store opens it, so Radix only ever reports that it closed.
+        onOpenChange={finish}
         title={FOLDER_LABELS.moveTitle}
         description={file ? FOLDER_LABELS.moveText(file.name) : undefined}
         footer={

@@ -46,10 +46,7 @@ const StepSlider = <T extends string>({
         step={1}
         value={[index]}
         disabled={disabled}
-        onValueChange={([next]) => {
-          const option = options[next]
-          if (option) onValueChange(option.value)
-        }}
+        onValueChange={([next]) => onValueChange(options[next].value)}
       >
         <RadixSlider.Track className={styles.sliderTrack}>
           <RadixSlider.Range className={styles.sliderRange} />
@@ -57,7 +54,7 @@ const StepSlider = <T extends string>({
         <RadixSlider.Thumb
           className={styles.sliderThumb}
           aria-labelledby={labelId}
-          aria-valuetext={current?.label}
+          aria-valuetext={current.label}
           aria-describedby={hint ? hintId : undefined}
         />
       </RadixSlider.Root>

@@ -1,0 +1,11 @@
+{
+  "github_owned_allowed": true,
+  "verified_allowed": false,
+  "patterns_allowed": [
+    "docker/build-push-action@*",
+    "docker/login-action@*",
+    "docker/setup-buildx-action@*",
+    "oven-sh/setup-bun@*",
+    "softprops/action-gh-release@*"
+  ]
+}

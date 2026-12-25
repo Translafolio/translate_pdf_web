@@ -33,20 +33,15 @@ const ThumbnailRail = ({ document, preview, pageCount, page, translated, onSelec
   const [height, setHeight] = useState(0)
 
   useEffect(() => {
-    const element = list.current
-    if (!element) return
-    const observer = new ResizeObserver((entries) => {
-      const entry = entries.at(-1)
-      if (entry) setHeight(entry.contentRect.height)
-    })
+    const element = list.current as HTMLDivElement
+    const observer = new ResizeObserver(([entry]) => setHeight(entry.contentRect.height))
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
 
   // Keeps the current page's thumbnail in view, and focused when focus was in the rail.
   useEffect(() => {
-    const element = list.current
-    if (!element) return
+    const element = list.current as HTMLDivElement
     const top = (page - 1) * ROW_HEIGHT
     if (top < element.scrollTop) element.scrollTop = top
     else if (top + ROW_HEIGHT > element.scrollTop + element.clientHeight) {

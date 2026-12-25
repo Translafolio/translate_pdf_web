@@ -1,0 +1,9 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${CLIENT_PORT:-8080}:3000"
+    container_name: translate_pdf
+    restart: unless-stopped

@@ -1,0 +1,60 @@
+name: Checks
+description: Secret scan, React Doctor, lint, tests with coverage, and the production build
+
+# Runs in the calling job, on the commit that job builds. The caller checks out with
+# fetch-depth 0, for the secret scan, and sets up Bun first. These are the commands of
+# "Checks after each change" in AGENTS.md.
+
+inputs:
+  gitleaks-log-opts:
+    description: >-
+      Git log range the secret scan reads, such as origin/develop..HEAD. Empty scans
+      the whole history.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Scan repository for leaked secrets
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        LOG_OPTS: ${{ inputs.gitleaks-log-opts }}
+      run: |
+        docker build --quiet --tag gitleaks-ci "$ACTION_PATH/gitleaks"
+        args=(git --redact --exit-code 1)
+        if [[ -n "$LOG_OPTS" ]]; then
+          args+=("--log-opts=$LOG_OPTS")
+        fi
+        docker run --rm \
+          --volume "$GITHUB_WORKSPACE:/repo" \
+          --workdir /repo \
+          gitleaks-ci "${args[@]}"
+
+    - name: Install dependencies
+      id: dependencies
+      shell: bash
+      run: bun install --frozen-lockfile
+
+    - name: Check React Doctor
+      if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+      shell: bash
+      run: bun run doctor
+
+    - name: Check lint
+      if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+      shell: bash
+      run: bun run lint
+
+    # Fails below 100% statements, branches, functions and lines.
+    - name: Check tests and coverage
+      if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+      shell: bash
+      run: bun run coverage
+
+    # Type checks (tsc -b) and builds the page.
+    - name: Check the production build
+      if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+      shell: bash
+      run: bun run build

@@ -24,7 +24,6 @@ const RELATIVE_STEPS: [Intl.RelativeTimeFormatUnit, number][] = [
   ['day', 7],
   ['week', 4.35],
   ['month', 12],
-  ['year', Number.POSITIVE_INFINITY],
 ]
 const JUST_NOW_SECONDS = 45
 
@@ -36,7 +35,7 @@ export const formatRelativeTime = (iso: string, now: number) => {
     if (Math.abs(value) < size) return relativeFormat.format(Math.round(value), unit)
     value /= size
   }
-  return dateFormat.format(new Date(iso))
+  return relativeFormat.format(Math.round(value), 'year')
 }
 
 export const formatDate = (iso: string) => dateFormat.format(new Date(iso))
