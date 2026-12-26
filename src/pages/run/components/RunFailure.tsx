@@ -15,6 +15,7 @@ const RunFailure = ({ run, file }: RunFailureProps) => {
   if (run.status !== 'failed' && run.status !== 'canceled') return null
 
   const help = run.status === 'failed' ? runFailureHelp(run) : null
+  const showModelActions = help?.needsSettings || (run.status === 'failed' && run.error === 'ocr_failed' && run.options.ocr_engine === 'llm_ocr')
   const step = run.steps.find((candidate) => candidate.status === 'failed' || candidate.status === 'stopped')
   const openRun = (started: Run) =>
     void navigate({ to: '/documents/$fileId/runs/$runId', params: { fileId: started.file_id, runId: started.id } })
@@ -25,13 +26,13 @@ const RunFailure = ({ run, file }: RunFailureProps) => {
       title={help?.message ?? TIMELINE_COPY.canceled}
       action={
         <>
-          {help?.needsSettings ? (
+          {showModelActions ? (
             <Link to="/models" className={buttonClasses({ size: 'sm' })}>
               <Settings aria-hidden="true" size={16} />
               {RUN_COPY.openModels}
             </Link>
           ) : null}
-          {file && help?.needsSettings ? (
+          {file && showModelActions ? (
             <RetryRunButton file={file} run={run} variant="secondary" withSavedModels onStarted={openRun} />
           ) : null}
           {file ? <RetryRunButton file={file} run={run} variant="primary" onStarted={openRun} /> : null}

@@ -41,6 +41,15 @@ describe('RunFailure', () => {
     expect(screen.getByRole('button', { name: 'retry primary' })).toBeInTheDocument()
   })
 
+  it.each(['llm_ocr', 'rapidocr'] as const)('offers current models only for model-based OCR failures (%s)', async (engine) => {
+    const run = failed({ error: 'ocr_failed', error_cause: null, steps: [step({ name: 'ocr', status: 'failed' })] })
+    await show({ ...run, options: { ...run.options, ocr_engine: engine } })
+    await screen.findByRole('button', { name: 'retry primary' })
+    const current = screen.queryByRole('button', { name: 'retry secondary with saved models' })
+    expect(Boolean(current)).toBe(engine === 'llm_ocr')
+    expect(Boolean(screen.queryByRole('link', { name: RUN_COPY.openModels }))).toBe(engine === 'llm_ocr')
+  })
+
   it('offers only a retry when the settings are not the cause', async () => {
     await show(failed({ error: 'timed_out' }))
     await screen.findByText(RUN_COPY.failedAt(STEP_NAMES.translation))

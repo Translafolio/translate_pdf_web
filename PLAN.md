@@ -4,13 +4,20 @@ The build plan and design system for the web app. Work through the phases in
 order and tick the checkboxes as each item lands. When a decision changes,
 update this file in the same change.
 
-- Design references: [references/UI_REFERENCE.MD](references/UI_REFERENCE.MD)
-  and its images. "Image N" below means `references/image-N.png`, and "image 0"
-  means `references/image.png` (the dark quick-actions grid).
+**Release status.** The web app shipped in v0.1.0. Phase 9 lists the
+remaining follow-up work. The dark theme was deferred (§9.7).
+
+- Design references: `references/UI_REFERENCE.MD` and its images are **not in
+  this repository** (the folder is not tracked), so the links were removed. The
+  tokens in §3 were sampled from them and are the source of truth now. "Image N"
+  below means the N-th reference screenshot, and "image 0" the dark
+  quick-actions grid.
 - Backend contract: `../translate_pdf_api/openapi/openapi.yaml`
   (base path `/v1`, session cookie or bearer token, errors as RFC 9457 `Problem`).
-- Implementation rules: [AGENTS.md](AGENTS.md) and
-  [.claude/skills/frontend-development/SKILL.md](.claude/skills/frontend-development/SKILL.md).
+- Implementation rules: [AGENTS.md](AGENTS.md) (checks, tests, coverage, git flow)
+  and [.claude/skills/frontend-development/SKILL.md](.claude/skills/frontend-development/SKILL.md).
+- Release flow, rulesets and Actions policy: [docs/github-setup.md](docs/github-setup.md).
+  Running it: [README.md](README.md).
 
 ---
 
@@ -554,19 +561,17 @@ for `credential_unavailable`, "Delete some files" for `storage_full`, and so on.
 
 ### 6.4 Backend requests (for `translate_pdf_api`)
 
-All five are answered. §6.4.3 to §6.4.5 were built in the API on its
-`feature/text-edits` branch (uncommitted) after Phase 3, and the frontend uses
-them. The contract is the source of
-truth: `../translate_pdf_api/openapi/openapi.yaml` (the "Editing" tag and
+All five are answered, built in the API and used by the frontend. They are in
+the released API (0.3.1 is the latest stable, 2026-12-23), together with the SDK
+it needs (1.4.1). The contract is the source of truth:
+`../translate_pdf_api/openapi/openapi.yaml` (the "Editing" tag and
 `POST /sessions`). Regenerate the types with `gen:api` before building against
 it.
 
 #### 6.4.1 Editing the translated text
 
-**Status:** in the API's contract and source on its `feature/text-edits`
-branch, together with SDK support on the SDK's branch of the same name.
-Committed locally, not merged. Running on the local dev stack (port 3000), per
-the backend session; the frontend checks it in Phase 4. Types are generated
+**Status:** built and released in the API and the SDK, and used by the editor
+since Phase 4. Types are generated
 (`TextBlock`, `BoundingBox`, `BlockEdit`, `RenderRequest` in
 [src/shared/models/api.ts](src/shared/models/api.ts)).
 
@@ -653,10 +658,8 @@ run.
   `SESSION_LIFETIME` of 7 days.
 - `Session.expires_at` already reports the result, so the frontend needs
   nothing else.
-- **Status:** in the API's contract and source on its `feature/text-edits`
-  branch (committed locally, not merged). Running on the local dev stack
-  (port 3000) and verified there: 90 days with `remember_me`, 7 without. The
-  frontend uses it (Phase 2).
+- **Status:** built and released in the API; verified: 90 days with
+  `remember_me`, 7 without. The frontend uses it (Phase 2).
 
 #### 6.4.3 Search, status and latest run on the file list
 
@@ -722,17 +725,19 @@ edited PDFs (§6.4.1 counts them toward storage).
 
 ## 7. Technical foundation
 
-### 7.1 What exists today
+### 7.1 Stack
 
-- React 19, Vite 8, TypeScript 7, React Compiler, oxlint, and bun.
-- No router, no styling system and no data library yet.
-- The `src/` folder still holds the Vite template.
+- React 19, Vite 8, TypeScript 7, React Compiler, oxlint, react-doctor and bun
+  (1.5, pinned in `.bun-version`).
+- Tests: Vitest 5 with Testing Library and jsdom, at 100% coverage (§8, AGENTS.md).
+- The app has no server of its own: the built page is static, and the API is
+  reached on the same origin (§7.3).
 
-### 7.2 Proposed dependencies (decision needed, see §9)
+### 7.2 Dependencies (approved, §9.1)
 
 Each dependency below meets a concrete requirement of this plan. The skill's
 reference patterns already assume TanStack Query, React Hook Form + Zod, and
-Zustand.
+Zustand. Radix also has a slider.
 
 | Need | Proposal | Why |
 | --- | --- | --- |
@@ -757,9 +762,15 @@ Zustand.
   (read through `loadEnv`) or in the shell for one run. The
   API sets no CORS headers, so production needs the same-origin reverse proxy
   too.
-- **Type generation:** add a `gen:api` script that runs `openapi-typescript`
+- **Type generation:** the `gen:api` script runs `openapi-typescript`
   against `../translate_pdf_api/openapi/openapi.yaml` and writes
-  `src/shared/models/api.gen.ts`.
+  `src/shared/models/api.gen.ts`. CI doesn't check that the file matches the
+  contract, because the API is a separate repository (Phase 9).
+- **Image:** the `Dockerfile` builds the page with bun and serves `dist` with
+  `serve` on port 3000. It has no `/v1` proxy: a reverse proxy in front must send
+  `/v1` to the API (with `flush_interval -1` for the event stream) and add
+  `Content-Security-Policy: frame-ancestors 'none'`, which a meta tag can't do.
+  The README has a Caddy sample.
 - **Authenticated downloads:** downloads need the `Session-Transport` header, so fetch a blob,
   create an object URL, and revoke it afterwards. Uploads use XHR to report
   progress.
@@ -782,21 +793,30 @@ src/
     ├── auth/ dashboard/ documents/ document/ workspace/ run/
     ├── translate/ models/ storage/ activity/ settings/ tools/
     │   └── <page>/{components,hooks,models,utils}/<Page>.tsx
+tests/                   # mirrors src/, one test file per source file
+├── support/             # setup, renderPage, mockGet, spyApi, factories
+└── github/              # tests of .github/scripts
 ```
 
 ---
 
 ## 8. Phases
 
-Each phase ends with these quality gates:
+Each phase ended with lint, build, React Doctor and a manual check at widths
+375, 768, 1280 and 1440, of keyboard use, and of loading, empty, error and
+success states. Tests came after the features (Phase 9), so phases 0 to 10
+were built without them.
 
+**Now,** every change runs the four checks of AGENTS.md, and CI runs them again
+on every pull request:
+
+- `bun run doctor`
 - `bun run lint`
+- `bun run coverage` (Vitest, fails below 100% of statements, branches,
+  functions and lines over all of `src/`)
 - `bun run build`
-- `bunx react-doctor@latest -y --verbose --no-score`
-- A manual check at widths 375, 768, 1280 and 1440, of keyboard use, and of
-  loading, empty, error and success states.
 
-No tests are written unless they are requested (per AGENTS.md).
+New code ships with its tests in the same commit, mirrored under `tests/`.
 
 ### Phase 0: decisions and foundation ✅
 
@@ -1018,18 +1038,15 @@ Notes:
 
 - [x] Folders, local-only: tree, create, rename, delete, move a document, counts.
 - [x] OCR, Images to PDF and PDF tools mock flows.
-- [x] Glossary forms.
+- [x] Glossary forms. **Removed on 2026-12-22** (see below).
 
 Notes:
 
 - Folders and the tool flows were mocks here. Round 4 replaced them.
-- **Glossary** uses the real API: `POST /series` (title, other titles) and
-  `POST /glossary-terms` (series, source language, term, kind, translations).
-  Zod schemas mirror openapi.yaml's limits.
-  - The API cannot remove entries, so the page warns that entries are shared
-    with everyone.
-  - A "Saved on this device" card recorded what this browser saved. Phase 10
-    replaced it with the server's lists.
+- **Glossary** used the real API (`POST /series`, `POST /glossary-terms`). The
+  API's glossary was shared by every user, who could change everyone's entries
+  and could not remove them, so the API and the web app dropped it in the
+  security fixes of 2026-12-22. Phase 10's glossary work went with it.
 - **Fix:** with the React Compiler, react-hook-form's `reset()` dropped the
   memoized input refs. The field then kept its text but submitted empty, and
   the next save failed. Resets now pass `keepFieldsRef: true`. This also
@@ -1047,7 +1064,7 @@ Notes:
       regions, reduced motion.
 - [x] Animation tuning, empty-state illustrations, error copy review.
 - [ ] Dark theme, if chosen in §9. **Not chosen:** §9.7 is still "light only",
-      so it is not built. Tokens are semantic, so dark is a second token set
+      so it is not built (2026-12-25). Tokens are semantic, so dark is a second token set
       when wanted.
 - [x] Bundle size: every route page is lazy now.
 
@@ -1177,42 +1194,68 @@ Every feature with a `Preview` chip is real, across the SDK, API and web app.
 - [x] **Images to PDF** and **PDF tools** (§5.7).
 - [x] `src/mocks/` and all `Preview` chips are gone.
 
-### Phase 9: ship it (proposed)
+### Phase 9: ship it (in progress)
 
-On hold: the repositories stay local for now.
+The SDK, API and web app all have stable releases under `Translafolio`.
 
-The three parts are finished only on one machine. The order matters: the API
-can't be released before the SDK.
+**Security fixes (2026-12-22)**, built across the API and the web app:
 
-- [ ] Web: a GitHub repository, a first push, and a README in place of Vite's.
-- [ ] SDK: merge `feature/text-edits` and release it.
-- [ ] API: install the released SDK instead of `vendor/`, then merge and release.
-      Existing databases need the statements for `runs.error_cause`,
-      `files.thumbnail` and `files.thumbnail_failed` (in `file_contents` before
-      2026-12-22), and round 4's folders, token usage and text extractions.
-- [ ] Web: a Docker image whose server also proxies `/v1`, with a strict
-      Content-Security-Policy (§5.8), added to the API's Compose file. The build
-      has the policy in a meta tag, which can't forbid framing: the server must
-      also send `Content-Security-Policy: frame-ancestors 'none'`.
-- [ ] Web: CI for lint, types and build, and a check that `api.gen.ts` matches
-      the contract.
+- [x] The session token lives in an HttpOnly cookie with `Session-Transport:
+      cookie` (§5.8), and the page keeps only `{ expiresAt }`.
+- [x] Change the password, which ends every other session, and sign out
+      everywhere (§5.6).
+- [x] A strict Content-Security-Policy in the built page (§5.8), and a
+      redirect with hidden characters can't leave the site.
+- [x] The shared glossary is removed (§1).
+- The new web app needs the new API: against an older one, sign-in doesn't hold.
 
-### Phase 10: more ✅
+**Repository, tests and CI (2026-12-23 to 2026-12-24):**
+
+- [x] A GitHub repository, a README in place of Vite's, and the release flow
+      of the API ported to bun: work branch → `develop` → `main`, a beta image
+      on every merge into `develop`, a stable image and GitHub release on every
+      merge into `main` (`.github/`, described in
+      [docs/github-setup.md](docs/github-setup.md)).
+- [x] Tests: 375 test files in `tests/`, mirroring `src/`, at 100% coverage.
+- [x] CI: the four checks and a secret scan on every pull request, and the image
+      built without being pushed.
+- [x] The five rulesets and the Actions policy (selected actions, SHA pinning,
+      read-only token) applied; the secret `VERSION_BUMP_TOKEN` is set.
+- [x] The web image: `ghcr.io/translafolio/translate_pdf_web`, serving the page
+      only (§7.3). **Deviation:** the plan had the image proxy `/v1` and join
+      the API's Compose file. It stays a static server, and the README shows a
+      Caddy proxy that also sends `frame-ancestors 'none'`.
+- [x] SDK and API released; the API no longer vendors the SDK.
+
+- [x] **First release.** PR #3 promoted `develop` to `main` for v0.1.0.
+
+**Follow-up**
+
+- [ X ] **GHCR package.** It is created private on the first publish: set its
+      visibility, link it to the repository, and give the repository write
+      access under the package's Actions access
+      ([docs/github-setup.md](docs/github-setup.md)).
+- [ ] **Existing databases** need the API's upgrade statements (round 4's
+      folders, token usage and text extractions, `runs.error_cause`,
+      `files.thumbnail`, and the security fixes). Those belong to the API's
+      release notes.
+- [ ] **Cleanup.** `shared/hooks/useImportLocalFolders.ts` imported the folders
+      that browsers kept before round 4, and can be deleted once nobody has any
+      left. Safari is still untested.
+
+### Phase 10: more ✅ (glossary removed)
 
 - [x] **Large scans.** Until the PDF is in, the viewer shows the server's picture
       of page 1, on the canvas and in the thumbnails, and "Opening the PDF…
       5.2 MB of 16.6 MB". The picture stays until pdf.js has drawn the page, and
       its shape sizes the other sheets, so nothing jumps.
-- [x] **Glossary.** `GET /series` and `GET /glossary-terms` (SDK and API) are
-      searchable and paged by offset. The settings page lists what the server
-      has, and the series fields, also in the translation options, suggest
-      registered titles by any of their names.
+- [x] **Glossary.** Searchable lists and series suggestions. **Removed on
+      2026-12-22** because the glossary was shared between users (§1).
 - [x] **Unused results.** Leaving a tool page by a link or Back asks first, and
       closing the tab asks through the browser. Signing out doesn't ask.
 
-Verified in Chrome: a 17 MB scan at 3 MB/s, 57 terms over two pages, searches by
-alias and by translation, a term saved with a suggested series, both ways of
-leaving a tool page, and the glossary at 390 px.
+Verified in Chrome: a 17 MB scan at 3 MB/s and both ways of leaving a tool page.
+The glossary checks no longer apply.
 
 ---
 
