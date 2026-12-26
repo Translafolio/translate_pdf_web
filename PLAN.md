@@ -4,11 +4,8 @@ The build plan and design system for the web app. Work through the phases in
 order and tick the checkboxes as each item lands. When a decision changes,
 update this file in the same change.
 
-**Status on 2026-12-25:** every feature is built and runs against the real API
-(phases 0 to 8 and 10, and feedback rounds 1 to 4). The app has tests at 100%
-coverage and a CI/CD release flow. The only unchecked items are the dark theme
-(not chosen, §9.7) and the first release (Phase 9: the pull request from
-`develop` into `main` is open).
+**Release status.** The web app shipped in v0.1.0. Phase 9 lists the
+remaining follow-up work. The dark theme was deferred (§9.7).
 
 - Design references: `references/UI_REFERENCE.MD` and its images are **not in
   this repository** (the folder is not tracked), so the links were removed. The
@@ -18,7 +15,7 @@ coverage and a CI/CD release flow. The only unchecked items are the dark theme
 - Backend contract: `../translate_pdf_api/openapi/openapi.yaml`
   (base path `/v1`, session cookie or bearer token, errors as RFC 9457 `Problem`).
 - Implementation rules: [AGENTS.md](AGENTS.md) (checks, tests, coverage, git flow)
-  and [.agents/skills/frontend-development/SKILL.md](.agents/skills/frontend-development/SKILL.md).
+  and [.claude/skills/frontend-development/SKILL.md](.claude/skills/frontend-development/SKILL.md).
 - Release flow, rulesets and Actions policy: [docs/github-setup.md](docs/github-setup.md).
   Running it: [README.md](README.md).
 
@@ -1199,8 +1196,7 @@ Every feature with a `Preview` chip is real, across the SDK, API and web app.
 
 ### Phase 9: ship it (in progress)
 
-The repositories are on GitHub under `Translafolio`. The SDK (1.4.1) and the API
-(0.3.1) are released; the web app's first release is the open item.
+The SDK, API and web app all have stable releases under `Translafolio`.
 
 **Security fixes (2026-12-22)**, built across the API and the web app:
 
@@ -1231,13 +1227,10 @@ The repositories are on GitHub under `Translafolio`. The SDK (1.4.1) and the API
       Caddy proxy that also sends `frame-ancestors 'none'`.
 - [x] SDK and API released; the API no longer vendors the SDK.
 
-**Open:**
+- [x] **First release.** PR #3 promoted `develop` to `main` for v0.1.0.
 
-- [ ] **First release.** Pull request #3 (`develop` into `main`) is open and its
-      checks were running on 2026-12-25. Merging it runs `release.yml`: the
-      stable version commit, the image, the GitHub release, `release/vX.Y.Z`
-      and the merge of `main` back into `develop`. `package.json` is still
-      `0.0.0` on `main` and `develop`.
+**Follow-up**
+
 - [ X ] **GHCR package.** It is created private on the first publish: set its
       visibility, link it to the repository, and give the repository write
       access under the package's Actions access
