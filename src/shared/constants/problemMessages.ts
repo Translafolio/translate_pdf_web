@@ -38,3 +38,15 @@ export const PROBLEM_MESSAGES: Record<ProblemCode, string> = {
 
 export const NETWORK_ERROR_MESSAGE = "Can't reach the server. Check your connection and try again."
 export const UNKNOWN_ERROR_MESSAGE = 'Something went wrong. Try again.'
+
+/** Only show known validation reasons. Never echo arbitrary server text. */
+export const PDF_MESSAGES = new Map([
+  ['PDFs with JavaScript are not accepted', 'This PDF contains JavaScript. Export a copy without scripts.'],
+  ['Password-protected PDFs are not supported', 'Remove the password from this PDF before uploading it.'],
+  ['Input file has an invalid PDF signature', 'The PDF header is invalid. Export the document as a PDF again.'],
+  ['Input PDF has a missing or invalid end marker', 'The PDF may be incomplete. Download it again and retry.'],
+  ['Input PDF has damaged document structure', 'The PDF structure is damaged. Export a new copy and try again.'],
+  ['Input PDF has damaged page structure', 'The PDF has damaged pages. Export a new copy and try again.'],
+  ['Input PDF exceeds the 1500 page limit', 'Split this PDF into files of 1,500 pages or fewer.'],
+  ['The PDF takes too long to read', 'Checking this PDF took too long. Try splitting it into smaller files.'],
+])
