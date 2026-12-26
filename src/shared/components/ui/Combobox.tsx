@@ -28,6 +28,8 @@ export type ComboboxProps = {
   name?: string
   /** Most suggestions listed at once; typing narrows them. */
   limit?: number
+  /** Show alternatives to the saved value until the user types. */
+  browseOnFocus?: boolean
 }
 
 const textOf = ({ value, keywords }: ComboboxSuggestion) => (keywords ? `${value} ${keywords}` : value)
@@ -47,6 +49,7 @@ const Combobox = ({
   disabled,
   name,
   limit = 60,
+  browseOnFocus = false,
 }: ComboboxProps) => {
   const inputId = useId()
   const listId = `${inputId}-list`
@@ -56,11 +59,14 @@ const Combobox = ({
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
 
-  const shown = matchOptions(suggestions, value, textOf).slice(0, limit)
+  const [typing, setTyping] = useState(false)
+  const filter = browseOnFocus && !typing ? '' : value
+  const shown = matchOptions(suggestions, filter, textOf).slice(0, limit)
   const expanded = open && shown.length > 0
   const activeSuggestion = expanded ? shown[active] : undefined
 
   const choose = (suggestion: ComboboxSuggestion) => {
+    setTyping(false)
     onChange(suggestion.value)
     setOpen(false)
     setActive(-1)
@@ -113,6 +119,7 @@ const Combobox = ({
               disabled={disabled}
               value={value}
               onChange={(event) => {
+                setTyping(true)
                 onChange(event.target.value)
                 setOpen(true)
                 setActive(-1)
@@ -121,6 +128,7 @@ const Combobox = ({
               onClick={() => setOpen(true)}
               onBlur={() => {
                 setOpen(false)
+                setTyping(false)
                 onBlur?.()
               }}
               onKeyDown={onKeyDown}

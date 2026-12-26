@@ -201,6 +201,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/llm-credentials/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check the provider's model list without saving or running a model */
+        post: operations["testLlmConnection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/llm-credentials/{credential_id}": {
         parameters: {
             query?: never;
@@ -1100,6 +1117,11 @@ export interface components {
              */
             expires_at: string;
         };
+        LlmConnectionResult: {
+            connected: boolean;
+            /** @description Installed Ollama model tags. Empty for other providers and failed connections. */
+            models: string[];
+        };
         /**
          * @description `openai` also covers any OpenAI-compatible service, through `base_url`.
          *     `ollama` always needs a `base_url`.
@@ -1111,13 +1133,13 @@ export interface components {
             name: string;
             provider: components["schemas"]["LlmProvider"];
             /**
-             * @description Custom endpoint; null uses the provider's own. It must be a public HTTPS address
-             *     unless the server allows private ones (`endpoint_not_allowed`).
+             * @description Custom endpoint. Null uses the provider's own. HTTP requires `verify_tls: false`.
+             *     Private addresses require server permission (`endpoint_not_allowed`).
              * @default null
              */
             base_url: string | null;
             /**
-             * @description Set to false to accept an endpoint with an invalid or self-signed certificate.
+             * @description Set to false to allow unencrypted HTTP or HTTPS with an unverified certificate.
              *     Only possible with a `base_url`. **Your key and the content of your pages can then
              *     be intercepted.** Results are cached apart from verified ones.
              * @default true
@@ -1996,6 +2018,37 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
+    testLlmConnection: {
+        parameters: {
+            query?: {
+                /** @description Reuse this credential's key only for its original endpoint and provider. */
+                credential_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LlmCredentialInput"];
+            };
+        };
+        responses: {
+            /** @description Connection status and selectable model tags for Ollama. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LlmConnectionResult"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
             413: components["responses"]["TooLarge"];
             422: components["responses"]["InvalidRequest"];
         };

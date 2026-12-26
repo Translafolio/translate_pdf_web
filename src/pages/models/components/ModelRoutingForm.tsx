@@ -39,7 +39,7 @@ const ModelRoutingForm = ({ settings, credentials }: ModelRoutingFormProps) => {
     mode: 'onTouched',
     defaultValues: routingFormDefaults(settings, credentials[0].id),
   })
-  const providers = new Map(credentials.map((credential) => [credential.id, credential.provider]))
+  const byId = new Map(credentials.map((credential) => [credential.id, credential]))
   const ocrUsesDefault = useWatch({ control, name: 'ocr.useDefault' })
   const credentialOptions = credentials.map((credential) => ({
     value: credential.id,
@@ -70,7 +70,7 @@ const ModelRoutingForm = ({ settings, credentials }: ModelRoutingFormProps) => {
           register={register}
           errors={errors}
           credentialOptions={credentialOptions}
-          providerOf={(id) => providers.get(id) ?? null}
+          credentialOf={(id) => byId.get(id) ?? null}
           // LLM OCR reads page images: its model, or the default when OCR uses it.
           needsVision={step === 'ocr' || (step === 'default' && ocrUsesDefault)}
         />

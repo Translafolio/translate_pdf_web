@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { apiOk, createQueryWrapper, spyApi } from '@support/queryWrapper'
+import { makeCredential } from '@support/factories'
 import { MODEL_LABELS } from '@/shared/constants/modelLabels'
 import type { KnownLlmModel } from '@/shared/models/api'
 import ModelField from '@/shared/components/llm/ModelField'
@@ -11,15 +12,28 @@ describe('ModelField', () => {
     const { wrapper: Wrapper } = createQueryWrapper()
     return render(
       <Wrapper>
-        <ModelField label="Model" provider="openai" value="" onChange={vi.fn()} {...props} />
+        <ModelField label="Model" credential={makeCredential()} value="" onChange={vi.fn()} {...props} />
       </Wrapper>,
     )
   }
   const hint = () => screen.getByRole('combobox', { name: 'Model' }).getAttribute('aria-describedby')
 
+  it('distinguishes loading, empty and unavailable Ollama servers', async () => {
+    const post = spyApi('POST').mockReturnValue(apiOk({ connected: true, models: [] }))
+    const credential = makeCredential({ provider: 'ollama' })
+    const { unmount } = field({ credential })
+    expect(screen.getByText(MODEL_LABELS.ollamaLoading)).toBeInTheDocument()
+    expect(await screen.findByText(MODEL_LABELS.ollamaEmpty)).toBeInTheDocument()
+    unmount()
+    post.mockReturnValue(apiOk({ connected: false, models: [] }))
+    field({ credential, value: 'custom:latest' })
+    expect(await screen.findByText(MODEL_LABELS.ollamaFailed)).toBeInTheDocument()
+    expect(screen.getByRole('combobox')).toBeEnabled()
+  })
+
   it('asks for a credential before it has a provider', () => {
     spyApi('GET').mockReturnValue(apiOk([]))
-    field({ provider: null })
+    field({ credential: null })
     expect(screen.getByText(MODEL_LABELS.chooseCredential)).toBeInTheDocument()
   })
 
@@ -39,7 +53,7 @@ describe('ModelField', () => {
     const { wrapper: Wrapper } = createQueryWrapper()
     rerender(
       <Wrapper>
-        <ModelField label="Model" provider="openai" value="openai/text-only" onChange={vi.fn()} />
+        <ModelField label="Model" credential={makeCredential()} value="openai/text-only" onChange={vi.fn()} />
       </Wrapper>,
     )
     await waitFor(() => expect(screen.getByText(MODEL_LABELS.textOnly)).toBeInTheDocument())

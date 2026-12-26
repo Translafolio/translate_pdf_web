@@ -28,6 +28,8 @@ export const createCredentialFormSchema = ({ editing }: CredentialFormContext) =
       }
       if (values.baseUrl !== '' && (values.baseUrl.length < 8 || !URL_PATTERN.test(values.baseUrl))) {
         context.addIssue({ code: 'custom', path: ['baseUrl'], message: CREDENTIAL_ERRORS.urlFormat })
+      } else if (values.verifyTls && /^http:/i.test(values.baseUrl)) {
+        context.addIssue({ code: 'custom', path: ['baseUrl'], message: CREDENTIAL_ERRORS.httpRequiresOptOut })
       }
       if (values.apiKey !== '' && !API_KEY_PATTERN.test(values.apiKey)) {
         context.addIssue({ code: 'custom', path: ['apiKey'], message: CREDENTIAL_ERRORS.keyFormat })

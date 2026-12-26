@@ -17,6 +17,20 @@ export const PROVIDERS: ProviderInfo[] = [
   { value: 'ollama', label: 'Ollama' },
 ]
 
+export const PROVIDER_BASE_URLS: Record<LlmProvider, string> = {
+  openai: 'https://api.openai.com/v1',
+  anthropic: 'https://api.anthropic.com',
+  gemini: 'https://generativelanguage.googleapis.com',
+  mistral: 'https://api.mistral.ai/v1',
+  deepseek: 'https://api.deepseek.com',
+  openrouter: 'https://openrouter.ai/api/v1',
+  groq: 'https://api.groq.com/openai/v1',
+  xai: 'https://api.x.ai/v1',
+  together_ai: 'https://api.together.ai/v1',
+  fireworks_ai: 'https://api.fireworks.ai/inference/v1',
+  ollama: 'http://localhost:11434',
+}
+
 export const PROVIDER_VALUES = PROVIDERS.map((provider) => provider.value) as [LlmProvider, ...LlmProvider[]]
 
 export const providerLabel = (provider: LlmProvider) =>

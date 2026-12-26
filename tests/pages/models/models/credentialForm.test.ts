@@ -41,6 +41,9 @@ describe('createCredentialFormSchema', () => {
 
   it('checks the address', () => {
     expect(messages({ baseUrl: 'ftp://x' })).toEqual([CREDENTIAL_ERRORS.urlFormat])
+    expect(messages({ baseUrl: 'HTTP://example.com' })).toEqual([CREDENTIAL_ERRORS.httpRequiresOptOut])
+    expect(messages({ baseUrl: 'http://example.com', verifyTls: false })).toEqual([])
+    expect(messages({ baseUrl: 'ftp://example.com', verifyTls: false })).toEqual([CREDENTIAL_ERRORS.urlFormat])
     expect(messages({ baseUrl: 'http://' })).toEqual([CREDENTIAL_ERRORS.urlFormat])
     expect(messages({ baseUrl: 'https://api.example.com/v1' })).toEqual([])
     expect(messages({ baseUrl: `https://${'a'.repeat(2050)}.com` })).toContain(CREDENTIAL_ERRORS.urlTooLong)

@@ -1,13 +1,13 @@
 import { MODEL_LABELS } from '../../constants/modelLabels'
 import { useKnownModels } from '../../hooks/useKnownModels'
-import type { KnownLlmModel, LlmProvider } from '../../models/api'
+import { useOllamaModels } from '../../hooks/useOllamaModels'
+import type { KnownLlmModel, LlmCredential, LlmProvider } from '../../models/api'
 import { formatTokens } from '../../utils/format'
 import Combobox from '../ui/Combobox'
 
 export type ModelFieldProps = {
   label: string
-  /** The provider of the chosen credential; null before one is chosen. */
-  provider: LlmProvider | null
+  credential: LlmCredential | null
   value: string
   onChange: (value: string) => void
   onBlur?: () => void
@@ -37,11 +37,22 @@ const hintFor = (provider: LlmProvider | null, known: KnownLlmModel[], value: st
   return describe(model)
 }
 
-/** A model name, completed from the models LiteLLM knows for the credential's provider. */
-const ModelField = ({ label, provider, value, onChange, onBlur, error, name, needsVision = false }: ModelFieldProps) => {
-  const models = useKnownModels(provider)
+const ollamaHint = (query: ReturnType<typeof useOllamaModels>) => {
+  if (query.isPending) return MODEL_LABELS.ollamaLoading
+  if (!query.data) return MODEL_LABELS.ollamaFailed
+  return query.data.length === 0 ? MODEL_LABELS.ollamaEmpty : undefined
+}
+
+/** Ollama reports installed tags without the capability metadata of the static catalogue. */
+const ModelField = ({ label, credential, value, onChange, onBlur, error, name, needsVision = false }: ModelFieldProps) => {
+  const provider = credential?.provider ?? null
+  const ollama = provider === 'ollama'
+  const installed = useOllamaModels(ollama ? credential : null)
+  const models = useKnownModels(ollama ? null : provider)
   const known = models.data ?? []
-  const suggestions = known.map((model) => ({ value: model.id, hint: describe(model) }))
+  const suggestions = ollama
+    ? (installed.data ?? []).map((id) => ({ value: id }))
+    : known.map((model) => ({ value: model.id, hint: describe(model) }))
 
   return (
     <Combobox
@@ -51,8 +62,9 @@ const ModelField = ({ label, provider, value, onChange, onBlur, error, name, nee
       onChange={onChange}
       onBlur={onBlur}
       suggestions={suggestions}
+      browseOnFocus={ollama}
       placeholder={MODEL_LABELS.placeholder}
-      hint={hintFor(provider, known, value, needsVision)}
+      hint={ollama ? ollamaHint(installed) : hintFor(provider, known, value, needsVision)}
       error={error}
     />
   )
