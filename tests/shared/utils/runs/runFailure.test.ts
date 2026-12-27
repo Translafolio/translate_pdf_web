@@ -27,3 +27,12 @@ describe('run failures', () => {
     expect(help.needsSettings).toBe(true)
   })
 })
+
+it('uses provider evidence to suggest a specific fix', () => {
+  const failure = run({ error: 'ocr_failed', error_cause: 'provider_error' })
+  const diagnostic = { kind: 'APIError', code: 'invalid_request_error', parameter: 'billing_mode', status: 402, retry_after: null }
+  expect(runFailureHelp({ ...failure, provider_diagnostic: { ...diagnostic, reason: 'billing_mode' } }).message)
+    .toContain('billing mode')
+  expect(runFailureHelp({ ...failure, provider_diagnostic: { ...diagnostic, reason: 'image_unsupported' } }))
+    .toMatchObject({ needsSettings: true, message: expect.stringContaining('image input') })
+})

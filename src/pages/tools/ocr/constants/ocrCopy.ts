@@ -64,6 +64,7 @@ export const EXTRACTION_COPY = {
   openDocument: 'Open document',
   translate: 'Translate',
   cancel: 'Cancel',
+  cancelExtraction: 'Cancel text extraction',
   cancelFailed: "Couldn't cancel",
   notFoundTitle: 'Text extraction not found',
   notFoundText: 'It or its document may have been deleted, or the link is wrong.',

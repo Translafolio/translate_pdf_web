@@ -1,3 +1,4 @@
+import type { ErrorDetails } from '../utils/errorDetails'
 import type { PdfFile, Run, RunOptions } from './api'
 
 /** Enough of a stored file to start a run of it. */
@@ -7,6 +8,7 @@ export type StoredFileRef = Pick<PdfFile, 'id' | 'name'>
 export type JobSource = { kind: 'upload'; file: File } | { kind: 'stored'; file: StoredFileRef }
 
 export type JobFailure = {
+  details?: ErrorDetails
   message: string
   /** The fix is in the model settings, so the toast links there. */
   needsSettings: boolean
@@ -28,6 +30,7 @@ export type Job = {
   /** Why uploading or starting the run failed. A failed run carries its own error. */
   failure: JobFailure | null
   /** A problem that doesn't end the job, such as a download that failed. */
+  noticeDetails?: { failedAction: string; details?: ErrorDetails }
   notice: string | null
   collapsed: boolean
 }

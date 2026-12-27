@@ -28,6 +28,7 @@ export const blankRun = (run: Run): Run => ({
   cache_hit: null,
   error: null,
   error_cause: null,
+  provider_diagnostic: null,
   started_at: null,
   finished_at: null,
 })

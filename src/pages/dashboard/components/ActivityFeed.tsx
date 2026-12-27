@@ -36,6 +36,7 @@ const FeedBody = ({ period }: FeedBodyProps) => {
   if (recent.error) {
     return (
       <InlineAlert
+        error={recent.error}
         tone="danger"
         title={DASHBOARD_COPY.activityFailed}
         action={<Button onClick={recent.refetch}>{DASHBOARD_COPY.retry}</Button>}

@@ -52,7 +52,7 @@ const ExtractedText = ({ extraction, documentName }: ExtractedTextProps) => {
         {text.copied === null ? null : EXTRACTION_COPY.copied}
       </p>
       {text.failure ? (
-        <InlineAlert tone="danger" title={text.failure.title}>
+        <InlineAlert tone="danger" title={text.failure.title} details={text.failure.details}>
           {text.failure.message}
         </InlineAlert>
       ) : null}
@@ -69,6 +69,7 @@ const ExtractedText = ({ extraction, documentName }: ExtractedTextProps) => {
         : null}
       {loaded.error ? (
         <InlineAlert
+          error={loaded.error}
           tone="danger"
           title={EXTRACTION_COPY.textFailed}
           action={

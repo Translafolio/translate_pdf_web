@@ -35,6 +35,7 @@ const TokenUsageContent = ({ usage, isPending, error, onRetry }: TokenUsageConte
   if (!usage) {
     return (
       <InlineAlert
+        error={error}
         tone="danger"
         title={ACTIVITY_COPY.tokenFailed}
         action={

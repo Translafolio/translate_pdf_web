@@ -74,6 +74,7 @@ const MoveToFolderDialog = () => {
         <form id={FORM_ID} className={styles.moveForm} onSubmit={submit}>
           {error ? (
             <InlineAlert
+              error={error}
               tone="danger"
               title={FOLDER_LABELS.loadFailed}
               action={<Button size="sm" onClick={refetch}>{FOLDER_LABELS.retry}</Button>}
@@ -82,7 +83,7 @@ const MoveToFolderDialog = () => {
             </InlineAlert>
           ) : null}
           {move.isError ? (
-            <InlineAlert tone="danger" title={FOLDER_LABELS.moveFailed}>
+            <InlineAlert error={move.error} tone="danger" title={FOLDER_LABELS.moveFailed}>
               {errorMessage(move.error)}
             </InlineAlert>
           ) : null}

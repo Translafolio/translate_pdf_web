@@ -15,7 +15,7 @@ const StorageSummary = () => {
   if (usage.isPending) return <Skeleton height={SKELETON_HEIGHT} radius="var(--radius-lg)" />
   if (usage.error) {
     return (
-      <InlineAlert tone="danger" title={STORAGE_COPY.usageFailed}>
+      <InlineAlert error={usage.error} tone="danger" title={STORAGE_COPY.usageFailed}>
         {errorMessage(usage.error)}
       </InlineAlert>
     )

@@ -70,6 +70,7 @@ const RecentList = () => {
   if (!recent.data) {
     return (
       <InlineAlert
+        error={recent.error}
         tone="danger"
         title={OCR_COPY.recentFailed}
         action={

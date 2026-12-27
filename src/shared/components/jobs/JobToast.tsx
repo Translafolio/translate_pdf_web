@@ -8,6 +8,8 @@ import type { Job } from '../../models/jobs'
 import { useJobs } from '../../stores/useJobs'
 import { isJobCancelable, isJobDone } from '../../utils/jobs/jobStage'
 import { canRetry, jobView, type JobView } from '../../utils/jobs/jobView'
+import { taskDetails, type ErrorDetails } from '../../utils/errorDetails'
+import AdvancedDetails from '../ui/AdvancedDetails'
 import Button from '../ui/Button'
 import { buttonClasses } from '../ui/buttonClasses'
 import IconButton from '../ui/IconButton'
@@ -78,6 +80,23 @@ const JobActions = ({ job, view }: JobActionsProps) => {
   )
 }
 
+type JobBodyProps = { job: Job; view: JobView; details: ErrorDetails | undefined }
+
+const JobBody = ({ job, view, details }: JobBodyProps) => (
+  <>
+    {view.steps.length > 0 ? <StepProgress className={styles.stepProgress} steps={view.steps} /> : null}
+    <AdvancedDetails
+      details={details}
+      failedAction={job.failure && !job.fileId ? RUN_LABELS.upload : RUN_LABELS.translate}
+      message={view.description}
+    />
+    {job.notice ? <p className={styles.notice}>{job.notice}</p> : null}
+    {job.notice && job.noticeDetails ? (
+      <AdvancedDetails {...job.noticeDetails} message={job.notice} />
+    ) : null}
+  </>
+)
+
 /** One translation in the bottom-right stack (PLAN.md §5.2). */
 const JobToast = ({ job }: { job: Job }) => {
   const dismiss = useJobs((state) => state.dismiss)
@@ -86,7 +105,8 @@ const JobToast = ({ job }: { job: Job }) => {
   const [focused, setFocused] = useState(false)
   const view = jobView(job)
   const done = isJobDone(view.stage)
-  const hasBody = view.steps.length > 0 || job.notice !== null
+  const details = job.failure?.details ?? (job.run ? taskDetails(job.run) : undefined)
+  const hasBody = details || view.steps.length > 0 || job.notice !== null
 
   useEffect(() => {
     if (!done || hovered || focused) return
@@ -126,12 +146,7 @@ const JobToast = ({ job }: { job: Job }) => {
         }
         onDismiss={() => dismiss(job.id)}
       >
-        {hasBody ? (
-          <>
-            {view.steps.length > 0 ? <StepProgress className={styles.stepProgress} steps={view.steps} /> : null}
-            {job.notice ? <p className={styles.notice}>{job.notice}</p> : null}
-          </>
-        ) : null}
+        {hasBody ? <JobBody job={job} view={view} details={details} /> : null}
       </Toast>
     </div>
   )

@@ -4,7 +4,7 @@ import Select, { type SelectOption } from '../../../shared/components/ui/Select'
 import Switch from '../../../shared/components/ui/Switch'
 import TextField from '../../../shared/components/ui/TextField'
 import ModelField from '../../../shared/components/llm/ModelField'
-import type { LlmProvider } from '../../../shared/models/api'
+import type { LlmCredential } from '../../../shared/models/api'
 import { MODELS_COPY, STEP_COPY } from '../constants/modelsCopy'
 import type { RoutingFormValues, RoutingStep } from '../models/routingForm'
 import styles from '../ModelsPage.module.css'
@@ -15,12 +15,12 @@ export type RoutingRowProps = {
   register: UseFormRegister<RoutingFormValues>
   errors: FieldErrors<RoutingFormValues>
   credentialOptions: SelectOption[]
-  providerOf: (credentialId: string) => LlmProvider | null
+  credentialOf: (credentialId: string) => LlmCredential | null
   needsVision: boolean
 }
 
 /** One step's credential and model, with token limits folded away (PLAN.md §5.6). */
-const RoutingRow = ({ step, control, register, errors, credentialOptions, providerOf, needsVision }: RoutingRowProps) => {
+const RoutingRow = ({ step, control, register, errors, credentialOptions, credentialOf, needsVision }: RoutingRowProps) => {
   const optional = step !== 'default'
   const [useDefault, credentialId] = useWatch({ control, name: [`${step}.useDefault`, `${step}.credentialId`] })
   const stepErrors = errors[step]
@@ -67,7 +67,7 @@ const RoutingRow = ({ step, control, register, errors, credentialOptions, provid
               <ModelField
                 label={MODELS_COPY.model}
                 name={field.name}
-                provider={credentialId ? providerOf(credentialId) : null}
+                credential={credentialId ? credentialOf(credentialId) : null}
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}

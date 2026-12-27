@@ -1,9 +1,11 @@
 import { RefreshCw } from 'lucide-react'
 import { useState } from 'react'
+import AdvancedDetails from '../../../shared/components/ui/AdvancedDetails'
 import Button from '../../../shared/components/ui/Button'
 import { useJobActions } from '../../../shared/hooks/useJobActions'
 import type { PdfFile, Run } from '../../../shared/models/api'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
+import { requestDetails, type ErrorDetails } from '../../../shared/utils/errorDetails'
 import { OVERVIEW_COPY } from '../constants/overviewCopy'
 import { useTextEdits } from '../stores/useTextEdits'
 import styles from '../DocumentOverviewPage.module.css'
@@ -17,7 +19,7 @@ const UpdatePdfBar = ({ file, run }: UpdatePdfBarProps) => {
   const submitPages = useTextEdits((state) => state.submitPages)
   const { render } = useJobActions()
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ message: string; details?: ErrorDetails } | null>(null)
 
   if (pendingPages.length === 0) return null
 
@@ -27,15 +29,20 @@ const UpdatePdfBar = ({ file, run }: UpdatePdfBarProps) => {
     setError(null)
     render(file, run, pages)
       .then(() => submitPages(pages))
-      .catch((caught: unknown) => setError(`${OVERVIEW_COPY.updateFailed}. ${errorMessage(caught)}`))
+      .catch((caught: unknown) => {
+        setError({ message: `${OVERVIEW_COPY.updateFailed}. ${errorMessage(caught)}`, details: requestDetails(caught) })
+      })
       .finally(() => setBusy(false))
   }
 
   return (
     <div className={styles.updateBar} role="region" aria-label={OVERVIEW_COPY.updatePdf}>
-      <span className={styles.updateText} role="status">
-        {error ?? (run.rendering ? OVERVIEW_COPY.updating : OVERVIEW_COPY.pagesEdited(pendingPages.length))}
-      </span>
+      <div className={styles.updateText} role="status">
+        {error?.message ?? (run.rendering ? OVERVIEW_COPY.updating : OVERVIEW_COPY.pagesEdited(pendingPages.length))}
+        {error ? (
+          <AdvancedDetails details={error.details} failedAction={OVERVIEW_COPY.updatePdf} message={error.message} />
+        ) : null}
+      </div>
       <Button
         variant="primary"
         size="sm"

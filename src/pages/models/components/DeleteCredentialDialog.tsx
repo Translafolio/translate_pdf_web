@@ -47,7 +47,7 @@ const DeleteCredentialDialog = ({ credential, onClose }: DeleteCredentialDialogP
       }
     >
       {deletion.isError ? (
-        <InlineAlert tone={inUse ? 'warning' : 'danger'} title={MODELS_COPY.deleteFailed}>
+        <InlineAlert error={deletion.error} tone={inUse ? 'warning' : 'danger'} title={MODELS_COPY.deleteFailed}>
           {inUse ? MODELS_COPY.inUse : errorMessage(deletion.error)}
         </InlineAlert>
       ) : null}

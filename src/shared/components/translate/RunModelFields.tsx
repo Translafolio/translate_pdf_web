@@ -17,7 +17,7 @@ export type RunModelFieldsProps = {
 const RunModelFields = ({ control, errors }: RunModelFieldsProps) => {
   const [customModel, credentialId, ocrEngine] = useWatch({ control, name: ['customModel', 'credentialId', 'ocrEngine'] })
   const credentials = useLlmCredentials()
-  const provider = credentials.data?.find((credential) => credential.id === credentialId)?.provider ?? null
+  const selected = credentials.data?.find((credential) => credential.id === credentialId) ?? null
   const options = (credentials.data ?? []).map((credential) => ({ value: credential.id, label: credential.name }))
 
   return (
@@ -60,7 +60,7 @@ const RunModelFields = ({ control, errors }: RunModelFieldsProps) => {
               <ModelField
                 label={TRANSLATE_LABELS.model}
                 name={field.name}
-                provider={provider}
+                credential={selected}
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}

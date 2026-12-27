@@ -201,6 +201,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/llm-credentials/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check the provider's model list without saving or running a model */
+        post: operations["testLlmConnection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/llm-credentials/{credential_id}": {
         parameters: {
             query?: never;
@@ -1100,6 +1117,11 @@ export interface components {
              */
             expires_at: string;
         };
+        LlmConnectionResult: {
+            connected: boolean;
+            /** @description Installed Ollama tags or model IDs from a custom OpenAI-compatible endpoint. Empty for other providers and failed connections. */
+            models: string[];
+        };
         /**
          * @description `openai` also covers any OpenAI-compatible service, through `base_url`.
          *     `ollama` always needs a `base_url`.
@@ -1111,13 +1133,13 @@ export interface components {
             name: string;
             provider: components["schemas"]["LlmProvider"];
             /**
-             * @description Custom endpoint; null uses the provider's own. It must be a public HTTPS address
-             *     unless the server allows private ones (`endpoint_not_allowed`).
+             * @description Custom endpoint. Null uses the provider's own. HTTP requires `verify_tls: false`.
+             *     Private addresses require server permission (`endpoint_not_allowed`).
              * @default null
              */
             base_url: string | null;
             /**
-             * @description Set to false to accept an endpoint with an invalid or self-signed certificate.
+             * @description Set to false to allow unencrypted HTTP or HTTPS with an unverified certificate.
              *     Only possible with a `base_url`. **Your key and the content of your pages can then
              *     be intercepted.** Results are cached apart from verified ones.
              * @default true
@@ -1328,6 +1350,19 @@ export interface components {
          * @enum {string}
          */
         RunErrorCause: "provider_auth_failed" | "model_not_found" | "rate_limited" | "provider_unavailable" | "context_too_long" | "content_refused" | "request_rejected" | "provider_error";
+        /** @description Safe metadata from the failed model call. No response text or request payload. */
+        ProviderDiagnostic: {
+            kind: string;
+            /** @description Recognized error code returned by the provider. */
+            code: string | null;
+            /** @description Recognized request parameter identified by the provider. */
+            parameter: string | null;
+            /** @description HTTP status reported by the provider client. */
+            status: number | null;
+            reason: ("billing_mode" | "insufficient_credit" | "image_unsupported" | "invalid_image" | "schema_unsupported" | "invalid_key" | "model_unavailable" | "rate_limit" | "context_limit" | "payload_too_large" | "access_denied" | "invalid_response" | "upstream_failure") | null;
+            /** @description Retry delay in seconds. */
+            retry_after: number | null;
+        };
         Run: {
             /** Format: uuid */
             id: string;
@@ -1356,6 +1391,7 @@ export interface components {
             error: components["schemas"]["RunError"] | null;
             /** @description Set with some `error` values, when the model provider caused the failure. */
             error_cause: components["schemas"]["RunErrorCause"] | null;
+            provider_diagnostic: components["schemas"]["ProviderDiagnostic"] | null;
             /** Format: date-time */
             created_at: string;
             /** Format: date-time */
@@ -1478,6 +1514,7 @@ export interface components {
             error: components["schemas"]["RunError"] | null;
             /** @description Set with some `error` values, when the model provider caused the failure. */
             error_cause: components["schemas"]["RunErrorCause"] | null;
+            provider_diagnostic: components["schemas"]["ProviderDiagnostic"] | null;
             /** Format: date-time */
             created_at: string;
             /** Format: date-time */
@@ -1996,6 +2033,37 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
+    testLlmConnection: {
+        parameters: {
+            query?: {
+                /** @description Reuse this credential's key only for its original endpoint and provider. */
+                credential_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LlmCredentialInput"];
+            };
+        };
+        responses: {
+            /** @description Connection status and selectable models for Ollama and custom OpenAI-compatible endpoints. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LlmConnectionResult"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
             413: components["responses"]["TooLarge"];
             422: components["responses"]["InvalidRequest"];
         };

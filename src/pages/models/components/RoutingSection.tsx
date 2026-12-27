@@ -19,6 +19,7 @@ const RoutingBody = ({ credentials, settings }: RoutingBodyProps) => {
   if (settings.isError) {
     return (
       <InlineAlert
+        error={settings.error}
         tone="danger"
         title={MODELS_COPY.routingFailed}
         action={<Button size="sm" onClick={() => void settings.refetch()}>{MODELS_COPY.retry}</Button>}

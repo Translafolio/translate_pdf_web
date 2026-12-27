@@ -27,6 +27,7 @@ const OverviewProblem = ({ error, notFound, onRetry }: OverviewProblemProps) => 
   }
   return (
     <InlineAlert
+      error={error}
       tone="danger"
       title={OVERVIEW_COPY.loadFailed}
       action={<Button size="sm" onClick={onRetry}>{OVERVIEW_COPY.retry}</Button>}

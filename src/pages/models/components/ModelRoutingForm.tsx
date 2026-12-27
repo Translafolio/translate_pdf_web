@@ -3,7 +3,7 @@ import { CircleCheck } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import Button from '../../../shared/components/ui/Button'
 import InlineAlert from '../../../shared/components/ui/InlineAlert'
-import { providerLabel } from '../../../shared/constants/providers'
+import { credentialProvider, providerLabel } from '../../../shared/constants/providers'
 import type { LlmCredential, LlmSettings } from '../../../shared/models/api'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { MODELS_COPY } from '../constants/modelsCopy'
@@ -39,11 +39,11 @@ const ModelRoutingForm = ({ settings, credentials }: ModelRoutingFormProps) => {
     mode: 'onTouched',
     defaultValues: routingFormDefaults(settings, credentials[0].id),
   })
-  const providers = new Map(credentials.map((credential) => [credential.id, credential.provider]))
+  const byId = new Map(credentials.map((credential) => [credential.id, credential]))
   const ocrUsesDefault = useWatch({ control, name: 'ocr.useDefault' })
   const credentialOptions = credentials.map((credential) => ({
     value: credential.id,
-    label: `${credential.name} · ${providerLabel(credential.provider)}`,
+    label: `${credential.name} · ${providerLabel(credentialProvider(credential))}`,
   }))
   const fieldErrors = save.isError ? routingFieldErrors(save.error) : []
   const generalError = save.isError && fieldErrors.length === 0
@@ -58,7 +58,7 @@ const ModelRoutingForm = ({ settings, credentials }: ModelRoutingFormProps) => {
   return (
     <form className={styles.routing} onSubmit={handleSubmit(submit)} noValidate>
       {generalError ? (
-        <InlineAlert tone="danger" title={MODELS_COPY.routingSaveFailed}>
+        <InlineAlert error={save.error} tone="danger" title={MODELS_COPY.routingSaveFailed}>
           {routingGeneralError(save.error) ?? errorMessage(save.error)}
         </InlineAlert>
       ) : null}
@@ -70,7 +70,7 @@ const ModelRoutingForm = ({ settings, credentials }: ModelRoutingFormProps) => {
           register={register}
           errors={errors}
           credentialOptions={credentialOptions}
-          providerOf={(id) => providers.get(id) ?? null}
+          credentialOf={(id) => byId.get(id) ?? null}
           // LLM OCR reads page images: its model, or the default when OCR uses it.
           needsVision={step === 'ocr' || (step === 'default' && ocrUsesDefault)}
         />

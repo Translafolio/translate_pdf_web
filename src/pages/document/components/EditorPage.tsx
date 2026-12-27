@@ -46,6 +46,7 @@ const PageBody = ({ runId, blocks }: PageBodyProps) => {
   if (blocks.error) {
     return (
       <InlineAlert
+        error={blocks.error}
         tone="danger"
         title={OVERVIEW_COPY.pageFailed}
         action={<Button size="sm" onClick={() => void blocks.refetch()}>{OVERVIEW_COPY.retry}</Button>}

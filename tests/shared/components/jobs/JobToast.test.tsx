@@ -94,8 +94,23 @@ describe('JobToast', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 
+  it('copies the upload action and message without the document name', async () => {
+    const user = userEvent.setup()
+    const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined)
+    await toast(addJob({
+      fileId: null,
+      failure: { message: 'File too large.', needsSettings: false, details: { 'HTTP status': '413' } },
+    }))
+    await user.click(screen.getByText('Advanced details'))
+    await user.click(await screen.findByRole('button', { name: 'Copy details' }))
+    expect(write).toHaveBeenCalledWith('Action: Upload PDF for translation\nMessage: File too large.\nHTTP status: 413')
+  })
+
   it('shows a notice under the text', async () => {
-    await toast(addJob({ notice: 'Could not cancel' }))
+    await toast(addJob({
+      notice: 'Could not cancel',
+      noticeDetails: { failedAction: 'Cancel translation', details: { 'HTTP status': '409' } },
+    }))
     expect(screen.getByText('Could not cancel')).toBeInTheDocument()
   })
 

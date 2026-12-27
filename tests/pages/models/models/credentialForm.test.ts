@@ -41,6 +41,9 @@ describe('createCredentialFormSchema', () => {
 
   it('checks the address', () => {
     expect(messages({ baseUrl: 'ftp://x' })).toEqual([CREDENTIAL_ERRORS.urlFormat])
+    expect(messages({ baseUrl: 'HTTP://example.com' })).toEqual([CREDENTIAL_ERRORS.httpRequiresOptOut])
+    expect(messages({ baseUrl: 'http://example.com', verifyTls: false })).toEqual([])
+    expect(messages({ baseUrl: 'ftp://example.com', verifyTls: false })).toEqual([CREDENTIAL_ERRORS.urlFormat])
     expect(messages({ baseUrl: 'http://' })).toEqual([CREDENTIAL_ERRORS.urlFormat])
     expect(messages({ baseUrl: 'https://api.example.com/v1' })).toEqual([])
     expect(messages({ baseUrl: `https://${'a'.repeat(2050)}.com` })).toContain(CREDENTIAL_ERRORS.urlTooLong)
@@ -50,6 +53,11 @@ describe('createCredentialFormSchema', () => {
 describe('credentialFormDefaults', () => {
   it('starts empty, with OpenAI and TLS on', () => {
     expect(credentialFormDefaults(null)).toEqual({ name: '', provider: 'openai', baseUrl: '', verifyTls: true, apiKey: '' })
+  })
+
+  it('reopens an OpenAI-compatible endpoint as Custom', () => {
+    const base_url = 'https://gateway.example.com/v1'
+    expect(credentialFormDefaults(makeCredential({ base_url }))).toMatchObject({ provider: 'custom', baseUrl: base_url })
   })
 
   it('starts from a credential, without its key', () => {

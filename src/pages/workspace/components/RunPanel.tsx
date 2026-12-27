@@ -2,11 +2,13 @@ import { Link } from '@tanstack/react-router'
 import { History, Settings, X } from 'lucide-react'
 import DocumentStatusChip from '../../../shared/components/documents/DocumentStatusChip'
 import RetryRunButton from '../../../shared/components/documents/RetryRunButton'
+import AdvancedDetails from '../../../shared/components/ui/AdvancedDetails'
 import Button from '../../../shared/components/ui/Button'
 import { buttonClasses } from '../../../shared/components/ui/buttonClasses'
 import EmptyState from '../../../shared/components/ui/EmptyState'
 import InlineAlert from '../../../shared/components/ui/InlineAlert'
 import StepProgress from '../../../shared/components/ui/StepProgress'
+import { taskDetails } from '../../../shared/utils/errorDetails'
 import { runFailureHelp } from '../../../shared/utils/runs/runFailure'
 import { RUN_LABELS } from '../../../shared/constants/runLabels'
 import { useCancelRun } from '../../../shared/hooks/useCancelRun'
@@ -32,7 +34,7 @@ export type RunPanelProps = {
 /** The latest run's live steps, its options, the error with a way out, and history (image 6). */
 const RunPanel = ({ file, runs, shownRunId, onShow, onChanged }: RunPanelProps) => {
   const now = useNow()
-  const { cancel, error: cancelError } = useCancelRun(onChanged)
+  const { cancel, error: cancelError, details: cancelDetails } = useCancelRun(onChanged)
   const latest = runs[0] ?? null
 
   if (!latest) {
@@ -66,12 +68,19 @@ const RunPanel = ({ file, runs, shownRunId, onShow, onChanged }: RunPanelProps) 
               {RUN_LABELS.cancel}
             </Button>
           )}
-          {cancelError ? <p className={styles.errorText}>{cancelError}</p> : null}
+          {cancelError ? (
+            <>
+              <p className={styles.errorText}>{cancelError}</p>
+              <AdvancedDetails details={cancelDetails} failedAction={RUN_LABELS.cancelTranslation} message={cancelError} />
+            </>
+          ) : null}
         </section>
       ) : null}
       {latest.status === 'failed' ? (
         <InlineAlert
           tone="danger"
+          details={taskDetails(latest)}
+          failedAction={RUN_LABELS.translate}
           title={help.message}
           action={
             <>

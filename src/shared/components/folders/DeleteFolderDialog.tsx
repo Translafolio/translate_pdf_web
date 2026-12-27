@@ -51,7 +51,7 @@ const DeleteFolderDialog = ({ folder, onClose, onDeleted }: DeleteFolderDialogPr
       }
     >
       {deletion.isError ? (
-        <InlineAlert tone="danger" title={FOLDER_LABELS.deleteFailed}>
+        <InlineAlert error={deletion.error} tone="danger" title={FOLDER_LABELS.deleteFailed}>
           {errorMessage(deletion.error)}
         </InlineAlert>
       ) : null}

@@ -47,7 +47,7 @@ const DocumentOverviewPage = () => {
         onDelete={setDeleting}
       />
       {downloads.error ? (
-        <InlineAlert tone="danger" title={OVERVIEW_COPY.download}>
+        <InlineAlert details={downloads.details} tone="danger" title={OVERVIEW_COPY.download}>
           {downloads.error}
         </InlineAlert>
       ) : null}
