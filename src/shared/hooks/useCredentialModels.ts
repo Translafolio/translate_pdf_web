@@ -3,10 +3,10 @@ import type { LlmCredential } from '../models/api'
 import { apiClient, unwrap } from '../utils/api/apiClient'
 import { queryKeys } from '../utils/api/queryKeys'
 
-/** One shared request per saved Ollama credential, including after a page reload. */
-export const useOllamaModels = (credential: LlmCredential | null) =>
+/** One shared request per saved credential, including after a page reload. */
+export const useCredentialModels = (credential: LlmCredential | null) =>
   useQuery({
-    queryKey: queryKeys.ollamaModels(credential),
+    queryKey: queryKeys.credentialModels(credential),
     queryFn: credential
       ? async ({ signal }) => {
           const { id, name, provider, base_url, verify_tls } = credential

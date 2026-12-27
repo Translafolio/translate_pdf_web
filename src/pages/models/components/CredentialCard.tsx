@@ -2,7 +2,7 @@ import { Ellipsis, Pencil, ShieldAlert, Trash2 } from 'lucide-react'
 import IconButton from '../../../shared/components/ui/IconButton'
 import LetterAvatar from '../../../shared/components/ui/LetterAvatar'
 import Menu from '../../../shared/components/ui/Menu'
-import { providerLabel } from '../../../shared/constants/providers'
+import { credentialProvider, providerLabel } from '../../../shared/constants/providers'
 import type { LlmCredential } from '../../../shared/models/api'
 import { MODELS_COPY } from '../constants/modelsCopy'
 import styles from '../ModelsPage.module.css'
@@ -16,11 +16,11 @@ export type CredentialCardProps = {
 /** A provider avatar, the name, endpoint and key ending, with Edit and Delete (PLAN.md §5.6). */
 const CredentialCard = ({ credential, onEdit, onDelete }: CredentialCardProps) => (
   <li className={styles.credential}>
-    <LetterAvatar name={providerLabel(credential.provider)} />
+    <LetterAvatar name={providerLabel(credentialProvider(credential))} />
     <div className={styles.credentialText}>
       <span className={styles.credentialName}>{credential.name}</span>
       <span className={styles.credentialMeta}>
-        {providerLabel(credential.provider)} · {credential.base_url ?? MODELS_COPY.providerEndpoint}
+        {providerLabel(credentialProvider(credential))} · {credential.base_url ?? MODELS_COPY.providerEndpoint}
       </span>
       <span className={styles.credentialMeta}>
         <span className={styles.keyEnding}>

@@ -1119,7 +1119,7 @@ export interface components {
         };
         LlmConnectionResult: {
             connected: boolean;
-            /** @description Installed Ollama model tags. Empty for other providers and failed connections. */
+            /** @description Installed Ollama tags or model IDs from a custom OpenAI-compatible endpoint. Empty for other providers and failed connections. */
             models: string[];
         };
         /**
@@ -2038,7 +2038,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Connection status and selectable model tags for Ollama. */
+            /** @description Connection status and selectable models for Ollama and custom OpenAI-compatible endpoints. */
             200: {
                 headers: {
                     [name: string]: unknown;

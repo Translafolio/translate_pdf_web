@@ -1,6 +1,6 @@
 import * as RadixPopover from '@radix-ui/react-popover'
 import { CircleAlert } from 'lucide-react'
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { UI_LABELS } from '../../constants/uiLabels'
 import { cx } from '../../utils/cx'
 import { matchOptions } from '../../utils/search/matchOptions'
@@ -21,6 +21,7 @@ export type ComboboxProps = {
   onChange: (value: string) => void
   onBlur?: () => void
   suggestions: ComboboxSuggestion[]
+  trailing?: ReactNode
   placeholder?: string
   hint?: string
   error?: string
@@ -43,6 +44,7 @@ const Combobox = ({
   onChange,
   onBlur,
   suggestions,
+  trailing,
   placeholder,
   hint,
   error,
@@ -133,6 +135,7 @@ const Combobox = ({
               }}
               onKeyDown={onKeyDown}
             />
+            {trailing}
           </div>
         </RadixPopover.Anchor>
         <RadixPopover.Portal>

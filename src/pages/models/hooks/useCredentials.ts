@@ -14,7 +14,7 @@ export const useSaveCredential = () => {
         ? unwrap(apiClient.PUT('/llm-credentials/{credential_id}', { params: { path: { credential_id: id } }, body: input }))
         : unwrap(apiClient.POST('/llm-credentials', { body: input })),
     onSuccess: (saved, { models }) => {
-      if (models) queryClient.setQueryData(queryKeys.ollamaModels(saved), models)
+      if (models) queryClient.setQueryData(queryKeys.credentialModels(saved), models)
       void queryClient.invalidateQueries({ queryKey: queryKeys.credentials })
     },
   })
@@ -32,9 +32,10 @@ export const useTestConnection = (credential: LlmCredential | null) => {
       })),
     onSuccess: (result, { input }) => {
       // An edited draft must never replace another server's saved suggestions.
-      if (credential?.provider === 'ollama' && input.provider === 'ollama' &&
+      if (credential && input.provider === credential.provider &&
+          (input.provider === 'ollama' || (input.provider === 'openai' && input.base_url)) &&
           input.base_url === credential.base_url && input.verify_tls === credential.verify_tls && !input.api_key) {
-        queryClient.setQueryData(queryKeys.ollamaModels(credential), result.connected ? result.models : null)
+        queryClient.setQueryData(queryKeys.credentialModels(credential), result.connected ? result.models : null)
       }
     },
   })

@@ -41,6 +41,31 @@ describe('CredentialForm', () => {
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
+  it('tests and saves a Custom endpoint with the OpenAI-compatible protocol', async () => {
+    const post = spyApi('POST').mockReturnValue(apiOk({ connected: true, models: ['vendor/a'] }))
+    const onSubmit = show()
+    await userEvent.click(screen.getByLabelText(MODELS_COPY.provider))
+    await userEvent.click(await screen.findByRole('option', { name: 'Custom' }))
+    expect(screen.getByText(MODELS_COPY.baseUrlCustomHint)).toBeInTheDocument()
+    await type(MODELS_COPY.name, 'Gateway')
+    await submit()
+    expect(await screen.findByText(CREDENTIAL_ERRORS.urlRequired)).toBeInTheDocument()
+    expect(screen.getByText(CREDENTIAL_ERRORS.keyRequired)).toBeInTheDocument()
+    await type(MODELS_COPY.baseUrl, 'https://gateway.example.com/v1')
+    await type(MODELS_COPY.apiKey, 'key')
+    await userEvent.click(screen.getByRole('button', { name: MODELS_COPY.testConnection }))
+    expect(await screen.findByText(MODELS_COPY.connected)).toBeInTheDocument()
+    const endpoint = { provider: 'openai', base_url: 'https://gateway.example.com/v1', api_key: 'key' }
+    expect(post.mock.calls[0][1].body).toMatchObject(endpoint)
+    await submit()
+    await waitFor(() => expect(onSubmit.mock.calls[0][0]).toMatchObject(endpoint))
+    expect(onSubmit.mock.calls[0][2]).toEqual(['vendor/a'])
+    await userEvent.click(screen.getByLabelText(MODELS_COPY.provider))
+    await userEvent.click(await screen.findByRole('option', { name: 'OpenAI' }))
+    expect(screen.getByLabelText(MODELS_COPY.baseUrl)).toHaveValue('')
+    expect(screen.getByLabelText(MODELS_COPY.apiKey)).toHaveValue('')
+  })
+
   it('checks local Ollama without a key and prevents double submission', async () => {
     let complete!: (result: unknown) => void
     const pending = new Promise((resolve) => { complete = resolve })
@@ -58,7 +83,7 @@ describe('CredentialForm', () => {
     complete(apiOk({ connected: true, models: ['llama:7b'] }))
     expect(await screen.findByText(MODELS_COPY.connected)).toBeInTheDocument()
     expect(onSubmit).not.toHaveBeenCalled()
-    expect(screen.getByText('1 Ollama model found.')).toBeInTheDocument()
+    expect(screen.getByText('1 model found.')).toBeInTheDocument()
     await type(MODELS_COPY.name, 'Local')
     await submit()
     await waitFor(() => expect(onSubmit.mock.calls[0][2]).toEqual(['llama:7b']))

@@ -41,6 +41,8 @@ const CredentialForm = ({ id, credential, onSubmit }: CredentialFormProps) => {
     control,
     handleSubmit,
     getValues,
+    setValue,
+    clearErrors,
     setError,
     setFocus,
     trigger,
@@ -52,10 +54,12 @@ const CredentialForm = ({ id, credential, onSubmit }: CredentialFormProps) => {
   })
   const [provider, baseUrl, verifyTls] = useWatch({ control, name: ['provider', 'baseUrl', 'verifyTls'] })
   const ollama = provider === 'ollama'
+  const urlHint = { ollama: MODELS_COPY.baseUrlOllamaHint, custom: MODELS_COPY.baseUrlCustomHint }
+  const requiresUrl = provider === 'ollama' || provider === 'custom'
   const [urlMode, setUrlMode] = useState<'locked' | 'hint' | 'editing'>('locked')
-  const locked = !ollama && urlMode !== 'editing'
+  const locked = !requiresUrl && urlMode !== 'editing'
   const showHint = () => {
-    if (!ollama) setUrlMode((mode) => mode === 'editing' ? mode : 'hint')
+    if (!requiresUrl) setUrlMode((mode) => mode === 'editing' ? mode : 'hint')
   }
   const hasUrl = baseUrl.trim() !== ''
 
@@ -76,7 +80,7 @@ const CredentialForm = ({ id, credential, onSubmit }: CredentialFormProps) => {
     onSubmit(
       toCredentialInput(values),
       { setError: (field, message) => setError(field, { message }) },
-      ollama && connection.data?.connected ? connection.data.models : undefined,
+      requiresUrl && connection.data?.connected ? connection.data.models : undefined,
     )
 
   return (
@@ -99,6 +103,10 @@ const CredentialForm = ({ id, credential, onSubmit }: CredentialFormProps) => {
             onValueChange={(value) => {
               connection.reset()
               setUrlMode('locked')
+              setValue('baseUrl', '')
+              setValue('verifyTls', true)
+              setValue('apiKey', '')
+              clearErrors(['baseUrl', 'apiKey'])
               field.onChange(value)
             }}
             error={errors.provider?.message}
@@ -107,7 +115,7 @@ const CredentialForm = ({ id, credential, onSubmit }: CredentialFormProps) => {
       />
       <TextField
         label={MODELS_COPY.baseUrl}
-        hint={ollama ? MODELS_COPY.baseUrlOllamaHint : undefined}
+        hint={requiresUrl ? urlHint[provider] : undefined}
         className={styles.baseUrl}
         readOnly={locked}
         onFocus={showHint}
@@ -178,7 +186,7 @@ const CredentialForm = ({ id, credential, onSubmit }: CredentialFormProps) => {
       </Button>
       {connection.data?.connected && (
         <InlineAlert tone="success" title={MODELS_COPY.connected}>
-          {ollama && MODELS_COPY.modelsFound(connection.data.models.length)}
+          {requiresUrl && MODELS_COPY.modelsFound(connection.data.models.length)}
         </InlineAlert>
       )}
       {(connection.isError || connection.data?.connected === false) && (

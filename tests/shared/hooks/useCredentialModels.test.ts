@@ -1,17 +1,17 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { useOllamaModels } from '@/shared/hooks/useOllamaModels'
+import { useCredentialModels } from '@/shared/hooks/useCredentialModels'
 import { makeCredential } from '@support/factories'
 import { apiOk, createQueryWrapper, spyApi } from '@support/queryWrapper'
 
-describe('useOllamaModels', () => {
+describe('useCredentialModels', () => {
   it('loads the chosen server only and shares results across rows for that credential', async () => {
     const post = spyApi('POST').mockReturnValueOnce(apiOk({ connected: true, models: ['a:7b'] }))
       .mockReturnValue(apiOk({ connected: false, models: [] }))
     const { wrapper, queryClient } = createQueryWrapper()
-    queryClient.setQueryDefaults(['ollama-models'], { gcTime: Infinity })
+    queryClient.setQueryDefaults(['credential-models'], { gcTime: Infinity })
     const first = makeCredential({ provider: 'ollama', base_url: 'http://localhost:11434', verify_tls: false })
-    const { result, rerender } = renderHook((id: string) => useOllamaModels(id ? { ...first, id } : null), { wrapper, initialProps: '' })
+    const { result, rerender } = renderHook((id: string) => useCredentialModels(id ? { ...first, id } : null), { wrapper, initialProps: '' })
     expect(post).not.toHaveBeenCalled()
     rerender('a')
     await waitFor(() => expect(result.current.data).toEqual(['a:7b']))

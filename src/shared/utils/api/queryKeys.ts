@@ -32,7 +32,7 @@ export const queryKeys = {
   languages: ['languages'] as const,
   llmSettings: ['llm-settings'] as const,
   credentials: ['llm-credentials'] as const,
-  ollamaModels: (credential: LlmCredential | null) => ['ollama-models', credential?.id, credential?.updated_at] as const,
+  credentialModels: (credential: LlmCredential | null) => ['credential-models', credential?.id, credential?.updated_at] as const,
   knownModels: (provider: string) => ['llm-models', provider] as const,
   thumbnail: (fileId: string) => ['thumbnail', fileId] as const,
   /** Under `files`, because deleting a document deletes its extractions. */

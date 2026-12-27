@@ -55,6 +55,11 @@ describe('credentialFormDefaults', () => {
     expect(credentialFormDefaults(null)).toEqual({ name: '', provider: 'openai', baseUrl: '', verifyTls: true, apiKey: '' })
   })
 
+  it('reopens an OpenAI-compatible endpoint as Custom', () => {
+    const base_url = 'https://gateway.example.com/v1'
+    expect(credentialFormDefaults(makeCredential({ base_url }))).toMatchObject({ provider: 'custom', baseUrl: base_url })
+  })
+
   it('starts from a credential, without its key', () => {
     const local = makeCredential({ name: 'Local Ollama', provider: 'ollama', base_url: 'https://ollama.local', verify_tls: false })
     expect(credentialFormDefaults(local)).toEqual({ name: 'Local Ollama', provider: 'ollama', baseUrl: 'https://ollama.local', verifyTls: false, apiKey: '' })

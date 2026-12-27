@@ -1,9 +1,12 @@
+import { RefreshCw } from 'lucide-react'
+import { credentialProvider, type ProviderChoice } from '../../constants/providers'
 import { MODEL_LABELS } from '../../constants/modelLabels'
 import { useKnownModels } from '../../hooks/useKnownModels'
-import { useOllamaModels } from '../../hooks/useOllamaModels'
-import type { KnownLlmModel, LlmCredential, LlmProvider } from '../../models/api'
+import { useCredentialModels } from '../../hooks/useCredentialModels'
+import type { KnownLlmModel, LlmCredential } from '../../models/api'
 import { formatTokens } from '../../utils/format'
 import Combobox from '../ui/Combobox'
+import IconButton from '../ui/IconButton'
 
 export type ModelFieldProps = {
   label: string
@@ -26,7 +29,7 @@ const describe = (model: KnownLlmModel) =>
     .filter(Boolean)
     .join(' · ')
 
-const hintFor = (provider: LlmProvider | null, known: KnownLlmModel[], value: string, needsVision: boolean) => {
+const hintFor = (provider: ProviderChoice | null, known: KnownLlmModel[], value: string, needsVision: boolean) => {
   if (!provider) return MODEL_LABELS.chooseCredential
   const name = value.trim()
   if (name === '' || known.length === 0) return undefined
@@ -37,21 +40,21 @@ const hintFor = (provider: LlmProvider | null, known: KnownLlmModel[], value: st
   return describe(model)
 }
 
-const ollamaHint = (query: ReturnType<typeof useOllamaModels>) => {
-  if (query.isPending) return MODEL_LABELS.ollamaLoading
-  if (!query.data) return MODEL_LABELS.ollamaFailed
-  return query.data.length === 0 ? MODEL_LABELS.ollamaEmpty : undefined
+const discoveryHint = (query: ReturnType<typeof useCredentialModels>) => {
+  if (query.isFetching) return MODEL_LABELS.modelsLoading
+  if (query.isError || !query.data) return MODEL_LABELS.modelsFailed
+  return query.data.length === 0 ? MODEL_LABELS.modelsEmpty : undefined
 }
 
-/** Ollama reports installed tags without the capability metadata of the static catalogue. */
+/** Custom and Ollama endpoints report IDs without the capability metadata of the static catalogue. */
 const ModelField = ({ label, credential, value, onChange, onBlur, error, name, needsVision = false }: ModelFieldProps) => {
-  const provider = credential?.provider ?? null
-  const ollama = provider === 'ollama'
-  const installed = useOllamaModels(ollama ? credential : null)
-  const models = useKnownModels(ollama ? null : provider)
+  const provider = credential ? credentialProvider(credential) : null
+  const discover = provider === 'ollama' || provider === 'custom'
+  const discovered = useCredentialModels(discover ? credential : null)
+  const models = useKnownModels(discover ? null : provider)
   const known = models.data ?? []
-  const suggestions = ollama
-    ? (installed.data ?? []).map((id) => ({ value: id }))
+  const suggestions = discover
+    ? (discovered.data ?? []).map((id) => ({ value: id }))
     : known.map((model) => ({ value: model.id, hint: describe(model) }))
 
   return (
@@ -62,9 +65,21 @@ const ModelField = ({ label, credential, value, onChange, onBlur, error, name, n
       onChange={onChange}
       onBlur={onBlur}
       suggestions={suggestions}
-      browseOnFocus={ollama}
+      browseOnFocus={discover}
+      trailing={discover && (
+        <IconButton
+          label={MODEL_LABELS.refreshModels}
+          title={MODEL_LABELS.refreshModels}
+          icon={<RefreshCw />}
+          variant="ghost"
+          size="sm"
+          disabled={discovered.isFetching}
+          aria-busy={discovered.isFetching}
+          onClick={() => void discovered.refetch({ cancelRefetch: false })}
+        />
+      )}
       placeholder={MODEL_LABELS.placeholder}
-      hint={ollama ? ollamaHint(installed) : hintFor(provider, known, value, needsVision)}
+      hint={discover ? discoveryHint(discovered) : hintFor(provider, known, value, needsVision)}
       error={error}
     />
   )

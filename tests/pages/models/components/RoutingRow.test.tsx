@@ -16,7 +16,7 @@ const known = [
   { id: 'text-only', supports_vision: false, context_window_tokens: null, max_output_tokens: null },
 ] as KnownLlmModel[]
 const options = [
-  { value: 'c1', label: 'Work OpenAI · OpenAI or compatible' },
+  { value: 'c1', label: 'Work OpenAI · OpenAI' },
   { value: 'c2', label: 'Local Ollama · Ollama' },
 ]
 
@@ -47,7 +47,7 @@ describe('RoutingRow', () => {
   it('shows the step with its hint, credential and model', () => {
     show({ step: 'default' })
     expect(row(STEP_COPY.default.label).getByText(STEP_COPY.default.hint)).toBeInTheDocument()
-    expect(row('Default').getByRole('combobox', { name: MODELS_COPY.credential })).toHaveTextContent('Work OpenAI · OpenAI or compatible')
+    expect(row('Default').getByRole('combobox', { name: MODELS_COPY.credential })).toHaveTextContent('Work OpenAI · OpenAI')
     expect(row('Default').getByLabelText(MODELS_COPY.model)).toHaveValue('gpt-4o')
   })
 

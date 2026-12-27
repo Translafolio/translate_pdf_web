@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { apiOk, createQueryWrapper, spyApi } from '@support/queryWrapper'
@@ -22,13 +23,52 @@ describe('ModelField', () => {
     const post = spyApi('POST').mockReturnValue(apiOk({ connected: true, models: [] }))
     const credential = makeCredential({ provider: 'ollama' })
     const { unmount } = field({ credential })
-    expect(screen.getByText(MODEL_LABELS.ollamaLoading)).toBeInTheDocument()
-    expect(await screen.findByText(MODEL_LABELS.ollamaEmpty)).toBeInTheDocument()
+    expect(screen.getByText(MODEL_LABELS.modelsLoading)).toBeInTheDocument()
+    expect(await screen.findByText(MODEL_LABELS.modelsEmpty)).toBeInTheDocument()
     unmount()
     post.mockReturnValue(apiOk({ connected: false, models: [] }))
     field({ credential, value: 'custom:latest' })
-    expect(await screen.findByText(MODEL_LABELS.ollamaFailed)).toBeInTheDocument()
+    expect(await screen.findByText(MODEL_LABELS.modelsFailed)).toBeInTheDocument()
     expect(screen.getByRole('combobox')).toBeEnabled()
+  })
+
+  it('offers the custom endpoint’s models and accepts an unlisted ID', async () => {
+    const get = spyApi('GET')
+    const post = spyApi('POST').mockReturnValue(apiOk({ connected: true, models: ['vendor/a', 'vendor/b'] }))
+    const credential = makeCredential({ base_url: 'https://gateway.example.com/v1' })
+    const onChange = vi.fn()
+    field({ credential, value: 'unlisted', onChange })
+    const input = screen.getByRole('combobox')
+    await userEvent.click(input)
+    await userEvent.click(await screen.findByRole('option', { name: 'vendor/b' }))
+    expect(onChange).toHaveBeenCalledWith('vendor/b')
+    await userEvent.type(input, 'x')
+    expect(onChange).toHaveBeenCalledWith('unlistedx')
+    expect(post.mock.calls[0][1].body).toMatchObject({ base_url: credential.base_url, api_key: null })
+    expect(get).not.toHaveBeenCalled()
+  })
+
+  it('refreshes a fresh list immediately without changing the typed ID', async () => {
+    let finish!: (value: unknown) => void
+    const pending = new Promise((resolve) => { finish = resolve })
+    const post = spyApi('POST').mockReturnValueOnce(apiOk({ connected: true, models: ['old'] }))
+      .mockReturnValueOnce(pending)
+    const onChange = vi.fn()
+    field({ credential: makeCredential({ base_url: 'https://gateway.example.com/v1' }), value: 'manual', onChange })
+    const refresh = screen.getByRole('button', { name: MODEL_LABELS.refreshModels })
+    await waitFor(() => expect(refresh).toBeEnabled())
+    await userEvent.click(refresh)
+    await waitFor(() => expect(refresh).toBeDisabled())
+    expect(post).toHaveBeenCalledTimes(2)
+    expect(screen.getByText(MODEL_LABELS.modelsLoading)).toBeInTheDocument()
+    finish(apiOk({ connected: true, models: ['new'] }))
+    await waitFor(() => expect(refresh).toBeEnabled())
+    const input = screen.getByRole('combobox')
+    await userEvent.click(input)
+    expect(await screen.findByRole('option', { name: 'new' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'old' })).not.toBeInTheDocument()
+    expect(input).toHaveValue('manual')
+    expect(onChange).not.toHaveBeenCalled()
   })
 
   it('asks for a credential before it has a provider', () => {
@@ -42,6 +82,7 @@ describe('ModelField', () => {
     field({ value: 'gpt-5' })
     await waitFor(() => expect(get).toHaveBeenCalled())
     expect(hint()).toBeNull()
+    expect(screen.queryByRole('button', { name: MODEL_LABELS.refreshModels })).not.toBeInTheDocument()
   })
 
   it('describes the model that was typed, also with its provider prefix', async () => {

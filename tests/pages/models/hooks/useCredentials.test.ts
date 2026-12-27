@@ -23,10 +23,10 @@ describe('useSaveCredential', () => {
     const saved = makeCredential({ provider: 'ollama', updated_at: 'today' })
     spyApi('POST').mockReturnValue(apiOk(saved))
     const { wrapper, queryClient } = createQueryWrapper()
-    queryClient.setQueryDefaults(queryKeys.ollamaModels(saved), { gcTime: Infinity })
+    queryClient.setQueryDefaults(queryKeys.credentialModels(saved), { gcTime: Infinity })
     const { result } = renderHook(() => useSaveCredential(), { wrapper })
     await act(() => result.current.mutateAsync({ id: null, input: { ...input, provider: 'ollama' }, models: ['a:7b'] }))
-    expect(queryClient.getQueryData(queryKeys.ollamaModels(saved))).toEqual(['a:7b'])
+    expect(queryClient.getQueryData(queryKeys.credentialModels(saved))).toEqual(['a:7b'])
   })
 
   it('replaces a credential when it has an id', async () => {
@@ -47,14 +47,14 @@ describe('useSaveCredential', () => {
 })
 
 describe('useTestConnection', () => {
-  it('refreshes only the original saved endpoint on retest', async () => {
-    const saved = makeCredential({ provider: 'ollama', base_url: 'https://server' })
+  it.each(['ollama', 'openai'] as const)('refreshes only the saved %s endpoint on retest', async (provider) => {
+    const saved = makeCredential({ provider, base_url: 'https://server' })
     const draft = { ...input, provider: saved.provider, base_url: saved.base_url, api_key: null }
     const post = spyApi('POST').mockReturnValue(apiOk({ connected: true, models: ['b:8b'] }))
     const { wrapper, queryClient } = createQueryWrapper()
-    queryClient.setQueryDefaults(queryKeys.ollamaModels(saved), { gcTime: Infinity })
+    queryClient.setQueryDefaults(queryKeys.credentialModels(saved), { gcTime: Infinity })
     const { result } = renderHook(() => useTestConnection(saved), { wrapper })
-    const key = queryKeys.ollamaModels(saved)
+    const key = queryKeys.credentialModels(saved)
     await act(() => result.current.mutateAsync({ id: saved.id, input: { ...draft, base_url: 'https://other' } }))
     expect(queryClient.getQueryData(key)).toBeUndefined()
     await act(() => result.current.mutateAsync({ id: saved.id, input: draft }))

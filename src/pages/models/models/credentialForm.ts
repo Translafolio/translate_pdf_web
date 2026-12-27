@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { PROVIDER_VALUES } from '../../../shared/constants/providers'
+import { credentialProvider, PROVIDER_VALUES } from '../../../shared/constants/providers'
 import type { LlmCredential, LlmCredentialInput } from '../../../shared/models/api'
 import { CREDENTIAL_ERRORS } from '../constants/modelsCopy'
 
@@ -23,7 +23,7 @@ export const createCredentialFormSchema = ({ editing }: CredentialFormContext) =
     })
     .superRefine((values, context) => {
       const ollama = values.provider === 'ollama'
-      if (ollama && values.baseUrl === '') {
+      if ((ollama || values.provider === 'custom') && values.baseUrl === '') {
         context.addIssue({ code: 'custom', path: ['baseUrl'], message: CREDENTIAL_ERRORS.urlRequired })
       }
       if (values.baseUrl !== '' && (values.baseUrl.length < 8 || !URL_PATTERN.test(values.baseUrl))) {
@@ -43,7 +43,7 @@ export type CredentialFormValues = z.infer<ReturnType<typeof createCredentialFor
 
 export const credentialFormDefaults = (credential: LlmCredential | null): CredentialFormValues => ({
   name: credential?.name ?? '',
-  provider: credential?.provider ?? 'openai',
+  provider: credential ? credentialProvider(credential) : 'openai',
   baseUrl: credential?.base_url ?? '',
   verifyTls: credential?.verify_tls ?? true,
   apiKey: '',
@@ -54,7 +54,7 @@ export const toCredentialInput = (values: CredentialFormValues): LlmCredentialIn
   const baseUrl = values.baseUrl === '' ? null : values.baseUrl
   return {
     name: values.name,
-    provider: values.provider,
+    provider: values.provider === 'custom' ? 'openai' : values.provider,
     base_url: baseUrl,
     // Turning verification off is only possible with a custom endpoint.
     verify_tls: baseUrl === null ? true : values.verifyTls,

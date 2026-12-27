@@ -11,9 +11,10 @@ export const MODEL_STEP_LABELS: Record<TokenUsage['step'], string> = {
 export const MODEL_LABELS = {
   placeholder: 'Search or type a model name',
   chooseCredential: 'Choose a credential to see its models.',
-  ollamaEmpty: 'No models found on this Ollama server.',
-  ollamaFailed: 'Couldn’t load Ollama models. Test the connection or type a model name.',
-  ollamaLoading: 'Loading Ollama models…',
+  modelsEmpty: 'No models listed. Type a model ID manually.',
+  modelsFailed: 'Couldn’t load models. Test the connection or type a model name.',
+  refreshModels: 'Refresh models',
+  modelsLoading: 'Loading models…',
   readsImages: 'Reads images',
   textOnly: 'Text only',
   context: (tokens: string) => `${tokens} context`,

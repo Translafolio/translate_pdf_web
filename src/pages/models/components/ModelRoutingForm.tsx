@@ -3,7 +3,7 @@ import { CircleCheck } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import Button from '../../../shared/components/ui/Button'
 import InlineAlert from '../../../shared/components/ui/InlineAlert'
-import { providerLabel } from '../../../shared/constants/providers'
+import { credentialProvider, providerLabel } from '../../../shared/constants/providers'
 import type { LlmCredential, LlmSettings } from '../../../shared/models/api'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { MODELS_COPY } from '../constants/modelsCopy'
@@ -43,7 +43,7 @@ const ModelRoutingForm = ({ settings, credentials }: ModelRoutingFormProps) => {
   const ocrUsesDefault = useWatch({ control, name: 'ocr.useDefault' })
   const credentialOptions = credentials.map((credential) => ({
     value: credential.id,
-    label: `${credential.name} · ${providerLabel(credential.provider)}`,
+    label: `${credential.name} · ${providerLabel(credentialProvider(credential))}`,
   }))
   const fieldErrors = save.isError ? routingFieldErrors(save.error) : []
   const generalError = save.isError && fieldErrors.length === 0
