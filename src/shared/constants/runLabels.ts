@@ -155,3 +155,20 @@ export const DEFAULT_RUN_OPTIONS = {
   ocrEngine: 'llm_ocr',
   ocrQuality: 'medium',
 } as const satisfies { documentType: DocumentType; ocrEngine: OcrEngine; ocrQuality: OcrQuality }
+
+/** These are hints inferred from the provider response. Never quote its free text. */
+export const PROVIDER_GUIDANCE = {
+  billing_mode: 'Check the billing mode allowed by your API key and whether your plan covers this model.',
+  insufficient_credit: 'Check your provider balance and spending limits before retrying.',
+  image_unsupported: 'This request included an image. Choose a model that accepts image input or try a different OCR engine.',
+  invalid_image: 'The provider rejected the image. Try a lower OCR quality setting or a different OCR engine.',
+  schema_unsupported: 'The provider rejected the requested response format. Choose a model that supports structured JSON output.',
+  invalid_key: 'The provider rejected authentication. Check the API key in model settings.',
+  model_unavailable: 'Check the model ID and whether the provider offers it for your account.',
+  rate_limit: 'The provider limited requests. Wait before retrying and check your quota.',
+  context_limit: 'The request exceeded the model’s context limit. Choose a model with a larger context window.',
+  payload_too_large: 'The request was too large. Try a lower OCR quality setting or fewer pages.',
+  access_denied: 'The provider denied access. Check the permissions on your key and model.',
+  invalid_response: 'The model client couldn’t read the provider’s response. Check that the endpoint supports the configured API format.',
+  upstream_failure: 'The provider reported a server error. Check its service status and retry later.',
+} as const

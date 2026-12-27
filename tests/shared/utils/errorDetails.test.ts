@@ -1,3 +1,4 @@
+import { makeLlmSettings, RUN_LLM } from '@support/factories'
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '@/shared/utils/api/ApiError'
 import { requestDetails, taskDetails } from '@/shared/utils/errorDetails'
@@ -34,4 +35,26 @@ describe('taskDetails', () => {
     expect(taskDetails({ ...task, status: 'canceled' })).toBeUndefined()
     expect(taskDetails({ status: 'failed', error: null, error_cause: null })).toEqual({})
   })
+})
+
+it('includes only the applicable model and diagnostics, including for historical runs', () => {
+  const task = { status: 'failed', error: 'ocr_failed', error_cause: 'provider_error' } as const
+  const options = { ocr_engine: 'llm_ocr', llm: makeLlmSettings() }
+  expect(taskDetails({ ...task, options, finished_at: '2026-12-27T14:38:57Z', provider_diagnostic: {
+    kind: 'APIError', code: 'invalid_request_error', parameter: 'billing_mode', status: 402, reason: 'billing_mode', retry_after: 0,
+  } })).toEqual({
+    'Error code': 'ocr_failed', 'Provider cause': 'provider_error', 'OCR engine': 'llm_ocr',
+    'OCR model': 'text-only', 'Failed at': '2026-12-27T14:38:57Z', Exception: 'APIError',
+    'Provider code': 'invalid_request_error', 'Rejected parameter': 'billing_mode',
+    'Provider HTTP status': '402', 'Likely reason': 'billing_mode', 'Retry-After': '0 s',
+  })
+  expect(taskDetails({ ...task, model: 'extract' })).toHaveProperty('OCR model', 'extract')
+  expect(taskDetails({ ...task, options: { llm: RUN_LLM } })).toHaveProperty('OCR model', 'gpt-4o')
+  expect(taskDetails({ ...task, provider_diagnostic: {
+    kind: 'APIError', code: null, parameter: null, status: null, reason: null, retry_after: null,
+  } })).toEqual({ 'Error code': 'ocr_failed', 'Provider cause': 'provider_error', Exception: 'APIError' })
+  for (const llm of [RUN_LLM, makeLlmSettings({ translation: null })]) {
+    expect(taskDetails({ ...task, error: 'translation_failed', options: { llm } }))
+      .toHaveProperty('Translation model', llm.translation?.model ?? llm.default.model)
+  }
 })

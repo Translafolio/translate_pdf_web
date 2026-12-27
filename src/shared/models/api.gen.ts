@@ -1350,6 +1350,19 @@ export interface components {
          * @enum {string}
          */
         RunErrorCause: "provider_auth_failed" | "model_not_found" | "rate_limited" | "provider_unavailable" | "context_too_long" | "content_refused" | "request_rejected" | "provider_error";
+        /** @description Safe metadata from the failed model call. No response text or request payload. */
+        ProviderDiagnostic: {
+            kind: string;
+            /** @description Recognized error code returned by the provider. */
+            code: string | null;
+            /** @description Recognized request parameter identified by the provider. */
+            parameter: string | null;
+            /** @description HTTP status reported by the provider client. */
+            status: number | null;
+            reason: ("billing_mode" | "insufficient_credit" | "image_unsupported" | "invalid_image" | "schema_unsupported" | "invalid_key" | "model_unavailable" | "rate_limit" | "context_limit" | "payload_too_large" | "access_denied" | "invalid_response" | "upstream_failure") | null;
+            /** @description Retry delay in seconds. */
+            retry_after: number | null;
+        };
         Run: {
             /** Format: uuid */
             id: string;
@@ -1378,6 +1391,7 @@ export interface components {
             error: components["schemas"]["RunError"] | null;
             /** @description Set with some `error` values, when the model provider caused the failure. */
             error_cause: components["schemas"]["RunErrorCause"] | null;
+            provider_diagnostic: components["schemas"]["ProviderDiagnostic"] | null;
             /** Format: date-time */
             created_at: string;
             /** Format: date-time */
@@ -1500,6 +1514,7 @@ export interface components {
             error: components["schemas"]["RunError"] | null;
             /** @description Set with some `error` values, when the model provider caused the failure. */
             error_cause: components["schemas"]["RunErrorCause"] | null;
+            provider_diagnostic: components["schemas"]["ProviderDiagnostic"] | null;
             /** Format: date-time */
             created_at: string;
             /** Format: date-time */
