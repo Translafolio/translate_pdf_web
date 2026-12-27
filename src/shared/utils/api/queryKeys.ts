@@ -3,7 +3,7 @@
  * every view of the same data: invalidating `files` refreshes the documents
  * list, the dashboard and the storage gauge together.
  */
-import type { FileRunState } from '../../models/api'
+import type { FileRunState, LlmCredential } from '../../models/api'
 
 /** The filters of a file list, normalized so equal filters share a cache entry. */
 export type FileQuery = { q?: string; status?: FileRunState[]; folder_id?: string; unsorted?: true }
@@ -32,6 +32,7 @@ export const queryKeys = {
   languages: ['languages'] as const,
   llmSettings: ['llm-settings'] as const,
   credentials: ['llm-credentials'] as const,
+  credentialModels: (credential: LlmCredential | null) => ['credential-models', credential?.id, credential?.updated_at] as const,
   knownModels: (provider: string) => ['llm-models', provider] as const,
   thumbnail: (fileId: string) => ['thumbnail', fileId] as const,
   /** Under `files`, because deleting a document deletes its extractions. */

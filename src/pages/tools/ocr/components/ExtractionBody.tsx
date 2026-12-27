@@ -42,7 +42,7 @@ const LoadedExtraction = ({ extraction }: LoadedExtractionProps) => {
         {ANNOUNCEMENTS[extraction.status]}
       </p>
       {cancel.isError && unfinished ? (
-        <InlineAlert tone="danger" title={EXTRACTION_COPY.cancelFailed}>
+        <InlineAlert error={cancel.error} failedAction={EXTRACTION_COPY.cancelExtraction} tone="danger" title={EXTRACTION_COPY.cancelFailed}>
           {errorMessage(cancel.error)}
         </InlineAlert>
       ) : null}

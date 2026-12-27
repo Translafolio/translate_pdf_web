@@ -1,5 +1,6 @@
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { JOB_LABELS } from '../constants/jobLabels'
+import { RUN_LABELS } from '../constants/runLabels'
 import type { PdfFile, Run, RunOptions } from '../models/api'
 import type { Job, JobFailure, JobSource, StoredFileRef } from '../models/jobs'
 import { useJobs } from '../stores/useJobs'
@@ -11,6 +12,7 @@ import { isSettingsProblem } from '../utils/api/isSettingsProblem'
 import { queryKeys } from '../utils/api/queryKeys'
 import { isAbortError } from '../utils/api/sendWithProgress'
 import { uploadPdf } from '../utils/api/uploadPdf'
+import { requestDetails } from '../utils/errorDetails'
 import { shortLanguage } from '../utils/runs/documentStatus'
 import { isRunSettled } from '../utils/runs/runEvents'
 
@@ -19,6 +21,7 @@ const uploads = new Map<string, AbortController>()
 
 const failureFor = (error: unknown): JobFailure => ({
   message: errorMessage(error),
+  details: requestDetails(error),
   needsSettings: isSettingsProblem(error),
 })
 
@@ -134,7 +137,7 @@ export const useJobActions = () => {
     } catch (error) {
       // Already finished: the stream brings the final state.
       if (isApiError(error) && error.code === 'run_finished') return
-      jobs().setNotice(job.id, JOB_LABELS.cancelFailed)
+      jobs().setNotice(job.id, JOB_LABELS.cancelFailed, { failedAction: RUN_LABELS.cancelTranslation, details: requestDetails(error) })
     }
   }
 
@@ -145,7 +148,10 @@ export const useJobActions = () => {
       jobs().setNotice(job.id, null)
       await downloadPdf(`/runs/${encodeURIComponent(job.run.id)}/result`, name)
     } catch (error) {
-      jobs().setNotice(job.id, `${JOB_LABELS.downloadFailed} ${errorMessage(error)}`)
+      jobs().setNotice(job.id, `${JOB_LABELS.downloadFailed} ${errorMessage(error)}`, {
+        failedAction: RUN_LABELS.downloadTranslation,
+        details: requestDetails(error),
+      })
     }
   }
 

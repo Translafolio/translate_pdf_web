@@ -32,9 +32,10 @@ const CredentialDialog = ({ open, credential, onClose }: CredentialDialogProps) 
   const submit = (
     input: LlmCredentialInput,
     form: { setError: (field: keyof CredentialFormValues, message: string) => void },
+    models?: string[],
   ) => {
     save.mutate(
-      { id: credential?.id ?? null, input },
+      { id: credential?.id ?? null, input, models },
       {
         onSuccess: close,
         onError: (error) => credentialFieldErrors(error).forEach(({ field, message }) => form.setError(field, message)),
@@ -58,7 +59,7 @@ const CredentialDialog = ({ open, credential, onClose }: CredentialDialogProps) 
       }
     >
       {generalError ? (
-        <InlineAlert tone="danger" title={MODELS_COPY.saveFailed}>
+        <InlineAlert error={save.error} tone="danger" title={MODELS_COPY.saveFailed}>
           {errorMessage(save.error)}
         </InlineAlert>
       ) : null}

@@ -19,6 +19,7 @@ const ProfileCard = () => {
   if (user.isError) {
     return (
       <InlineAlert
+        error={user.error}
         tone="danger"
         title={ACCOUNT_COPY.profileFailed}
         action={<Button size="sm" onClick={() => void user.refetch()}>{ACCOUNT_COPY.retry}</Button>}

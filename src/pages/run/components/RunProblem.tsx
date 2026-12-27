@@ -18,6 +18,7 @@ const RunProblem = ({ error, onRetry }: RunProblemProps) => {
   if (error) {
     return (
       <InlineAlert
+        error={error}
         tone="danger"
         title={RUN_COPY.loadFailed}
         action={<Button size="sm" onClick={onRetry}>{RUN_COPY.retry}</Button>}

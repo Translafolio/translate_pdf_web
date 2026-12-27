@@ -47,7 +47,7 @@ const TasksTable = ({ runs, now, onCanceled }: TasksTableProps) => {
       id: 'status',
       header: ACTIVITY_COPY.status,
       cell: (run) => (
-        <span className={styles.statusCell}>
+        <div className={styles.statusCell}>
           <DocumentStatusChip run={run} />
           <RunFailureReason run={run} compact />
           {names.has(run.file_id) ? (
@@ -60,7 +60,7 @@ const TasksTable = ({ runs, now, onCanceled }: TasksTableProps) => {
               {RUN_LABELS.details}
             </Link>
           ) : null}
-        </span>
+        </div>
       ),
     },
     {

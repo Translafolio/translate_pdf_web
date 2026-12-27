@@ -4,6 +4,7 @@ import DocumentStatusChip from '../../../shared/components/documents/DocumentSta
 import RetryRunButton from '../../../shared/components/documents/RetryRunButton'
 import RunFailureReason from '../../../shared/components/documents/RunFailureReason'
 import { buttonClasses } from '../../../shared/components/ui/buttonClasses'
+import AdvancedDetails from '../../../shared/components/ui/AdvancedDetails'
 import Button from '../../../shared/components/ui/Button'
 import EmptyState from '../../../shared/components/ui/EmptyState'
 import InlineAlert from '../../../shared/components/ui/InlineAlert'
@@ -35,7 +36,7 @@ export type RunsListProps = {
 type RunRowProps = { file: PdfFile; run: Run; now: number; onDownload: (run: Run) => void; onCanceled: () => void }
 
 const RunRow = ({ file, run, now, onDownload, onCanceled }: RunRowProps) => {
-  const { cancel, error: cancelError } = useCancelRun(onCanceled)
+  const { cancel, error: cancelError, details: cancelDetails } = useCancelRun(onCanceled)
   const pages = run.options.pages?.length ?? file.page_count
   const took = run.started_at && run.finished_at ? Date.parse(run.finished_at) - Date.parse(run.started_at) : null
 
@@ -53,7 +54,12 @@ const RunRow = ({ file, run, now, onDownload, onCanceled }: RunRowProps) => {
           {took === null ? null : ` · ${OVERVIEW_COPY.duration(formatDuration(took))}`}
         </span>
         <RunFailureReason run={run} />
-        {cancelError ? <span className={styles.errorText}>{cancelError}</span> : null}
+        {cancelError ? (
+          <>
+            <span className={styles.errorText}>{cancelError}</span>
+            <AdvancedDetails details={cancelDetails} failedAction={RUN_LABELS.cancelTranslation} message={cancelError} />
+          </>
+        ) : null}
       </div>
       <div className={styles.runActions}>
         {hasResult(run) ? (
@@ -107,7 +113,7 @@ const RunsList = ({ file, runs, isPending, error, onRetry, onCanceled }: RunsLis
   }
   if (error) {
     return (
-      <InlineAlert tone="danger" title={OVERVIEW_COPY.runsFailed} action={<Button size="sm" onClick={onRetry}>{OVERVIEW_COPY.retry}</Button>}>
+      <InlineAlert error={error} tone="danger" title={OVERVIEW_COPY.runsFailed} action={<Button size="sm" onClick={onRetry}>{OVERVIEW_COPY.retry}</Button>}>
         {errorMessage(error)}
       </InlineAlert>
     )
@@ -119,7 +125,7 @@ const RunsList = ({ file, runs, isPending, error, onRetry, onCanceled }: RunsLis
   return (
     <>
       {downloads.error ? (
-        <InlineAlert tone="danger" title={OVERVIEW_COPY.download}>
+        <InlineAlert details={downloads.details} tone="danger" title={OVERVIEW_COPY.download}>
           {downloads.error}
         </InlineAlert>
       ) : null}

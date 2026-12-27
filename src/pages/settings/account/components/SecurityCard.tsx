@@ -24,7 +24,7 @@ const SecurityCard = () => {
       <h2 id="security-title">{ACCOUNT_COPY.security}</h2>
       {isChanged ? <InlineAlert tone="success" title={ACCOUNT_COPY.passwordChanged} /> : null}
       {signOutEverywhere.isError ? (
-        <InlineAlert tone="danger" title={ACCOUNT_COPY.everywhereFailed}>
+        <InlineAlert error={signOutEverywhere.error} tone="danger" title={ACCOUNT_COPY.everywhereFailed}>
           {errorMessage(signOutEverywhere.error)}
         </InlineAlert>
       ) : null}

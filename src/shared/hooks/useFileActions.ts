@@ -3,26 +3,28 @@ import { useState } from 'react'
 import type { PdfFile, Run } from '../models/api'
 import { apiClient, unwrap } from '../utils/api/apiClient'
 import { downloadPdf, translatedFileName } from '../utils/api/downloadPdf'
+import { requestDetails, type ErrorDetails } from '../utils/errorDetails'
 import { errorMessage } from '../utils/api/errorMessage'
 import { queryKeys } from '../utils/api/queryKeys'
 import { shortLanguage } from '../utils/runs/documentStatus'
 
 /** Downloads of originals and translations, with the last failure to show. */
 export const useDocumentDownloads = () => {
-  const [error, setError] = useState<string | null>(null)
+  const [failure, setFailure] = useState<{ message: string; details?: ErrorDetails } | null>(null)
 
   const run = async (path: string, name: string) => {
-    setError(null)
+    setFailure(null)
     try {
       await downloadPdf(path, name)
     } catch (caught) {
-      setError(errorMessage(caught))
+      setFailure({ message: errorMessage(caught), details: requestDetails(caught) })
     }
   }
 
   return {
-    error,
-    clearError: () => setError(null),
+    error: failure?.message ?? null,
+    details: failure?.details,
+    clearError: () => setFailure(null),
     original: (file: PdfFile) => run(`/files/${encodeURIComponent(file.id)}/content`, file.name),
     translation: (file: PdfFile, latest: Run) =>
       run(

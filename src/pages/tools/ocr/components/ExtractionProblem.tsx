@@ -31,6 +31,7 @@ const ExtractionProblem = ({ error, onRetry }: ExtractionProblemProps) => {
   }
   return (
     <InlineAlert
+      error={error}
       tone="danger"
       title={EXTRACTION_COPY.loadFailed}
       action={

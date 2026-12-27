@@ -84,7 +84,7 @@ const PdfToolFlow = ({ tool, guard, onClose }: PdfToolFlowProps) => {
       </div>
       {state.status === 'running' ? <ToolProgress upload={state.upload} /> : null}
       {state.status === 'failed' ? (
-        <InlineAlert tone="danger" title={TOOL_RUN_COPY.failed}>
+        <InlineAlert error={state.error} tone="danger" title={TOOL_RUN_COPY.failed} failedAction={tool.action}>
           {toolErrorMessage(state.error, sources.length)}
         </InlineAlert>
       ) : null}

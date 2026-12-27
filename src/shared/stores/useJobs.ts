@@ -24,7 +24,7 @@ type JobsState = {
   setRun: (id: string, run: Run, follow?: boolean) => void
   stopFollowing: (id: string) => void
   fail: (id: string, failure: JobFailure) => void
-  setNotice: (id: string, notice: string | null) => void
+  setNotice: (id: string, notice: string | null, noticeDetails?: Job['noticeDetails']) => void
   /** Clears the failure and progress, to start the job again. */
   restart: (id: string, options: RunOptions | null) => void
   toggleCollapsed: (id: string) => void
@@ -106,7 +106,8 @@ export const useJobs = create<JobsState>()((set) => ({
   fail: (id, failure) =>
     set((state) => withAnnouncement(state, updateJob(state.jobs, id, (job) => ({ ...job, upload: null, failure })), id)),
 
-  setNotice: (id, notice) => set((state) => ({ jobs: updateJob(state.jobs, id, (job) => ({ ...job, notice })) })),
+  setNotice: (id, notice, noticeDetails) =>
+    set((state) => ({ jobs: updateJob(state.jobs, id, (job) => ({ ...job, notice, noticeDetails })) })),
 
   restart: (id, options) =>
     set((state) =>
@@ -119,6 +120,7 @@ export const useJobs = create<JobsState>()((set) => ({
           following: false,
           failure: null,
           notice: null,
+          noticeDetails: undefined,
           upload: null,
           collapsed: false,
         })),

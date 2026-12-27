@@ -5,10 +5,10 @@ import RoutingRow, { type RoutingRowProps } from '@/pages/models/components/Rout
 import { MODELS_COPY, STEP_COPY } from '@/pages/models/constants/modelsCopy'
 import { routingFormDefaults, type RoutingFormValues, type RoutingStep } from '@/pages/models/models/routingForm'
 import { MODEL_LABELS } from '@/shared/constants/modelLabels'
-import type { KnownLlmModel, LlmProvider } from '@/shared/models/api'
-import { makeLlmSettings } from '@support/factories'
+import type { KnownLlmModel } from '@/shared/models/api'
+import { makeCredential, makeLlmSettings } from '@support/factories'
 import { mockGet } from '@support/mockApi'
-import { createQueryWrapper } from '@support/queryWrapper'
+import { apiOk, createQueryWrapper, spyApi } from '@support/queryWrapper'
 import { useForm } from 'react-hook-form'
 
 const known = [
@@ -16,7 +16,7 @@ const known = [
   { id: 'text-only', supports_vision: false, context_window_tokens: null, max_output_tokens: null },
 ] as KnownLlmModel[]
 const options = [
-  { value: 'c1', label: 'Work OpenAI · OpenAI or compatible' },
+  { value: 'c1', label: 'Work OpenAI · OpenAI' },
   { value: 'c2', label: 'Local Ollama · Ollama' },
 ]
 
@@ -30,7 +30,9 @@ const Harness = ({ step, values = routingFormDefaults(makeLlmSettings(), 'c1'), 
       register={form.register}
       errors={errors ?? form.formState.errors}
       credentialOptions={options}
-      providerOf={(id): LlmProvider | null => (id === 'c1' ? 'openai' : id === 'c2' ? 'ollama' : null)}
+      credentialOf={(id) => options.some((option) => option.value === id)
+        ? makeCredential({ id, provider: id === 'c2' ? 'ollama' : 'openai' })
+        : null}
       needsVision={needsVision}
     />
   )
@@ -45,7 +47,7 @@ describe('RoutingRow', () => {
   it('shows the step with its hint, credential and model', () => {
     show({ step: 'default' })
     expect(row(STEP_COPY.default.label).getByText(STEP_COPY.default.hint)).toBeInTheDocument()
-    expect(row('Default').getByRole('combobox', { name: MODELS_COPY.credential })).toHaveTextContent('Work OpenAI · OpenAI or compatible')
+    expect(row('Default').getByRole('combobox', { name: MODELS_COPY.credential })).toHaveTextContent('Work OpenAI · OpenAI')
     expect(row('Default').getByLabelText(MODELS_COPY.model)).toHaveValue('gpt-4o')
   })
 
@@ -61,6 +63,7 @@ describe('RoutingRow', () => {
   })
 
   it('shows the fields of a step once it stops using the default', async () => {
+    spyApi('POST').mockReturnValue(apiOk({ connected: true, models: ['llama3:8b'] }))
     show({ step: 'translation' })
     await userEvent.click(row('Translation').getByRole('switch', { name: MODELS_COPY.useDefault }))
     expect(row('Translation').getByText(MODELS_COPY.credentialPlaceholder)).toBeInTheDocument()
@@ -69,6 +72,10 @@ describe('RoutingRow', () => {
     await userEvent.click(await screen.findByRole('option', { name: 'Local Ollama · Ollama' }))
     expect(row('Translation').getByRole('combobox', { name: MODELS_COPY.credential })).toHaveTextContent('Local Ollama')
     expect(row('Translation').queryByText(MODEL_LABELS.chooseCredential)).not.toBeInTheDocument()
+    const model = row('Translation').getByLabelText(MODELS_COPY.model)
+    await userEvent.click(model)
+    await userEvent.click(await screen.findByRole('option', { name: 'llama3:8b' }))
+    expect(model).toHaveValue('llama3:8b')
   })
 
   it('keeps the token limits in a fold, and takes numbers', async () => {

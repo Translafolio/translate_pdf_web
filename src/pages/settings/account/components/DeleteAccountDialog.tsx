@@ -78,7 +78,7 @@ const DeleteAccountDialog = ({ open, onClose }: DeleteAccountDialogProps) => {
       }
     >
       {deletion.isError && !wrongPassword ? (
-        <InlineAlert tone="danger" title={ACCOUNT_COPY.failed}>
+        <InlineAlert error={deletion.error} tone="danger" title={ACCOUNT_COPY.failed}>
           {errorMessage(deletion.error)}
         </InlineAlert>
       ) : null}

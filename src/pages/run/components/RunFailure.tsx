@@ -3,7 +3,9 @@ import { Settings } from 'lucide-react'
 import RetryRunButton from '../../../shared/components/documents/RetryRunButton'
 import { buttonClasses } from '../../../shared/components/ui/buttonClasses'
 import InlineAlert from '../../../shared/components/ui/InlineAlert'
+import { RUN_LABELS } from '../../../shared/constants/runLabels'
 import type { PdfFile, Run } from '../../../shared/models/api'
+import { taskDetails } from '../../../shared/utils/errorDetails'
 import { runFailureHelp } from '../../../shared/utils/runs/runFailure'
 import { RUN_COPY, STEP_NAMES, TIMELINE_COPY } from '../constants/runCopy'
 
@@ -23,6 +25,9 @@ const RunFailure = ({ run, file }: RunFailureProps) => {
   return (
     <InlineAlert
       tone={help ? 'danger' : 'info'}
+      details={taskDetails(run)}
+      failedAction={RUN_LABELS.translate}
+      reportMessage={help?.message}
       title={help?.message ?? TIMELINE_COPY.canceled}
       action={
         <>

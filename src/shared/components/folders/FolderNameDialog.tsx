@@ -63,7 +63,7 @@ const FolderNameForm = ({ id, folder, save, onSaved }: FolderNameFormProps) => {
   return (
     <form id={id} className={styles.nameForm} onSubmit={submit} noValidate>
       {save.isError && !refused ? (
-        <InlineAlert tone="danger" title={folder ? FOLDER_LABELS.renameFailed : FOLDER_LABELS.createFailed}>
+        <InlineAlert error={save.error} tone="danger" title={folder ? FOLDER_LABELS.renameFailed : FOLDER_LABELS.createFailed}>
           {errorMessage(save.error)}
         </InlineAlert>
       ) : null}

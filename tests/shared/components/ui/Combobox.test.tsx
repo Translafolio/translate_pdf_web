@@ -27,6 +27,17 @@ describe('Combobox', () => {
     expect(input()).toHaveAccessibleDescription('Any model')
   })
 
+  it('can show alternatives to a saved value until typing starts', async () => {
+    render(<Harness initial="gpt" browseOnFocus />)
+    await userEvent.click(input())
+    expect(screen.getAllByRole('option')).toHaveLength(3)
+    await userEvent.keyboard('-5')
+    expect(screen.getAllByRole('option')).toHaveLength(1)
+    await userEvent.tab()
+    await userEvent.click(input())
+    expect(screen.getAllByRole('option')).toHaveLength(3)
+  })
+
   it('moves through the list with the arrows, wrapping, and takes the active one on Enter', async () => {
     render(<Harness />)
     await userEvent.click(input())

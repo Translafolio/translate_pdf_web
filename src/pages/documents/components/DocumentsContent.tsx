@@ -29,6 +29,7 @@ const DocumentsContent = ({ source, ...empty }: DocumentsContentProps) => {
   if (error) {
     return (
       <InlineAlert
+        error={error}
         tone="danger"
         title={DOCUMENTS_COPY.loadFailed}
         action={<Button onClick={refetch}>{DOCUMENTS_COPY.retry}</Button>}

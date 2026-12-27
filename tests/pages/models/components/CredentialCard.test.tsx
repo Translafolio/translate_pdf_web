@@ -16,7 +16,7 @@ describe('CredentialCard', () => {
   it('shows the name, the provider with its own endpoint, and the end of the key', () => {
     show()
     expect(screen.getByText('Work OpenAI')).toBeInTheDocument()
-    expect(screen.getByText(`OpenAI or compatible · ${MODELS_COPY.providerEndpoint}`)).toBeInTheDocument()
+    expect(screen.getByText(`OpenAI · ${MODELS_COPY.providerEndpoint}`)).toBeInTheDocument()
     expect(screen.getByText(MODELS_COPY.keyEnding('abcd'))).toBeInTheDocument()
     expect(screen.queryByText(MODELS_COPY.tlsOff)).not.toBeInTheDocument()
   })

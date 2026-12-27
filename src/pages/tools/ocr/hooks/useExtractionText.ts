@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { saveBlob } from '../../../../shared/utils/api/downloadPdf'
 import { errorMessage } from '../../../../shared/utils/api/errorMessage'
 import { queryKeys } from '../../../../shared/utils/api/queryKeys'
+import { requestDetails, type ErrorDetails } from '../../../../shared/utils/errorDetails'
 import { EXTRACTION_COPY } from '../constants/ocrCopy'
 import { textFileName, toPlainText } from '../utils/plainText'
 import { readAllPages } from '../utils/readExtraction'
@@ -10,7 +11,7 @@ import { readAllPages } from '../utils/readExtraction'
 const COPIED_MS = 2_000
 const TEXT_TYPE = 'text/plain'
 
-export type TextFailure = { title: string; message: string }
+export type TextFailure = { title: string; message: string; details?: ErrorDetails }
 
 const copyFailure = (message: string): TextFailure => ({ title: EXTRACTION_COPY.copyFailed, message })
 
@@ -27,7 +28,7 @@ const writeToClipboard = async (text: Promise<string>): Promise<TextFailure | nu
     // Either the text didn't load, or the browser refused.
     return text.then(
       () => copyFailure(EXTRACTION_COPY.copyBlocked),
-      (error: unknown) => copyFailure(errorMessage(error)),
+      (error: unknown) => ({ ...copyFailure(errorMessage(error)), details: requestDetails(error) }),
     )
   }
 }
@@ -70,7 +71,7 @@ export const useExtractionText = (extractionId: string) => {
     try {
       saveBlob(new Blob([await readAll()], { type: `${TEXT_TYPE};charset=utf-8` }), textFileName(documentName))
     } catch (error) {
-      setFailure({ title: EXTRACTION_COPY.downloadFailed, message: errorMessage(error) })
+      setFailure({ title: EXTRACTION_COPY.downloadFailed, message: errorMessage(error), details: requestDetails(error) })
     }
     setBusy(null)
   }

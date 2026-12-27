@@ -12,6 +12,7 @@ export const blankExtraction = (extraction: TextExtraction): TextExtraction => (
   total_pages: null,
   error: null,
   error_cause: null,
+  provider_diagnostic: null,
   started_at: null,
   finished_at: null,
 })

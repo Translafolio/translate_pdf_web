@@ -48,7 +48,7 @@ const SignInForm = () => {
   const countdown = useRetryCountdown()
   const endReason = useSession((state) => state.endReason)
   const endNotice = endReason ? END_NOTICES[endReason] : undefined
-  const [formError, setFormError] = useState<string | null>(null)
+  const [formError, setFormError] = useState<{ message: string; error: unknown } | null>(null)
   const {
     register,
     handleSubmit,
@@ -62,7 +62,7 @@ const SignInForm = () => {
 
   const handleError = (error: unknown) => {
     if (problemFieldErrors(error, ['remember_me'] as const).length > 0) {
-      setFormError(REMEMBER_UNSUPPORTED)
+      setFormError({ message: REMEMBER_UNSUPPORTED, error })
       return
     }
     const fieldErrors = problemFieldErrors(error, FIELDS)
@@ -70,7 +70,7 @@ const SignInForm = () => {
     if (isApiError(error) && error.code === 'too_many_attempts') {
       countdown.start(error.retryAfterSeconds ?? DEFAULT_RETRY_SECONDS)
     }
-    if (fieldErrors.length === 0) setFormError(errorMessage(error))
+    if (fieldErrors.length === 0) setFormError({ message: errorMessage(error), error })
   }
 
   const onSubmit = (values: SignInFormValues) => {
@@ -96,7 +96,11 @@ const SignInForm = () => {
         <p className={styles.subtitle}>{SUBTITLE}</p>
       </header>
       {endNotice && !formError ? <InlineAlert {...endNotice} /> : null}
-      {formError ? <InlineAlert tone="danger" title={FAILED_TITLE}>{formError}</InlineAlert> : null}
+      {formError ? (
+        <InlineAlert tone="danger" title={FAILED_TITLE} error={formError.error} failedAction={SUBMIT_LABEL}>
+          {formError.message}
+        </InlineAlert>
+      ) : null}
       <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
         <TextField
           label={USERNAME_LABEL}

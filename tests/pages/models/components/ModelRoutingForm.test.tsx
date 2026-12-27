@@ -10,11 +10,11 @@ import { apiFailed, apiOk, createQueryWrapper, spyApi } from '@support/queryWrap
 
 // A row with just a model field, which shows its error, its vision need and its provider.
 vi.mock('@/pages/models/components/RoutingRow', () => ({
-  default: ({ step, register, errors, providerOf, needsVision, credentialOptions }: RoutingRowProps) => (
+  default: ({ step, register, errors, credentialOf, needsVision, credentialOptions }: RoutingRowProps) => (
     <fieldset aria-label={step}>
       <input aria-label={`${step} model`} {...register(`${step}.model`)} />
       <span>{errors[step]?.model?.message}</span>
-      <span>{`${step}: vision ${needsVision}, provider ${providerOf('c1')}, unknown ${providerOf('gone')}, ${credentialOptions.length} options`}</span>
+      <span>{`${step}: vision ${needsVision}, provider ${credentialOf('c1')?.provider}, unknown ${credentialOf('gone')}, ${credentialOptions.length} options`}</span>
     </fieldset>
   ),
 }))

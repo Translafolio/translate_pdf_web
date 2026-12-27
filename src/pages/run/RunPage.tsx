@@ -1,5 +1,6 @@
 import { useParams } from '@tanstack/react-router'
 import InlineAlert from '../../shared/components/ui/InlineAlert'
+import { RUN_LABELS } from '../../shared/constants/runLabels'
 import { useCancelRun } from '../../shared/hooks/useCancelRun'
 import { useDocumentDownloads } from '../../shared/hooks/useFileActions'
 import { useFile } from '../../shared/hooks/useFiles'
@@ -17,7 +18,7 @@ const RunPage = () => {
   const { run: found, isPending, error, refetch } = useRun(runId)
   const languages = useLanguages()
   const downloads = useDocumentDownloads()
-  const { cancel, error: cancelError } = useCancelRun(() => void refetch())
+  const { cancel, error: cancelError, details: cancelDetails } = useCancelRun(() => void refetch())
 
   // A run of another document means the link is wrong.
   const run = found?.file_id === fileId ? found : null
@@ -37,11 +38,11 @@ const RunPage = () => {
         onCancel={(target) => void cancel(target)}
       />
       {downloads.error ? (
-        <InlineAlert tone="danger" title={RUN_COPY.downloadFailed}>
+        <InlineAlert details={downloads.details} tone="danger" title={RUN_COPY.downloadFailed}>
           {downloads.error}
         </InlineAlert>
       ) : null}
-      {cancelError ? <InlineAlert tone="danger" title={cancelError} /> : null}
+      {cancelError ? <InlineAlert tone="danger" failedAction={RUN_LABELS.cancelTranslation} title={cancelError} details={cancelDetails} /> : null}
       <RunBody run={run} file={file.data ?? null} pending={isPending} error={error} onRetry={() => void refetch()} />
     </div>
   )

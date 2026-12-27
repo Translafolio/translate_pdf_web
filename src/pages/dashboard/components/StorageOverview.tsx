@@ -43,7 +43,7 @@ const StorageOverview = () => {
   if (usage.error) {
     return (
       <Panel title={DASHBOARD_COPY.storage}>
-        <InlineAlert tone="danger" title={DASHBOARD_COPY.storageFailed}>
+        <InlineAlert error={usage.error} tone="danger" title={DASHBOARD_COPY.storageFailed}>
           {errorMessage(usage.error)}
         </InlineAlert>
       </Panel>

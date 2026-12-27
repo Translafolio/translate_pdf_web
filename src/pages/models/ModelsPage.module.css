@@ -91,6 +91,18 @@
 }
 
 /* Credential dialog */
+.baseUrl {
+  position: relative;
+}
+
+.urlHint {
+  composes: tooltip from '../../shared/components/ui/overlay.module.css';
+  position: absolute;
+  bottom: calc(100% + var(--space-1));
+  left: 0;
+  pointer-events: none;
+}
+
 .form {
   display: flex;
   flex-direction: column;
