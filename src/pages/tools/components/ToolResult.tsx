@@ -19,7 +19,7 @@ const focusOnMount = (element: HTMLElement | null) => element?.focus()
 const SaveNotice = ({ state }: { state: SaveState }) => {
   if (state.status === 'failed') {
     return (
-      <InlineAlert tone="danger" title={TOOL_RUN_COPY.saveFailed}>
+      <InlineAlert error={state.error} tone="danger" title={TOOL_RUN_COPY.saveFailed}>
         {errorMessage(state.error)}
       </InlineAlert>
     )

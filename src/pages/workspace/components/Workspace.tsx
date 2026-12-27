@@ -68,6 +68,7 @@ const Workspace = ({ file }: { file: PdfFile }) => {
       />
       <WorkspaceAlerts
         downloadError={downloads.error}
+        downloadDetails={downloads.details}
         openError={openError}
         onRetryOpen={() => setAttempt(attempt + 1)}
         rendering={Boolean(run?.rendering) && state.view !== 'original'}

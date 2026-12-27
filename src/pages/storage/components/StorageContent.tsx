@@ -50,6 +50,7 @@ const StorageContent = ({
   if (error) {
     return (
       <InlineAlert
+        error={error}
         tone="danger"
         title={STORAGE_COPY.loadFailed}
         action={

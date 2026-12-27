@@ -27,7 +27,14 @@ const RecoveryLink = ({ error }: { error: unknown }) => {
 
 /** Why the file couldn't be stored or read, and where to fix it. */
 const StartFailureAlert = ({ failure }: { failure: StartFailure }) => (
-  <InlineAlert tone="danger" title={OCR_COPY.startFailed} action={<RecoveryLink error={failure.error} />}>
+  <InlineAlert
+    error={failure.error}
+    tone="danger"
+    title={OCR_COPY.startFailed}
+    failedAction={OCR_COPY.submit}
+    reportMessage={errorMessage(failure.error)}
+    action={<RecoveryLink error={failure.error} />}
+  >
     <p>{errorMessage(failure.error)}</p>
     {failure.stored ? <p>{OCR_COPY.storedAnyway}</p> : null}
   </InlineAlert>

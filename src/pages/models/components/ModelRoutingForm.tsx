@@ -58,7 +58,7 @@ const ModelRoutingForm = ({ settings, credentials }: ModelRoutingFormProps) => {
   return (
     <form className={styles.routing} onSubmit={handleSubmit(submit)} noValidate>
       {generalError ? (
-        <InlineAlert tone="danger" title={MODELS_COPY.routingSaveFailed}>
+        <InlineAlert error={save.error} tone="danger" title={MODELS_COPY.routingSaveFailed}>
           {routingGeneralError(save.error) ?? errorMessage(save.error)}
         </InlineAlert>
       ) : null}

@@ -38,6 +38,7 @@ const CredentialList = ({ credentials, onAdd, onEdit, onDelete }: CredentialList
   if (credentials.isError) {
     return (
       <InlineAlert
+        error={credentials.error}
         tone="danger"
         title={MODELS_COPY.credentialsFailed}
         action={<Button size="sm" onClick={() => void credentials.refetch()}>{MODELS_COPY.retry}</Button>}

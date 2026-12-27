@@ -59,7 +59,7 @@ const CredentialDialog = ({ open, credential, onClose }: CredentialDialogProps) 
       }
     >
       {generalError ? (
-        <InlineAlert tone="danger" title={MODELS_COPY.saveFailed}>
+        <InlineAlert error={save.error} tone="danger" title={MODELS_COPY.saveFailed}>
           {errorMessage(save.error)}
         </InlineAlert>
       ) : null}

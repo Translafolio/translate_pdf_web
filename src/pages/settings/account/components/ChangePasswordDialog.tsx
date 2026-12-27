@@ -99,7 +99,7 @@ const ChangePasswordDialog = ({ open, onClose, onChanged }: ChangePasswordDialog
       }
     >
       {change.isError && !wrongPassword ? (
-        <InlineAlert tone="danger" title={ACCOUNT_COPY.passwordFailed}>
+        <InlineAlert error={change.error} tone="danger" title={ACCOUNT_COPY.passwordFailed}>
           {errorMessage(change.error)}
         </InlineAlert>
       ) : null}

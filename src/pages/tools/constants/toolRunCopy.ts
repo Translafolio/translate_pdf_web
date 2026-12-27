@@ -5,7 +5,7 @@ export const TOOL_RUN_COPY = {
   uploading: 'Uploading…',
   working: 'Working on it…',
   cancel: 'Cancel',
-  failed: "That didn't work",
+  failed: "Couldn’t process the files",
   pdfReady: 'Your PDF is ready',
   zipReady: 'Your ZIP file is ready',
   download: 'Download',

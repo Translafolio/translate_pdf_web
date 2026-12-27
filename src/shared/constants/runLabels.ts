@@ -3,6 +3,10 @@ import type { RunError, RunErrorCause, RunOptions, RunStepName } from '../models
 
 /** Actions on a run, wherever runs are listed. */
 export const RUN_LABELS = {
+  translate: 'Translate PDF',
+  upload: 'Upload PDF for translation',
+  cancelTranslation: 'Cancel translation',
+  downloadTranslation: 'Download translated PDF',
   retry: 'Retry',
   retryWithSavedModels: 'Retry with my current models',
   details: 'Details',
@@ -49,11 +53,11 @@ export const RUN_ERROR_HELP: Record<RunError, RunErrorHelp> = {
   },
   ocr_failed: { message: "Reading the pages failed. Try again, or try another OCR engine.", needsSettings: false },
   translation_failed: {
-    message: 'Translating failed. Check that your models and keys work, then try again.',
+    message: 'Translating failed. Test the connection in model settings and check the translation model name before retrying.',
     needsSettings: true,
   },
-  rendering_failed: { message: 'Building the translated PDF failed. Try again.', needsSettings: false },
-  timed_out: { message: 'It took too long. Try fewer pages at a time.', needsSettings: false },
+  rendering_failed: { message: 'Building the translated PDF failed. Retry with a smaller page range to isolate the problem.', needsSettings: false },
+  timed_out: { message: 'The server stopped this task because it took too long. Try fewer pages at a time.', needsSettings: false },
   worker_lost: { message: 'The server stopped before it finished. Try again.', needsSettings: false },
   internal_error: { message: 'Something went wrong on the server. Try again.', needsSettings: false },
 }
@@ -79,7 +83,7 @@ export const RUN_ERROR_CAUSE_HELP: Record<RunErrorCause, RunErrorHelp> = {
     needsSettings: false,
   },
   context_too_long: {
-    message: "A request didn't fit the model's context window. Choose a model with a larger one.",
+    message: "There was too much text for the model to process at once. Choose a model with a larger context window.",
     needsSettings: true,
   },
   content_refused: {

@@ -1,7 +1,10 @@
 import { Link } from '@tanstack/react-router'
 import { Settings } from 'lucide-react'
 import { DOCUMENT_LABELS } from '../../constants/documentLabels'
+import { RUN_LABELS } from '../../constants/runLabels'
 import type { Run } from '../../models/api'
+import { taskDetails } from '../../utils/errorDetails'
+import AdvancedDetails from '../ui/AdvancedDetails'
 import { runFailureHelp } from '../../utils/runs/runFailure'
 import styles from './documents.module.css'
 
@@ -16,7 +19,7 @@ const RunFailureReason = ({ run, compact = false }: RunFailureReasonProps) => {
   if (run.status !== 'failed') return null
   const help = runFailureHelp(run)
   return (
-    <span className={styles.failureReason}>
+    <div className={styles.failureReason}>
       {help.message}
       {help.needsSettings && !compact ? (
         <Link to="/models" className={styles.failureLink}>
@@ -24,7 +27,8 @@ const RunFailureReason = ({ run, compact = false }: RunFailureReasonProps) => {
           {DOCUMENT_LABELS.openModelSettings}
         </Link>
       ) : null}
-    </span>
+      <AdvancedDetails details={taskDetails(run)} failedAction={RUN_LABELS.translate} message={help.message} />
+    </div>
   )
 }
 

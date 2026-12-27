@@ -49,7 +49,7 @@ const CreateActions = ({ state, imageCount, onCreate, onCancel }: CreateActionsP
         </>
       ) : null}
       {state.status === 'failed' ? (
-        <InlineAlert tone="danger" title={TOOL_RUN_COPY.failed}>
+        <InlineAlert error={state.error} tone="danger" title={TOOL_RUN_COPY.failed} failedAction={IMAGES_COPY.create}>
           {toolErrorMessage(state.error, imageCount)}
         </InlineAlert>
       ) : null}

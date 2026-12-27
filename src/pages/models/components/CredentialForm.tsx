@@ -182,7 +182,7 @@ const CredentialForm = ({ id, credential, onSubmit }: CredentialFormProps) => {
         </InlineAlert>
       )}
       {(connection.isError || connection.data?.connected === false) && (
-        <InlineAlert tone="danger" title={MODELS_COPY.connectionFailed}>
+        <InlineAlert error={connection.error} tone="danger" title={MODELS_COPY.connectionFailed}>
           {connection.isError ? errorMessage(connection.error) : MODELS_COPY.connectionHelp}
         </InlineAlert>
       )}

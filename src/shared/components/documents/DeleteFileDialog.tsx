@@ -50,7 +50,7 @@ const DeleteFileDialog = ({ file, onClose, onDeleted }: DeleteFileDialogProps) =
       }
     >
       {deletion.isError ? (
-        <InlineAlert tone="danger" title={DELETE_LABELS.failed}>
+        <InlineAlert error={deletion.error} tone="danger" title={DELETE_LABELS.failed}>
           {errorMessage(deletion.error)}
         </InlineAlert>
       ) : null}

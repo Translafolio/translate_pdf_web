@@ -17,6 +17,7 @@ const StoredExtract = ({ fileId }: { fileId: string }) => {
   return (
     <>
       <InlineAlert
+        error={file.error}
         tone="danger"
         title={TRANSLATE_LABELS.documentFailed}
         action={

@@ -5,8 +5,9 @@ import { buttonClasses } from '../../../../shared/components/ui/buttonClasses'
 import InlineAlert from '../../../../shared/components/ui/InlineAlert'
 import type { TextExtraction } from '../../../../shared/models/api'
 import { errorMessage } from '../../../../shared/utils/api/errorMessage'
+import { taskDetails } from '../../../../shared/utils/errorDetails'
 import { runFailureHelp } from '../../../../shared/utils/runs/runFailure'
-import { EXTRACTION_COPY } from '../constants/ocrCopy'
+import { EXTRACTION_COPY, OCR_COPY } from '../constants/ocrCopy'
 import styles from '../ExtractionPage.module.css'
 import { useCreateExtraction } from '../hooks/useCreateExtraction'
 
@@ -19,7 +20,13 @@ const ExtractionFailure = ({ extraction }: { extraction: TextExtraction }) => {
 
   return (
     <>
-      <InlineAlert className={styles.failure} tone={help ? 'danger' : 'info'} title={help?.message ?? EXTRACTION_COPY.canceled}>
+      <InlineAlert
+        className={styles.failure}
+        tone={help ? 'danger' : 'info'}
+        details={taskDetails(extraction)}
+        failedAction={OCR_COPY.submit}
+        title={help?.message ?? EXTRACTION_COPY.canceled}
+      >
         {total === null || done === 0 ? null : <p>{EXTRACTION_COPY.stoppedAt(done, total)}</p>}
         <div className={styles.failureActions}>
           <Button
@@ -43,7 +50,7 @@ const ExtractionFailure = ({ extraction }: { extraction: TextExtraction }) => {
         </div>
       </InlineAlert>
       {again.isError ? (
-        <InlineAlert tone="danger" title={EXTRACTION_COPY.startAgainFailed}>
+        <InlineAlert error={again.error} failedAction={OCR_COPY.submit} tone="danger" title={EXTRACTION_COPY.startAgainFailed}>
           {errorMessage(again.error)}
         </InlineAlert>
       ) : null}

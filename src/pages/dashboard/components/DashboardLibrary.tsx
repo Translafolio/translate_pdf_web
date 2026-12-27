@@ -46,6 +46,7 @@ const DashboardLibrary = ({ files, isPending, error, onRetry }: DashboardLibrary
   if (error) {
     return (
       <InlineAlert
+        error={error}
         tone="danger"
         title={DASHBOARD_COPY.loadFailed}
         action={<Button onClick={onRetry}>{DASHBOARD_COPY.retry}</Button>}

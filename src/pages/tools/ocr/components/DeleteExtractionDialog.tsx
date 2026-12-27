@@ -35,7 +35,7 @@ const DeleteExtractionDialog = ({ extractionId }: { extractionId: string }) => {
       }
     >
       {deletion.isError ? (
-        <InlineAlert tone="danger" title={DELETE_EXTRACTION_COPY.failed}>
+        <InlineAlert error={deletion.error} tone="danger" title={DELETE_EXTRACTION_COPY.failed}>
           {errorMessage(deletion.error)}
         </InlineAlert>
       ) : null}

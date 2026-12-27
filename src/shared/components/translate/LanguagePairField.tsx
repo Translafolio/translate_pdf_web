@@ -31,6 +31,7 @@ const LanguagePairField = ({
   if (languages.isError) {
     return (
       <InlineAlert
+        error={languages.error}
         tone="danger"
         title={TRANSLATE_LABELS.languagesFailed}
         action={

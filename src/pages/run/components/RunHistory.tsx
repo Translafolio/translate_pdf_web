@@ -46,6 +46,7 @@ const RunHistory = ({ events }: { events: UseQueryResult<RunEvent[]> }) => {
       {events.isPending ? <Skeleton height={SKELETON_HEIGHT} radius="var(--radius-md)" /> : null}
       {events.isError && !events.data ? (
         <InlineAlert
+          error={events.error}
           tone="danger"
           title={RUN_COPY.historyFailed}
           action={<Button size="sm" onClick={() => void events.refetch()}>{RUN_COPY.retry}</Button>}

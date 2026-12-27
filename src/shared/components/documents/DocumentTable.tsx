@@ -122,6 +122,7 @@ const DocumentTable = ({ files, caption = DOCUMENT_LABELS.tableCaption, variant 
     <>
       {downloads.error ? (
         <InlineAlert
+          details={downloads.details}
           tone="danger"
           title={DOCUMENT_LABELS.downloadFailed}
           action={

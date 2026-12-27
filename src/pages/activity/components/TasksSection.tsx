@@ -26,6 +26,7 @@ const TasksSection = ({ history, status, now }: TasksSectionProps) => {
   if (history.error) {
     return (
       <InlineAlert
+        error={history.error}
         tone="danger"
         title={ACTIVITY_COPY.failed}
         action={<Button size="sm" onClick={history.refetch}>{ACTIVITY_COPY.retry}</Button>}

@@ -32,7 +32,7 @@ const SIGN_IN_PROMPT = 'Already have an account?'
 const SIGN_IN_LINK = 'Sign in'
 const FIELDS = ['username', 'email', 'password'] as const
 
-type FormNotice = { tone: 'danger' | 'success'; title: string; text: string }
+type FormNotice = { tone: 'danger' | 'success'; title: string; text: string; error: unknown }
 
 const SignUpForm = () => {
   const signUp = useSignUp()
@@ -60,7 +60,7 @@ const SignUpForm = () => {
       setError('email', { message: PROBLEM_MESSAGES.email_taken })
       return
     }
-    if (fieldErrors.length === 0) setNotice({ tone: 'danger', title: FAILED_TITLE, text: errorMessage(error) })
+    if (fieldErrors.length === 0) setNotice({ tone: 'danger', title: FAILED_TITLE, text: errorMessage(error), error })
   }
 
   const onSubmit = ({ username, email, password }: SignUpFormValues) => {
@@ -77,6 +77,7 @@ const SignUpForm = () => {
           setNotice({
             tone: 'success',
             title: CREATED_TITLE,
+            error: result.signInError,
             text: `${CREATED_SIGN_IN_FAILED} ${errorMessage(result.signInError)}`,
           })
         },
@@ -94,6 +95,8 @@ const SignUpForm = () => {
       </header>
       {notice ? (
         <InlineAlert
+          error={notice.error}
+          failedAction={notice.tone === 'success' ? SIGN_IN_LINK : SUBMIT_LABEL}
           tone={notice.tone}
           title={notice.title}
           action={notice.tone === 'success' ? <Link to="/login">{SIGN_IN_LINK}</Link> : undefined}
