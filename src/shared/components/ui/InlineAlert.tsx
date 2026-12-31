@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { cx } from '../../utils/cx'
 import { requestDetails, type ErrorDetails } from '../../utils/errorDetails'
 import AdvancedDetails from './AdvancedDetails'
-import styles from './Feedback.module.css'
+import styles from './Feedback.styles'
 
 type AlertTone = 'info' | 'success' | 'warning' | 'danger'
 

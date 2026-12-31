@@ -13,7 +13,7 @@ import InlineAlert from '../ui/InlineAlert'
 import Table, { type TableColumn } from '../ui/Table'
 import DeleteFileDialog from './DeleteFileDialog'
 import DocumentActionsMenu from './DocumentActionsMenu'
-import styles from './documents.module.css'
+import styles from './documents.styles'
 
 export type DocumentTableProps = {
   files: PdfFile[]
@@ -38,7 +38,7 @@ const RelativeTime = ({ iso, now }: { iso: string; now: number }) => (
 )
 
 const NameCell = ({ file }: { file: PdfFile }) => (
-  <span className={styles.nameCell}>
+  <span data-file-name className={styles.nameCell}>
     <span className={styles.fileIcon} aria-hidden="true">
       <FileText />
     </span>

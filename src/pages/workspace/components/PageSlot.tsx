@@ -1,7 +1,7 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import PdfPage from '../../../shared/components/pdf/PdfPage'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
-import styles from '../WorkspacePage.module.css'
+import styles from '../WorkspacePage.styles'
 
 /** US Letter, the shape of placeholders before a page is known. */
 const PLACEHOLDER_ASPECT = 11 / 8.5

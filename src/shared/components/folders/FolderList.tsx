@@ -4,13 +4,13 @@ import { useFolders } from '../../hooks/useFolders'
 import type { Folder } from '../../models/api'
 import { UNSORTED_FOLDER } from '../../models/folders'
 import { PanelLink } from '../layout/links'
-import shellStyles from '../layout/AppShell.module.css'
+import shellStyles from '../layout/shellStyles'
 import Button from '../ui/Button'
 import IconButton from '../ui/IconButton'
 import LetterAvatar from '../ui/LetterAvatar'
 import Menu from '../ui/Menu'
 import Skeleton from '../ui/Skeleton'
-import styles from './folders.module.css'
+import styles from './folders.styles'
 
 const SKELETON_ROWS = ['first', 'second', 'third']
 const SKELETON_ROW_HEIGHT = 32
@@ -79,7 +79,7 @@ const FolderList = ({ onNavigate, onRename, onDelete }: FolderListProps) => {
       <div aria-busy="true" aria-label={FOLDER_LABELS.loading}>
         {SKELETON_ROWS.map((row) => (
           <div key={row} className={styles.loadingRow}>
-            <Skeleton height={SKELETON_ROW_HEIGHT} radius="var(--radius-sm)" />
+            <Skeleton height={SKELETON_ROW_HEIGHT} radius="var(--chakra-radii-sm)" />
           </div>
         ))}
       </div>

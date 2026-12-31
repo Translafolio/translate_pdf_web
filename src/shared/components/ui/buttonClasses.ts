@@ -1,5 +1,5 @@
 import { cx } from '../../utils/cx'
-import styles from './Button.module.css'
+import styles from './Button.styles'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'inverse' | 'ai' | 'danger'
 export type ButtonSize = 'sm' | 'md' | 'lg'

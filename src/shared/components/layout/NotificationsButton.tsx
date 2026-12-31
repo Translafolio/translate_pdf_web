@@ -9,7 +9,7 @@ import { finishedSince } from '../../utils/runs/runActivity'
 import ActivityList from '../activity/ActivityList'
 import IconButton from '../ui/IconButton'
 import Popover from '../ui/Popover'
-import styles from './AppShell.module.css'
+import styles from './shellStyles'
 
 const MAX_ITEMS = 8
 

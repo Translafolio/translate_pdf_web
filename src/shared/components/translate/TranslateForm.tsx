@@ -9,7 +9,7 @@ import type { PdfFile } from '../../models/api'
 import { translateFormSchema, type TranslateFormValues } from '../../models/translateForm'
 import { translatePreferences } from '../../utils/storage/translatePreferences'
 import { toRunOptions, translateFormDefaults } from '../../utils/translateOptions'
-import fieldStyles from '../ui/Field.module.css'
+import fieldStyles from '../ui/Field.styles'
 import SegmentedControl from '../ui/SegmentedControl'
 import AdvancedOptions from './AdvancedOptions'
 import ExistingFileField from './ExistingFileField'
@@ -17,7 +17,7 @@ import FileField from './FileField'
 import LanguagePairField from './LanguagePairField'
 import OcrEngineField from './OcrEngineField'
 import PagesField from './PagesField'
-import styles from './translate.module.css'
+import styles from './translate.styles'
 
 export type TranslateFormProps = {
   id: string

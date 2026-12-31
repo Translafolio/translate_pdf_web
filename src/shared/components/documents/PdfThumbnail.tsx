@@ -5,7 +5,7 @@ import { useThumbnail } from '../../hooks/useThumbnail'
 import type { PdfFile } from '../../models/api'
 import { cx } from '../../utils/cx'
 import Skeleton from '../ui/Skeleton'
-import styles from './documents.module.css'
+import styles from './documents.styles'
 
 export type PdfThumbnailProps = {
   file: PdfFile

@@ -3,7 +3,7 @@ import LetterAvatar from '../../../shared/components/ui/LetterAvatar'
 import type { Folder, PdfFile } from '../../../shared/models/api'
 import { useMoveToFolder } from '../../../shared/stores/useMoveToFolder'
 import { OVERVIEW_COPY } from '../constants/overviewCopy'
-import styles from '../DocumentOverviewPage.module.css'
+import styles from '../DocumentOverviewPage.styles'
 
 export type FolderPropertyProps = {
   file: PdfFile

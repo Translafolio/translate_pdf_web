@@ -3,7 +3,7 @@ import { FileQuestion } from 'lucide-react'
 import Logo from '../../shared/components/brand/Logo'
 import { buttonClasses } from '../../shared/components/ui/buttonClasses'
 import { NOT_FOUND_COPY } from './constants/notFoundCopy'
-import styles from './NotFoundPage.module.css'
+import styles from './NotFoundPage.styles'
 
 /** Any unknown address. Home sends signed-out people to sign in. */
 const NotFoundPage = () => (

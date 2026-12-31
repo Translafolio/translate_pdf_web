@@ -7,7 +7,6 @@ import {
   type RouterHistory,
 } from '@tanstack/react-router'
 import type { ComponentType } from 'react'
-import AppShell from '../shared/components/layout/AppShell'
 import { useSession } from '../shared/stores/useSession'
 import { safeRedirect } from '../shared/utils/safeRedirect'
 import AuthLayout from '../pages/auth/AuthLayout'
@@ -59,7 +58,7 @@ const signUpRoute = createRoute({
 const appRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'app',
-  component: AppShell,
+  component: lazyRouteComponent(() => import('../shared/components/layout/AppShell')),
   beforeLoad: ({ location }) => {
     if (isSignedIn()) return
     throw redirect({ to: '/login', search: { redirect: location.href }, replace: true })

@@ -10,7 +10,7 @@ import { errorMessage } from '../../../../shared/utils/api/errorMessage'
 import { ACCOUNT_COPY, PASSWORD_ERRORS } from '../constants/accountCopy'
 import { useChangePassword } from '../hooks/useChangePassword'
 import { ChangePasswordFormSchema, type ChangePasswordFormValues } from '../models/changePasswordForm'
-import styles from '../AccountSettingsPage.module.css'
+import styles from '../AccountSettingsPage.styles'
 
 export type ChangePasswordDialogProps = { open: boolean; onClose: () => void; onChanged: () => void }
 

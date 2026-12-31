@@ -7,7 +7,7 @@ import Skeleton from '../../../shared/components/ui/Skeleton'
 import type { PdfFile } from '../../../shared/models/api'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { STORAGE_COPY } from '../constants/storageCopy'
-import styles from '../StoragePage.module.css'
+import styles from '../StoragePage.styles'
 import StorageTable from './StorageTable'
 
 const SKELETON_ROWS = 6
@@ -42,7 +42,7 @@ const StorageContent = ({
     return (
       <div className={styles.skeletonRows} aria-busy="true">
         {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-          <Skeleton key={index} height={SKELETON_ROW_HEIGHT} radius="var(--radius-md)" />
+          <Skeleton key={index} height={SKELETON_ROW_HEIGHT} radius="var(--chakra-radii-md)" />
         ))}
       </div>
     )

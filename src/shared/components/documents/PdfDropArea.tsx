@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { DOCUMENT_LABELS } from '../../constants/documentLabels'
 import { usePdfDrop } from '../../hooks/usePdfDrop'
 import { useTranslatePdf } from '../../hooks/useTranslatePdf'
-import styles from './documents.module.css'
+import styles from './documents.styles'
 
 /** Wraps a page so that dropping a PDF anywhere on it opens the translate page with it. */
 const PdfDropArea = ({ children }: { children: ReactNode }) => {

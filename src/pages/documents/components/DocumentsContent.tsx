@@ -4,7 +4,7 @@ import InlineAlert from '../../../shared/components/ui/InlineAlert'
 import Skeleton from '../../../shared/components/ui/Skeleton'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { DOCUMENTS_COPY } from '../constants/documentsCopy'
-import styles from '../DocumentsPage.module.css'
+import styles from '../DocumentsPage.styles'
 import type { DocumentsSource } from '../hooks/useDocumentsSource'
 import DocumentsEmpty, { type DocumentsEmptyProps } from './DocumentsEmpty'
 
@@ -21,7 +21,7 @@ const DocumentsContent = ({ source, ...empty }: DocumentsContentProps) => {
     return (
       <div className={styles.skeletonRows} aria-busy="true" aria-label={DOCUMENTS_COPY.title}>
         {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-          <Skeleton key={index} height={SKELETON_ROW_HEIGHT} radius="var(--radius-md)" />
+          <Skeleton key={index} height={SKELETON_ROW_HEIGHT} radius="var(--chakra-radii-md)" />
         ))}
       </div>
     )

@@ -6,7 +6,7 @@ import type { PdfDownload } from '../../../shared/hooks/usePdfDocument'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
 import { useVisiblePage } from '../hooks/useVisiblePage'
 import { sheetWidth } from '../utils/sheetWidth'
-import styles from '../WorkspacePage.module.css'
+import styles from '../WorkspacePage.styles'
 import OpeningPill from './OpeningPill'
 import PageSlot from './PageSlot'
 

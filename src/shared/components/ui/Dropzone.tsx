@@ -2,7 +2,7 @@ import { FileUp } from 'lucide-react'
 import { useId, useState, type DragEvent } from 'react'
 import { UI_LABELS } from '../../constants/uiLabels'
 import { cx } from '../../utils/cx'
-import styles from './Field.module.css'
+import styles from './Field.styles'
 
 export type DropzoneProps = {
   title: string

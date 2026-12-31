@@ -1,6 +1,6 @@
 import * as RadixTooltip from '@radix-ui/react-tooltip'
 import type { ReactNode } from 'react'
-import styles from './overlay.module.css'
+import styles from './overlay.styles'
 
 const TOOLTIP_DELAY_MS = 300
 

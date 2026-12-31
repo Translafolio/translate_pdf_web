@@ -14,7 +14,7 @@ import OverviewHeader from './components/OverviewHeader'
 import OverviewProblem from './components/OverviewProblem'
 import OverviewSkeleton from './components/OverviewSkeleton'
 import { OVERVIEW_COPY } from './constants/overviewCopy'
-import styles from './DocumentOverviewPage.module.css'
+import styles from './DocumentOverviewPage.styles'
 
 const isNotFound = (error: unknown) => error instanceof ApiError && error.status === 404
 

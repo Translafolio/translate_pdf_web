@@ -9,7 +9,7 @@ import type { RunEvent } from '../../../shared/models/api'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { formatDateTime } from '../../../shared/utils/format'
 import { RUN_COPY } from '../constants/runCopy'
-import styles from '../RunPage.module.css'
+import styles from '../RunPage.styles'
 import { runTimeline } from '../utils/runTimeline'
 
 const SKELETON_HEIGHT = 160
@@ -43,7 +43,7 @@ const RunHistory = ({ events }: { events: UseQueryResult<RunEvent[]> }) => {
       title={RUN_COPY.history}
       actions={<Switch label={RUN_COPY.showPages} checked={showPages} onCheckedChange={setShowPages} />}
     >
-      {events.isPending ? <Skeleton height={SKELETON_HEIGHT} radius="var(--radius-md)" /> : null}
+      {events.isPending ? <Skeleton height={SKELETON_HEIGHT} radius="var(--chakra-radii-md)" /> : null}
       {events.isError && !events.data ? (
         <InlineAlert
           error={events.error}

@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { cx } from '../../utils/cx'
 import type { Tint } from '../../utils/tint'
-import styles from './Chip.module.css'
+import styles, { type ChipTone } from './Chip.styles'
 
-export type StatusTone = 'info' | 'success' | 'warning' | 'neutral' | 'danger'
+export type StatusTone = ChipTone
 
 export type ChipProps = {
   children: ReactNode

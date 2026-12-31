@@ -1,6 +1,6 @@
 import type { DocumentStatus } from '../../models/documentStatus'
 import Chip from '../ui/Chip'
-import styles from './documents.module.css'
+import styles from './documents.styles'
 
 export type StatusChipProps = {
   status: Pick<DocumentStatus, 'label' | 'tone' | 'progress'>

@@ -3,7 +3,7 @@ import { formatDateTime, formatRelativeTime } from '../../../shared/utils/format
 import { latestTranslatedRun } from '../../../shared/utils/runs/resultPages'
 import { isRunSettled } from '../../../shared/utils/runs/runEvents'
 import { OVERVIEW_COPY } from '../constants/overviewCopy'
-import styles from '../DocumentOverviewPage.module.css'
+import styles from '../DocumentOverviewPage.styles'
 import DocumentProperties from './DocumentProperties'
 import FolderProperty from './FolderProperty'
 import PreviewCard from './PreviewCard'

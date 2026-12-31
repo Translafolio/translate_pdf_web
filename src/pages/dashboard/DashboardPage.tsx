@@ -13,13 +13,13 @@ import DashboardLibrary from './components/DashboardLibrary'
 import QuickActions from './components/QuickActions'
 import StorageOverview from './components/StorageOverview'
 import { DASHBOARD_COPY, DEFAULT_PERIOD, PERIOD_OPTIONS } from './constants/dashboardCopy'
-import styles from './DashboardPage.module.css'
+import styles from './DashboardPage.styles'
 import { greetingFor } from './utils/greeting'
 
 const GREETING_SKELETON_WIDTH = 320
 const GREETING_SKELETON_HEIGHT = 40
 
-/** Home (images 1, 0, 5; PLAN.md §5.1). Dropping a PDF anywhere opens the translate page with it. */
+/** Translation workspace. Dropping a PDF anywhere opens the translate page with it. */
 const DashboardPage = () => {
   const { data: user, isPending: userPending } = useCurrentUser()
   const [greeting] = useState(() => greetingFor(new Date()))
@@ -40,7 +40,7 @@ const DashboardPage = () => {
       <div className={styles.page}>
         {userPending ? (
           <div aria-busy="true">
-            <Skeleton width={GREETING_SKELETON_WIDTH} height={GREETING_SKELETON_HEIGHT} radius="var(--radius-sm)" />
+            <Skeleton width={GREETING_SKELETON_WIDTH} height={GREETING_SKELETON_HEIGHT} radius="4px" />
           </div>
         ) : (
           <PageHeader
@@ -61,9 +61,9 @@ const DashboardPage = () => {
             }
           />
         )}
+        <QuickActions />
         <div className={styles.layout}>
           <div className={styles.main}>
-            <QuickActions />
             <DashboardLibrary
               files={files}
               isPending={pages.isPending}

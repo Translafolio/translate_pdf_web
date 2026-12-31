@@ -3,7 +3,7 @@ import { RefreshCw, TriangleAlert } from 'lucide-react'
 import Button from '../../shared/components/ui/Button'
 import { buttonClasses } from '../../shared/components/ui/buttonClasses'
 import { ROUTE_ERROR_COPY } from './constants/routeErrorCopy'
-import styles from './RouteErrorPage.module.css'
+import styles from './RouteErrorPage.styles'
 
 /**
  * Shown where a page failed to load or render, usually a page chunk that

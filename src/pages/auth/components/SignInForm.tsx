@@ -15,7 +15,7 @@ import { useAfterSignIn } from '../hooks/useAfterSignIn'
 import { useRetryCountdown } from '../hooks/useRetryCountdown'
 import { useSignIn } from '../hooks/useSignIn'
 import { SignInFormSchema, type SignInFormValues } from '../models/authForms'
-import styles from '../AuthLayout.module.css'
+import styles from '../AuthLayout.styles'
 
 const TITLE = 'Welcome back'
 const SUBTITLE = 'Sign in to translate your PDFs.'

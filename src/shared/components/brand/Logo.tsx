@@ -1,6 +1,17 @@
-import { useId } from 'react'
 import { APP_NAME } from '../../constants/app'
-import styles from './Logo.module.css'
+import { css } from '../../../styles/css'
+
+const logoStyle = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '2',
+  color: 'fg',
+  fontSize: 'lg',
+  fontWeight: 'bold',
+  letterSpacing: '-0.04em',
+  whiteSpace: 'nowrap',
+})
+const markStyle = css({ flexShrink: 0 })
 
 export type LogoProps = {
   size?: number
@@ -8,30 +19,30 @@ export type LogoProps = {
   withName?: boolean
 }
 
-/** The product mark; same drawing as public/favicon.svg. */
+/** A folded page and forward stroke make the product mark. */
 const Logo = ({ size = 32, withName = false }: LogoProps) => {
-  const gradientId = `logo-${useId().replace(/[^\w-]/g, '')}`
   return (
-    <span className={styles.logo}>
+    <span className={logoStyle}>
       <svg
-        className={styles.mark}
+        className={markStyle}
         width={size}
         height={size}
-        viewBox="0 0 32 32"
+        viewBox="0 0 40 40"
         role="img"
         aria-label={withName ? undefined : APP_NAME}
         aria-hidden={withName ? true : undefined}
       >
-        <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#9cb4f6" />
-            <stop offset="1" stopColor="#5468d8" />
-          </linearGradient>
-        </defs>
-        <rect width="32" height="32" rx="10" fill={`url(#${gradientId})`} />
-        <path d="M11 8.5h7l4.5 4.5v9a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 8.5 22V11A2.5 2.5 0 0 1 11 8.5Z" fill="#fff" />
-        <path d="M12 15.5h8M12 19h5.5" stroke="#7389ed" strokeWidth="1.8" strokeLinecap="round" />
-        <circle cx="23.5" cy="8.5" r="3.5" fill="#f0a866" stroke="#fff" strokeWidth="1.5" />
+        <rect width="40" height="40" rx="12" fill="#0D766D" />
+        <path d="M11 10h12l6 6v14H11z" fill="none" stroke="white" strokeWidth="2.3" strokeLinejoin="round" />
+        <path d="M23 10v6h6" fill="none" stroke="white" strokeWidth="2.3" strokeLinejoin="round" />
+        <path
+          d="m15 24 3.5 3.5L25 20"
+          fill="none"
+          stroke="#A9F2D2"
+          strokeWidth="2.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
       {withName ? APP_NAME : null}
     </span>

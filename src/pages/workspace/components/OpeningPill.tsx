@@ -2,7 +2,7 @@ import ProgressRing from '../../../shared/components/ui/ProgressRing'
 import type { PdfDownload } from '../../../shared/hooks/usePdfDocument'
 import { formatBytes } from '../../../shared/utils/format'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
-import styles from '../WorkspacePage.module.css'
+import styles from '../WorkspacePage.styles'
 
 /** How much of the PDF has arrived, over the canvas. It shows only when opening takes a moment. */
 const OpeningPill = ({ download: { loaded, total } }: { download: PdfDownload }) => (

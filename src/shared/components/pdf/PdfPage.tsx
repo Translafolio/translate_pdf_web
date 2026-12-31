@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNearViewport } from '../../hooks/useNearViewport'
 import { cx } from '../../utils/cx'
 import { queueRender, RENDER_PRIORITY } from '../../utils/pdf/renderQueue'
-import styles from './pdf.module.css'
+import styles from './pdf.styles'
 
 /** Pages are drawn at most this much denser than CSS pixels. */
 const MAX_DEVICE_PIXEL_RATIO = 2

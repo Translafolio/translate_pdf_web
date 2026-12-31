@@ -1,7 +1,7 @@
 import { CircleAlert, CircleCheck, LoaderCircle } from 'lucide-react'
 import { OVERVIEW_COPY } from '../constants/overviewCopy'
 import { useTextEdits } from '../stores/useTextEdits'
-import styles from '../DocumentOverviewPage.module.css'
+import styles from '../DocumentOverviewPage.styles'
 
 /** "Saving…", "Saved" or "Couldn't save · Retry" for the text editor (PLAN.md §5.3). */
 const SaveIndicator = () => {

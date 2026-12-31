@@ -3,9 +3,9 @@ import { TRANSLATE_LABELS } from '../../constants/translateLabels'
 import type { PdfFile } from '../../models/api'
 import { formatBytes } from '../../utils/format'
 import Dropzone from '../ui/Dropzone'
-import fieldStyles from '../ui/Field.module.css'
+import fieldStyles from '../ui/Field.styles'
 import IconButton from '../ui/IconButton'
-import styles from './translate.module.css'
+import styles from './translate.styles'
 
 export type FileFieldProps = {
   /** A file the account already has. It can't be changed here. */

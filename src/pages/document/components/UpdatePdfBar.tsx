@@ -8,7 +8,7 @@ import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { requestDetails, type ErrorDetails } from '../../../shared/utils/errorDetails'
 import { OVERVIEW_COPY } from '../constants/overviewCopy'
 import { useTextEdits } from '../stores/useTextEdits'
-import styles from '../DocumentOverviewPage.module.css'
+import styles from '../DocumentOverviewPage.styles'
 
 export type UpdatePdfBarProps = { file: PdfFile; run: Run }
 

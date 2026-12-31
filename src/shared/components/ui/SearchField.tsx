@@ -1,7 +1,7 @@
 import { Search } from 'lucide-react'
 import { useId, type ComponentProps } from 'react'
 import { cx } from '../../utils/cx'
-import styles from './Field.module.css'
+import styles from './Field.styles'
 import Kbd from './Kbd'
 
 export type SearchFieldProps = Omit<ComponentProps<'input'>, 'type' | 'size'> & {

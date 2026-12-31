@@ -17,7 +17,7 @@ import type { PdfFile, Run } from '../../../shared/models/api'
 import { toProgressSteps } from '../../../shared/utils/jobs/jobView'
 import { isRunSettled } from '../../../shared/utils/runs/runEvents'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
-import styles from '../WorkspacePage.module.css'
+import styles from '../WorkspacePage.styles'
 import RunHistory from './RunHistory'
 import RunOptions from './RunOptions'
 

@@ -1,7 +1,7 @@
 import * as RadixSwitch from '@radix-ui/react-switch'
 import { useId } from 'react'
 import { cx } from '../../utils/cx'
-import styles from './Field.module.css'
+import styles from './Field.styles'
 
 export type SwitchProps = {
   label: string

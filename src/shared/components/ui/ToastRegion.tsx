@@ -1,5 +1,5 @@
 import { Children, type ReactNode } from 'react'
-import styles from './Toast.module.css'
+import styles from './Toast.styles'
 
 export type ToastRegionProps = {
   /** Accessible name of the region, such as "Notifications". */

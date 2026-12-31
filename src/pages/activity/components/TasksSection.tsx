@@ -10,7 +10,7 @@ import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { ACTIVITY_COPY } from '../constants/activityCopy'
 import type { useRunHistory } from '../hooks/useRunHistory'
 import { filterRuns } from '../utils/activityStats'
-import styles from '../ActivityPage.module.css'
+import styles from '../ActivityPage.styles'
 import TasksTable from './TasksTable'
 
 export type TasksSectionProps = {
@@ -22,7 +22,7 @@ export type TasksSectionProps = {
 /** The tasks table with its loading, error and empty states. */
 const TasksSection = ({ history, status, now }: TasksSectionProps) => {
   const navigate = useNavigate({ from: '/activity' })
-  if (history.isPending) return <Skeleton height={240} radius="var(--radius-lg)" />
+  if (history.isPending) return <Skeleton height={240} radius="var(--chakra-radii-lg)" />
   if (history.error) {
     return (
       <InlineAlert

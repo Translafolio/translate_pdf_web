@@ -5,7 +5,7 @@ import Menu from '../../../shared/components/ui/Menu'
 import type { TextBlock } from '../../../shared/models/api'
 import { OVERVIEW_COPY } from '../constants/overviewCopy'
 import { useBlockEditor } from '../hooks/useBlockEditor'
-import styles from '../DocumentOverviewPage.module.css'
+import styles from '../DocumentOverviewPage.styles'
 
 export type EditableBlockProps = { runId: string; block: TextBlock }
 

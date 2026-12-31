@@ -7,7 +7,7 @@ import ModelField from '../../../shared/components/llm/ModelField'
 import type { LlmCredential } from '../../../shared/models/api'
 import { MODELS_COPY, STEP_COPY } from '../constants/modelsCopy'
 import type { RoutingFormValues, RoutingStep } from '../models/routingForm'
-import styles from '../ModelsPage.module.css'
+import styles from '../ModelsPage.styles'
 
 export type RoutingRowProps = {
   step: RoutingStep

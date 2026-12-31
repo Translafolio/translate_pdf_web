@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
-import { Clock3, FileText, House, Settings, Sparkles } from 'lucide-react'
+import { Clock3, FileText, House, Settings, Languages } from 'lucide-react'
 import { SHELL_LABELS } from '../../constants/shellLabels'
-import styles from './AppShell.module.css'
+import styles from './shellStyles'
 import { TabLink } from './links'
 
 /** Replaces the rail below 768px: Home, Documents, ✦, Activity, Settings (PLAN.md §4.3). */
@@ -21,7 +21,7 @@ const BottomTabs = () => (
       <li>
         <Link to="/translate" className={styles.tabAction}>
           <span className={styles.tabActionIcon} aria-hidden="true">
-            <Sparkles />
+            <Languages />
           </span>
           {SHELL_LABELS.translate}
         </Link>

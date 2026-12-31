@@ -6,7 +6,7 @@ import { useInView } from '../../../shared/hooks/useInView'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { OVERVIEW_COPY } from '../constants/overviewCopy'
 import { usePageBlocks } from '../hooks/usePageBlocks'
-import styles from '../DocumentOverviewPage.module.css'
+import styles from '../DocumentOverviewPage.styles'
 import EditableBlock from './EditableBlock'
 
 const SKELETON_LINES = 3
@@ -38,7 +38,7 @@ const PageBody = ({ runId, blocks }: PageBodyProps) => {
     return (
       <div className={styles.blockSkeletons} aria-busy="true">
         {Array.from({ length: SKELETON_LINES }, (_, line) => (
-          <Skeleton key={line} height={SKELETON_LINE_HEIGHT} radius="var(--radius-sm)" />
+          <Skeleton key={line} height={SKELETON_LINE_HEIGHT} radius="var(--chakra-radii-sm)" />
         ))}
       </div>
     )

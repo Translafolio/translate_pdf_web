@@ -8,7 +8,7 @@ import type { LlmCredential } from '../../../shared/models/api'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { MODELS_COPY } from '../constants/modelsCopy'
 import type { useLlmCredentials } from '../../../shared/hooks/useLlmCredentials'
-import styles from '../ModelsPage.module.css'
+import styles from '../ModelsPage.styles'
 import CredentialCard from './CredentialCard'
 import CredentialDialog from './CredentialDialog'
 import DeleteCredentialDialog from './DeleteCredentialDialog'
@@ -30,7 +30,7 @@ const CredentialList = ({ credentials, onAdd, onEdit, onDelete }: CredentialList
     return (
       <div className={styles.cards} aria-busy="true">
         {Array.from({ length: SKELETON_CARDS }, (_, card) => (
-          <Skeleton key={card} height={84} radius="var(--radius-lg)" />
+          <Skeleton key={card} height={84} radius="var(--chakra-radii-lg)" />
         ))}
       </div>
     )

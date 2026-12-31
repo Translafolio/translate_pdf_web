@@ -11,7 +11,7 @@ import Dialog from '../ui/Dialog'
 import InlineAlert from '../ui/InlineAlert'
 import Select from '../ui/Select'
 import FolderNameDialog from './FolderNameDialog'
-import styles from './folders.module.css'
+import styles from './folders.styles'
 
 const FORM_ID = 'move-to-folder'
 

@@ -10,7 +10,7 @@ import {
   type PdfToolDefinition,
 } from '../constants/pdfToolsCopy'
 import type { PageCount, PdfToolSettings } from '../models/pdfTool'
-import styles from '../PdfToolsPage.module.css'
+import styles from '../PdfToolsPage.styles'
 
 export type ToolOptionFieldProps = {
   tool: PdfToolDefinition

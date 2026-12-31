@@ -2,8 +2,8 @@ import * as RadixSelect from '@radix-ui/react-select'
 import { Check, ChevronDown } from 'lucide-react'
 import { useId } from 'react'
 import { cx } from '../../utils/cx'
-import styles from './Field.module.css'
-import overlay from './overlay.module.css'
+import styles from './Field.styles'
+import overlay from './overlay.styles'
 import SearchSelect from './SearchSelect'
 
 export type SelectOption = {

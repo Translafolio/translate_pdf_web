@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react'
 import { useId, type ComponentProps } from 'react'
 import { cx } from '../../utils/cx'
-import styles from './Field.module.css'
+import styles from './Field.styles'
 
 export type CheckboxProps = Omit<ComponentProps<'input'>, 'type'> & {
   label: string

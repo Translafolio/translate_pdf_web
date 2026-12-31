@@ -1,7 +1,7 @@
 import Switch from '../../../shared/components/ui/Switch'
 import { formatPageList } from '../../../shared/utils/formatPageList'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
-import styles from '../WorkspacePage.module.css'
+import styles from '../WorkspacePage.styles'
 
 export type PartialRunBarProps = {
   translated: number[]

@@ -1,6 +1,6 @@
 import type { HTMLAttributes } from 'react'
 import { cx } from '../../utils/cx'
-import styles from './Surface.module.css'
+import styles from './Surface.styles'
 
 export type CardProps = HTMLAttributes<HTMLDivElement> & {
   /** Lifts on hover/focus. Put a real link or button inside for the action. */

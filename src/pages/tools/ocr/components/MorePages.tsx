@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef } from 'react'
 import Button from '../../../../shared/components/ui/Button'
 import { useNearViewport } from '../../../../shared/hooks/useNearViewport'
 import { EXTRACTION_COPY } from '../constants/ocrCopy'
-import styles from '../ExtractionPage.module.css'
+import styles from '../ExtractionPage.styles'
 
 export type MorePagesProps = {
   shown: number

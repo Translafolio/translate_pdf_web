@@ -7,7 +7,7 @@ import { TOOL_RUN_COPY } from '../../constants/toolRunCopy'
 import { IMAGES_COPY } from '../constants/imagesCopy'
 import type { ImageList } from '../hooks/useImageList'
 import ImagePreview from './ImagePreview'
-import styles from '../ImagesToPdfPage.module.css'
+import styles from '../ImagesToPdfPage.styles'
 
 const ACCEPT = 'image/png,image/jpeg,image/webp'
 

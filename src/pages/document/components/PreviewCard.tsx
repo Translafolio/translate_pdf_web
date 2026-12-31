@@ -4,7 +4,7 @@ import PdfThumbnail from '../../../shared/components/documents/PdfThumbnail'
 import { buttonClasses } from '../../../shared/components/ui/buttonClasses'
 import type { PdfFile } from '../../../shared/models/api'
 import { OVERVIEW_COPY } from '../constants/overviewCopy'
-import styles from '../DocumentOverviewPage.module.css'
+import styles from '../DocumentOverviewPage.styles'
 
 /** The first page and a way into the viewer (PLAN.md §5.3). */
 const PreviewCard = ({ file }: { file: PdfFile }) => (

@@ -5,7 +5,7 @@ import { cx } from '../../utils/cx'
 import ToastRegion from '../ui/ToastRegion'
 import JobPill from './JobPill'
 import JobToast from './JobToast'
-import styles from './jobs.module.css'
+import styles from './jobs.styles'
 
 /** At most this many toasts show at once; the rest wait behind a "+n more" pill. */
 const MAX_VISIBLE = 3

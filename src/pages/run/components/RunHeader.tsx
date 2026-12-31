@@ -8,7 +8,7 @@ import type { PdfFile, Run } from '../../../shared/models/api'
 import { hasResult } from '../../../shared/utils/runs/documentStatus'
 import { isRunSettled } from '../../../shared/utils/runs/runEvents'
 import { RUN_COPY } from '../constants/runCopy'
-import styles from '../RunPage.module.css'
+import styles from '../RunPage.styles'
 
 export type RunHeaderProps = {
   fileId: string

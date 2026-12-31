@@ -8,7 +8,7 @@ import TasksSection from './components/TasksSection'
 import TokenUsageCard from './components/TokenUsageCard'
 import { ACTIVITY_COPY } from './constants/activityCopy'
 import { useRunHistory } from './hooks/useRunHistory'
-import styles from './ActivityPage.module.css'
+import styles from './ActivityPage.styles'
 
 type FilterValue = RunStatusFilter | 'all'
 

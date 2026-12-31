@@ -3,7 +3,7 @@ import type { DocumentsSearch } from '../../../app/searchParams'
 import Button from '../../../shared/components/ui/Button'
 import SegmentedControl from '../../../shared/components/ui/SegmentedControl'
 import { DOCUMENTS_COPY, STATUS_OPTIONS, type StatusOption } from '../constants/documentsCopy'
-import styles from '../DocumentsPage.module.css'
+import styles from '../DocumentsPage.styles'
 
 export type DocumentsToolbarProps = {
   search: DocumentsSearch

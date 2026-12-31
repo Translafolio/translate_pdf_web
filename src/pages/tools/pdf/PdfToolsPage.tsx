@@ -5,11 +5,11 @@ import Dialog from '../../../shared/components/ui/Dialog'
 import DiscardDialog from '../components/DiscardDialog'
 import ToolCard from '../components/ToolCard'
 import { useDiscardGuard } from '../hooks/useDiscardGuard'
-import toolStyles from '../ToolsPage.module.css'
+import toolStyles from '../ToolsPage.styles'
 import PdfToolFlow from './components/PdfToolFlow'
 import { PDF_TOOLS, PDF_TOOLS_COPY } from './constants/pdfToolsCopy'
 import type { PdfToolId } from './models/pdfTool'
-import styles from './PdfToolsPage.module.css'
+import styles from './PdfToolsPage.styles'
 
 const ICONS: Record<PdfToolId, ReactNode> = {
   merge: <Combine />,

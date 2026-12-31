@@ -1,6 +1,6 @@
 import type { UploadProgress } from '../../../shared/utils/api/sendWithProgress'
 import { TOOL_RUN_COPY } from '../constants/toolRunCopy'
-import styles from './ToolRun.module.css'
+import styles from './ToolRun.styles'
 
 /** How far the upload is, then that the server is working. */
 const ToolProgress = ({ upload }: { upload: UploadProgress | null }) => {

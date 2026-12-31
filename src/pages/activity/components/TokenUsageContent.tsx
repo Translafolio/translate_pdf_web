@@ -8,7 +8,7 @@ import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { sumTokenUsage, unreportedNote } from '../../../shared/utils/runs/tokenUsage'
 import { ACTIVITY_COPY } from '../constants/activityCopy'
 import { HISTORY_DAYS } from '../hooks/useRunHistory'
-import styles from '../ActivityPage.module.css'
+import styles from '../ActivityPage.styles'
 import TokenUsageTable from './TokenUsageTable'
 
 const SKELETON_ROWS = ['first', 'second', 'third']
@@ -27,7 +27,7 @@ const TokenUsageContent = ({ usage, isPending, error, onRetry }: TokenUsageConte
     return (
       <div className={styles.usageSkeleton} aria-busy="true" aria-label={ACTIVITY_COPY.tokenUsage}>
         {SKELETON_ROWS.map((row) => (
-          <Skeleton key={row} height={SKELETON_ROW_HEIGHT} radius="var(--radius-sm)" />
+          <Skeleton key={row} height={SKELETON_ROW_HEIGHT} radius="var(--chakra-radii-sm)" />
         ))}
       </div>
     )

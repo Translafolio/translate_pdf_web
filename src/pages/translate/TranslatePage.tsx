@@ -3,7 +3,7 @@ import PageHeader from '../../shared/components/layout/PageHeader'
 import { TRANSLATE_LABELS } from '../../shared/constants/translateLabels'
 import StoredTranslate from './components/StoredTranslate'
 import TranslateCard from './components/TranslateCard'
-import styles from './TranslatePage.module.css'
+import styles from './TranslatePage.styles'
 
 /** Starts a translation of a new PDF, or of the document in `?file` (PLAN.md §5.2). */
 const TranslatePage = () => {

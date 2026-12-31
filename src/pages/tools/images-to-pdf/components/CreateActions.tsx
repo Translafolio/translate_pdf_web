@@ -1,4 +1,4 @@
-import { FileDown, Sparkles } from 'lucide-react'
+import { FileDown, Languages } from 'lucide-react'
 import Button from '../../../../shared/components/ui/Button'
 import InlineAlert from '../../../../shared/components/ui/InlineAlert'
 import ToolProgress from '../../components/ToolProgress'
@@ -6,7 +6,7 @@ import { TOOL_RUN_COPY } from '../../constants/toolRunCopy'
 import type { ToolRunState } from '../../hooks/useToolRun'
 import { toolErrorMessage } from '../../utils/toolErrorMessage'
 import { IMAGES_COPY } from '../constants/imagesCopy'
-import styles from '../ImagesToPdfPage.module.css'
+import styles from '../ImagesToPdfPage.styles'
 
 export type CreateActionsProps = {
   state: ToolRunState
@@ -34,7 +34,7 @@ const CreateActions = ({ state, imageCount, onCreate, onCancel }: CreateActionsP
       <Button
         variant="ai"
         fullWidth
-        leadingIcon={<Sparkles />}
+        leadingIcon={<Languages />}
         disabled={!canCreate || isRunning}
         onClick={() => onCreate(true)}
       >

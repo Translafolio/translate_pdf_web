@@ -1,13 +1,15 @@
-import { useNavigate, useRouterState } from '@tanstack/react-router'
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { Menu as MenuIcon } from 'lucide-react'
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import type { DocumentsSearch } from '../../../app/searchParams'
 import { SHELL_LABELS } from '../../constants/shellLabels'
 import { useHotkey } from '../../hooks/useHotkey'
+import AppearanceMenu from '../../../styles/AppearanceMenu'
+import Logo from '../brand/Logo'
 import IconButton from '../ui/IconButton'
 import SearchField from '../ui/SearchField'
 import AccountMenu from './AccountMenu'
-import styles from './AppShell.module.css'
+import styles from './shellStyles'
 import NotificationsButton from './NotificationsButton'
 
 export type TopBarProps = {
@@ -53,6 +55,7 @@ const TopBar = ({ onOpenMenu }: TopBarProps) => {
   return (
     <header className={styles.topBar}>
       {onOpenMenu ? <IconButton label={SHELL_LABELS.openMenu} icon={<MenuIcon />} onClick={onOpenMenu} /> : null}
+      {onOpenMenu ? <Link to="/" className={styles.mobileLogo}><Logo size={30} /></Link> : null}
       <form role="search" className={styles.searchForm} onSubmit={handleSearch}>
         <SearchField
           ref={searchRef}
@@ -64,6 +67,7 @@ const TopBar = ({ onOpenMenu }: TopBarProps) => {
         />
       </form>
       <div className={styles.topBarActions}>
+        <AppearanceMenu />
         <NotificationsButton />
         <AccountMenu />
       </div>

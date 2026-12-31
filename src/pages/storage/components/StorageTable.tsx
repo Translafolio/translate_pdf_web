@@ -1,13 +1,13 @@
 import { Link } from '@tanstack/react-router'
 import { FileText, Trash2 } from 'lucide-react'
 import DocumentStatusChip from '../../../shared/components/documents/DocumentStatusChip'
-import documentStyles from '../../../shared/components/documents/documents.module.css'
+import documentStyles from '../../../shared/components/documents/documents.styles'
 import IconButton from '../../../shared/components/ui/IconButton'
 import Table, { type TableColumn } from '../../../shared/components/ui/Table'
 import type { PdfFile } from '../../../shared/models/api'
 import { formatBytes, formatCount, formatDate, formatDateTime } from '../../../shared/utils/format'
 import { STORAGE_COPY } from '../constants/storageCopy'
-import styles from '../StoragePage.module.css'
+import styles from '../StoragePage.styles'
 
 export type StorageTableProps = {
   files: PdfFile[]
@@ -33,7 +33,7 @@ const SizeCell = ({ file, total }: SizeCellProps) => {
 }
 
 const NameCell = ({ file }: { file: PdfFile }) => (
-  <span className={documentStyles.nameCell}>
+  <span data-file-name className={documentStyles.nameCell}>
     <span className={documentStyles.fileIcon} aria-hidden="true">
       <FileText />
     </span>

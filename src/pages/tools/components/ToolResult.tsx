@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { CircleCheck, Download, FolderCheck, Sparkles } from 'lucide-react'
+import { CircleCheck, Download, FolderCheck, Languages } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import Button from '../../../shared/components/ui/Button'
 import { buttonClasses } from '../../../shared/components/ui/buttonClasses'
@@ -12,7 +12,7 @@ import { isPdf } from '../../../shared/utils/pdf/isPdf'
 import { TOOL_RUN_COPY } from '../constants/toolRunCopy'
 import { useSaveDocument, type SaveState } from '../hooks/useSaveDocument'
 import FileRow from './FileRow'
-import styles from './ToolRun.module.css'
+import styles from './ToolRun.styles'
 
 const focusOnMount = (element: HTMLElement | null) => element?.focus()
 
@@ -94,7 +94,7 @@ const ToolResult = ({ file, note, onUsed, children }: ToolResultProps) => {
             >
               {TOOL_RUN_COPY.save}
             </Button>
-            <Button variant="ai" leadingIcon={<Sparkles />} onClick={sendToTranslate}>
+            <Button variant="ai" leadingIcon={<Languages />} onClick={sendToTranslate}>
               {TOOL_RUN_COPY.translate}
             </Button>
           </>

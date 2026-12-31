@@ -10,7 +10,7 @@ import type { PdfFile } from '../../shared/models/api'
 import StorageContent from './components/StorageContent'
 import StorageSummary from './components/StorageSummary'
 import { DEFAULT_SORT, SORT_OPTIONS, STORAGE_COPY } from './constants/storageCopy'
-import styles from './StoragePage.module.css'
+import styles from './StoragePage.styles'
 import { storageRows, totalBytes } from './utils/storageFiles'
 
 /** Every document with its size, sorted and filtered by `?sort` and `?q`. */

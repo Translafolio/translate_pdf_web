@@ -11,7 +11,7 @@ import { useNow } from '../../../shared/hooks/useNow'
 import { useRecentRuns } from '../../../shared/hooks/useRuns'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { DASHBOARD_COPY } from '../constants/dashboardCopy'
-import styles from '../DashboardPage.module.css'
+import styles from '../DashboardPage.styles'
 import { runsInPeriod } from '../utils/activity'
 
 const MAX_ITEMS = 6
@@ -28,7 +28,7 @@ const FeedBody = ({ period }: FeedBodyProps) => {
     return (
       <div className={styles.skeletonStack} aria-busy="true">
         {Array.from({ length: SKELETON_ITEMS }, (_, item) => (
-          <Skeleton key={item} height={SKELETON_HEIGHT} radius="var(--radius-md)" />
+          <Skeleton key={item} height={SKELETON_HEIGHT} radius="8px" />
         ))}
       </div>
     )

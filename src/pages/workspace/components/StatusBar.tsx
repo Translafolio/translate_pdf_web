@@ -1,7 +1,7 @@
 import type { Run } from '../../../shared/models/api'
 import { documentStatus } from '../../../shared/utils/runs/documentStatus'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
-import styles from '../WorkspacePage.module.css'
+import styles from '../WorkspacePage.styles'
 
 export type StatusBarProps = { page: number; pageCount: number; zoom: number; latest: Run | null }
 

@@ -11,7 +11,7 @@ import DocumentsContent from './components/DocumentsContent'
 import type { EmptyReason } from './components/DocumentsEmpty'
 import DocumentsToolbar from './components/DocumentsToolbar'
 import { DOCUMENTS_COPY } from './constants/documentsCopy'
-import styles from './DocumentsPage.module.css'
+import styles from './DocumentsPage.styles'
 import { useDocumentsSource } from './hooks/useDocumentsSource'
 import { folderHeading, isMissingFolder } from './utils/folderHeading'
 

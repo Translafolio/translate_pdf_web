@@ -7,7 +7,7 @@ import { useLiveRun } from '../../../shared/hooks/useRuns'
 import type { PdfFile } from '../../../shared/models/api'
 import { formatDateTime, formatRelativeTime } from '../../../shared/utils/format'
 import { DASHBOARD_COPY } from '../constants/dashboardCopy'
-import styles from '../DashboardPage.module.css'
+import styles from '../DashboardPage.styles'
 
 type RecentCardProps = { file: PdfFile; now: number }
 

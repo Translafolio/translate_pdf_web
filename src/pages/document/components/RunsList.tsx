@@ -19,7 +19,7 @@ import { formatDateTime, formatDuration, formatRelativeTime } from '../../../sha
 import { hasResult, languagePair } from '../../../shared/utils/runs/documentStatus'
 import { isRunSettled } from '../../../shared/utils/runs/runEvents'
 import { OVERVIEW_COPY } from '../constants/overviewCopy'
-import styles from '../DocumentOverviewPage.module.css'
+import styles from '../DocumentOverviewPage.styles'
 
 const SKELETON_ROWS = 2
 const SKELETON_HEIGHT = 56
@@ -106,7 +106,7 @@ const RunsList = ({ file, runs, isPending, error, onRetry, onCanceled }: RunsLis
     return (
       <div className={styles.blockSkeletons} aria-busy="true">
         {Array.from({ length: SKELETON_ROWS }, (_, row) => (
-          <Skeleton key={row} height={SKELETON_HEIGHT} radius="var(--radius-md)" />
+          <Skeleton key={row} height={SKELETON_HEIGHT} radius="var(--chakra-radii-md)" />
         ))}
       </div>
     )

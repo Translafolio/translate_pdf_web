@@ -1,7 +1,7 @@
 /** Plain anchors for the shell's typed links (links.ts). */
 import type { ComponentProps, ReactNode } from 'react'
 import { cx } from '../../utils/cx'
-import styles from './AppShell.module.css'
+import styles from './shellStyles'
 
 type RailAnchorProps = ComponentProps<'a'> & { icon: ReactNode; label: string }
 

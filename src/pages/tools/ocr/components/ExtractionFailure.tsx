@@ -8,7 +8,7 @@ import { errorMessage } from '../../../../shared/utils/api/errorMessage'
 import { taskDetails } from '../../../../shared/utils/errorDetails'
 import { runFailureHelp } from '../../../../shared/utils/runs/runFailure'
 import { EXTRACTION_COPY, OCR_COPY } from '../constants/ocrCopy'
-import styles from '../ExtractionPage.module.css'
+import styles from '../ExtractionPage.styles'
 import { useCreateExtraction } from '../hooks/useCreateExtraction'
 
 /** Why an extraction ended without its text, and the ways to start it again. */

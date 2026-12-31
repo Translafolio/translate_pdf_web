@@ -3,12 +3,12 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { FOLDER_LABELS } from '../../constants/folderLabels'
 import type { Folder } from '../../models/api'
-import shellStyles from '../layout/AppShell.module.css'
+import shellStyles from '../layout/shellStyles'
 import IconButton from '../ui/IconButton'
 import DeleteFolderDialog from './DeleteFolderDialog'
 import FolderList from './FolderList'
 import FolderNameDialog from './FolderNameDialog'
-import styles from './folders.module.css'
+import styles from './folders.styles'
 
 type Naming = { folder: Folder | null } | null
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import styles from '../ToolsPage.module.css'
+import styles from '../ToolsPage.styles'
 
 export type ToolCardProps = {
   icon: ReactNode

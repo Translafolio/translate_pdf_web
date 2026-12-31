@@ -6,7 +6,7 @@ import InlineAlert from '../ui/InlineAlert'
 import ModelField from '../llm/ModelField'
 import Select from '../ui/Select'
 import Switch from '../ui/Switch'
-import styles from './translate.module.css'
+import styles from './translate.styles'
 
 export type RunModelFieldsProps = {
   control: Control<TranslateFormValues>

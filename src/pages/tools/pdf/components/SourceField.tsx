@@ -14,7 +14,7 @@ import { TOOL_RUN_COPY } from '../../constants/toolRunCopy'
 import { PDF_TOOLS_COPY } from '../constants/pdfToolsCopy'
 import type { PdfSources } from '../hooks/usePdfSources'
 import type { PdfSource, SourceKind } from '../models/pdfTool'
-import styles from '../PdfToolsPage.module.css'
+import styles from '../PdfToolsPage.styles'
 
 const ACCEPT = 'application/pdf,.pdf'
 

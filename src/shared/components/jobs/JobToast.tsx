@@ -16,7 +16,7 @@ import IconButton from '../ui/IconButton'
 import ProgressRing from '../ui/ProgressRing'
 import StepProgress from '../ui/StepProgress'
 import Toast from '../ui/Toast'
-import styles from './jobs.module.css'
+import styles from './jobs.styles'
 
 /** Finished toasts close on their own after this long, unless hovered or focused. */
 const AUTO_DISMISS_MS = 8_000

@@ -4,7 +4,7 @@ import { providerLabel } from '../../../shared/constants/providers'
 import type { TokenUsage } from '../../../shared/models/api'
 import { formatCount } from '../../../shared/utils/format'
 import { ACTIVITY_COPY } from '../constants/activityCopy'
-import styles from '../ActivityPage.module.css'
+import styles from '../ActivityPage.styles'
 
 const totalOf = (row: TokenUsage) => row.prompt_tokens + row.completion_tokens
 

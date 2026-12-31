@@ -2,7 +2,7 @@ import type { UseFormRegisterReturn } from 'react-hook-form'
 import { TRANSLATE_LABELS } from '../../constants/translateLabels'
 import SegmentedControl from '../ui/SegmentedControl'
 import TextField from '../ui/TextField'
-import styles from './translate.module.css'
+import styles from './translate.styles'
 
 type PageInput = 'pageFrom' | 'pageTo' | 'pageList'
 type PagesMode = (typeof PAGE_MODE_OPTIONS)[number]['value']

@@ -1,6 +1,6 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { Fragment, type ReactNode } from 'react'
-import styles from './overlay.module.css'
+import styles from './overlay.styles'
 
 export type MenuItem = {
   id: string
