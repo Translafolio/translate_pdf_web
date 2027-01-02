@@ -213,3 +213,12 @@ describe('PageCanvas', () => {
     })
   })
 })
+
+it('draws the editing overlay only on the translated sheet', () => {
+  const overlay = vi.fn()
+  const passageOverlay = vi.fn().mockReturnValue(overlay)
+  show({ view: 'split', pages: [4], translatedPage: new Map([[4, 1]]), passageOverlay })
+  expect(passageOverlay).toHaveBeenCalledExactlyOnceWith(4)
+  expect(slots()[0]).not.toHaveProperty('overlay')
+  expect(slots()[1]).toHaveProperty('overlay', overlay)
+})

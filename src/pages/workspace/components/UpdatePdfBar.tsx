@@ -6,16 +6,15 @@ import { useJobActions } from '../../../shared/hooks/useJobActions'
 import type { PdfFile, Run } from '../../../shared/models/api'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { requestDetails, type ErrorDetails } from '../../../shared/utils/errorDetails'
-import { OVERVIEW_COPY } from '../constants/overviewCopy'
+import { OVERVIEW_COPY } from '../../document/constants/overviewCopy'
 import { useTextEdits } from '../stores/useTextEdits'
-import styles from '../DocumentOverviewPage.styles'
+import styles from '../WorkspacePage.styles'
 
-export type UpdatePdfBarProps = { file: PdfFile; run: Run }
+export type UpdatePdfBarProps = { file: PdfFile; run: Run; blocked?: boolean }
 
 /** "3 pages edited · Update PDF": renders the edited pages again (PLAN.md §5.3). */
-const UpdatePdfBar = ({ file, run }: UpdatePdfBarProps) => {
+const UpdatePdfBar = ({ file, run, blocked }: UpdatePdfBarProps) => {
   const pendingPages = useTextEdits((state) => state.pendingPages)
-  const saving = useTextEdits((state) => Object.values(state.saves).includes('saving'))
   const submitPages = useTextEdits((state) => state.submitPages)
   const { render } = useJobActions()
   const [busy, setBusy] = useState(false)
@@ -28,7 +27,9 @@ const UpdatePdfBar = ({ file, run }: UpdatePdfBarProps) => {
     setBusy(true)
     setError(null)
     render(file, run, pages)
-      .then(() => submitPages(pages))
+      .then(() => {
+        if (useTextEdits.getState().runId === run.id) submitPages(pages)
+      })
       .catch((caught: unknown) => {
         setError({ message: `${OVERVIEW_COPY.updateFailed}. ${errorMessage(caught)}`, details: requestDetails(caught) })
       })
@@ -48,7 +49,7 @@ const UpdatePdfBar = ({ file, run }: UpdatePdfBarProps) => {
         size="sm"
         leadingIcon={<RefreshCw />}
         loading={busy}
-        disabled={saving || run.rendering}
+        disabled={blocked || run.rendering}
         onClick={update}
       >
         {OVERVIEW_COPY.updatePdf}

@@ -1,3 +1,4 @@
+import PagedList from '../../../shared/components/ui/PagedList'
 import { Download, Eye, History, ListTree, X } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import DocumentStatusChip from '../../../shared/components/documents/DocumentStatusChip'
@@ -57,7 +58,11 @@ const RunRow = ({ file, run, now, onDownload, onCanceled }: RunRowProps) => {
         {cancelError ? (
           <>
             <span className={styles.errorText}>{cancelError}</span>
-            <AdvancedDetails details={cancelDetails} failedAction={RUN_LABELS.cancelTranslation} message={cancelError} />
+            <AdvancedDetails
+              details={cancelDetails}
+              failedAction={RUN_LABELS.cancelTranslation}
+              message={cancelError}
+            />
           </>
         ) : null}
       </div>
@@ -113,7 +118,16 @@ const RunsList = ({ file, runs, isPending, error, onRetry, onCanceled }: RunsLis
   }
   if (error) {
     return (
-      <InlineAlert error={error} tone="danger" title={OVERVIEW_COPY.runsFailed} action={<Button size="sm" onClick={onRetry}>{OVERVIEW_COPY.retry}</Button>}>
+      <InlineAlert
+        error={error}
+        tone="danger"
+        title={OVERVIEW_COPY.runsFailed}
+        action={
+          <Button size="sm" onClick={onRetry}>
+            {OVERVIEW_COPY.retry}
+          </Button>
+        }
+      >
         {errorMessage(error)}
       </InlineAlert>
     )
@@ -129,18 +143,22 @@ const RunsList = ({ file, runs, isPending, error, onRetry, onCanceled }: RunsLis
           {downloads.error}
         </InlineAlert>
       ) : null}
-      <ul className={styles.runs}>
-        {loaded.map((run) => (
-          <RunRow
-            key={run.id}
-            file={file}
-            run={run}
-            now={now}
-            onDownload={(target) => void downloads.translation(file, target)}
-            onCanceled={onCanceled}
-          />
-        ))}
-      </ul>
+      <PagedList items={loaded} label="File versions">
+        {(visible) => (
+          <ul className={styles.runs}>
+            {visible.map((run) => (
+              <RunRow
+                key={run.id}
+                file={file}
+                run={run}
+                now={now}
+                onDownload={(target) => void downloads.translation(file, target)}
+                onCanceled={onCanceled}
+              />
+            ))}
+          </ul>
+        )}
+      </PagedList>
     </>
   )
 }

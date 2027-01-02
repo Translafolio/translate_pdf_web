@@ -1,11 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { useTextEdits } from '@/pages/document/stores/useTextEdits'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { useTextEdits } from '@/pages/workspace/stores/useTextEdits'
 import { editedPages, renderingPages } from '@/shared/utils/storage/editedPages'
 
 const store = () => useTextEdits.getState()
 
 beforeEach(() => {
-  useTextEdits.setState({ runId: null, saves: {}, retries: {}, pendingPages: [], touched: false })
+  useTextEdits.setState({ runId: null, previews: {}, pendingPages: [] })
   localStorage.clear()
 })
 
@@ -19,24 +19,23 @@ describe('useTextEdits', () => {
     expect(store().pendingPages).toEqual([1, 3])
   })
 
-  it('forgets the saves and the touch of the run it leaves', () => {
-    store().open('r1')
-    store().setSave('b1', 'saving')
-    store().open('r2')
-    expect(store()).toMatchObject({ runId: 'r2', saves: {}, retries: {}, touched: false })
-  })
-
-  it('records saves, retries and whether anything was touched', () => {
-    const retry = vi.fn()
-    store().setSave('b1', 'failed', retry)
-    expect(store().retries.b1).toBe(retry)
-    store().setSave('b2', 'saving')
-    expect(store().saves).toEqual({ b1: 'failed', b2: 'saving' })
-    store().setSave('b1', 'failed')
-    expect(store().retries.b1).toBeUndefined()
-    store().setSave('b1', null)
-    expect(store().saves).toEqual({ b2: 'saving' })
-    expect(store().touched).toBe(true)
+  it('remembers only the position printed in each PDF until that page is rendered', () => {
+    const box = { x: 1, y: 2, width: 3, height: 4 }
+    store().open('one')
+    store().rememberPreview('one', 2, 'a', box)
+    store().rememberPreview('one', 2, 'a', { ...box, x: 7 })
+    store().rememberPreview('one', 2, 'b', null)
+    store().rememberPreview('two', 1, 'c', box)
+    expect(store().previews).toEqual({ 2: { a: box, b: null } })
+    store().open('two')
+    expect(store().previews).toEqual({ 1: { c: box } })
+    store().open('one')
+    store().submitPages([2])
+    store().settlePages('one', false)
+    expect(store().previews).toEqual({ 2: { a: box, b: null } })
+    store().submitPages([2])
+    store().settlePages('one', true)
+    expect(store().previews).toEqual({})
   })
 
   it('ignores edits before a run is open, and pages already pending', () => {

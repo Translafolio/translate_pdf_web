@@ -32,7 +32,11 @@ const WorkspaceProblem = ({ error, onRetry }: WorkspaceProblemProps) => {
           error={error}
           tone="danger"
           title={WORKSPACE_COPY.loadFailed}
-          action={<Button size="sm" onClick={onRetry}>{WORKSPACE_COPY.retry}</Button>}
+          action={
+            <Button size="sm" onClick={onRetry}>
+              {WORKSPACE_COPY.retry}
+            </Button>
+          }
         >
           {errorMessage(error)}
         </InlineAlert>

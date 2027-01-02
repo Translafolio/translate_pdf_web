@@ -1,6 +1,7 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { useEffectEvent, useLayoutEffect, type RefObject } from 'react'
 import type { WorkspaceView } from '../../../app/searchParams'
+import type { PdfPageProps } from '../../../shared/components/pdf/PdfPage'
 import { useElementWidth } from '../../../shared/hooks/useElementWidth'
 import type { PdfDownload } from '../../../shared/hooks/usePdfDocument'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
@@ -30,6 +31,7 @@ export type PageCanvasProps = {
   page: number
   onPageInView: (page: number) => void
   onRestore: (page: number) => void
+  passageOverlay?: (page: number) => PdfPageProps['overlay']
 }
 
 /**
@@ -50,6 +52,7 @@ const PageCanvas = ({
   page,
   onPageInView,
   onRestore,
+  passageOverlay,
 }: PageCanvasProps) => {
   const canvasWidth = useElementWidth(scrollRef)
   const width = sheetWidth(canvasWidth, view === 'split' ? 2 : 1, zoom)
@@ -89,6 +92,7 @@ const PageCanvas = ({
               aspect={aspect}
               label={WORKSPACE_COPY.translatedPage(number)}
               pill={number}
+              overlay={passageOverlay?.(number)}
             />
           ) : null}
         </div>

@@ -1,9 +1,9 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import UpdatePdfBar from '@/pages/document/components/UpdatePdfBar'
+import UpdatePdfBar from '@/pages/workspace/components/UpdatePdfBar'
 import { OVERVIEW_COPY } from '@/pages/document/constants/overviewCopy'
-import { useTextEdits } from '@/pages/document/stores/useTextEdits'
+import { useTextEdits } from '@/pages/workspace/stores/useTextEdits'
 import { useJobActions } from '@/shared/hooks/useJobActions'
 import type { Run } from '@/shared/models/api'
 import { ApiError } from '@/shared/utils/api/ApiError'
@@ -16,7 +16,7 @@ const run = makeRun({ id: 'run-1', status: 'completed' })
 const renderPages = vi.fn()
 
 const show = (changes: Partial<Run> = {}, pending: number[] = [1, 2]) => {
-  useTextEdits.setState({ runId: 'run-1', saves: {}, retries: {}, pendingPages: pending, touched: false })
+  useTextEdits.setState({ runId: 'run-1', pendingPages: pending })
   return render(<UpdatePdfBar file={file} run={{ ...run, ...changes }} />)
 }
 
@@ -44,6 +44,13 @@ describe('UpdatePdfBar', () => {
     await userEvent.click(screen.getByRole('button', { name: OVERVIEW_COPY.updatePdf }))
     expect(renderPages).toHaveBeenCalledWith(file, expect.objectContaining({ id: 'run-1' }), [1, 2])
     await waitFor(() => expect(useTextEdits.getState().pendingPages).toEqual([]))
+  })
+
+  it('leaves a different run pending if navigation happens during submission', async () => {
+    renderPages.mockImplementationOnce(async () => useTextEdits.setState({ runId: 'other', pendingPages: [1] }))
+    show()
+    await userEvent.click(screen.getByRole('button', { name: OVERVIEW_COPY.updatePdf }))
+    expect(useTextEdits.getState().pendingPages).toEqual([1])
   })
 
   it('shows it is busy while the request is under way', async () => {
@@ -81,8 +88,8 @@ describe('UpdatePdfBar', () => {
   })
 
   it('waits while a save is under way', () => {
-    show()
-    act(() => useTextEdits.setState({ saves: { b1: 'saving' } }))
+    const view = show()
+    view.rerender(<UpdatePdfBar file={file} run={run} blocked />)
     expect(screen.getByRole('button', { name: OVERVIEW_COPY.updatePdf })).toBeDisabled()
   })
 })

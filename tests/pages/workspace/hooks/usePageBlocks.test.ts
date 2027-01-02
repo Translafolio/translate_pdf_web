@@ -1,6 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { usePageBlocks } from '@/pages/document/hooks/usePageBlocks'
+import { usePageBlocks } from '@/pages/workspace/hooks/usePageBlocks'
 import { queryKeys } from '@/shared/utils/api/queryKeys'
 import { createQueryWrapper } from '@support/queryWrapper'
 import { Failure, mockGet } from '@support/mockApi'

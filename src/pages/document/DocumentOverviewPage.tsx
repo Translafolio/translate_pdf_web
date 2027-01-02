@@ -18,7 +18,7 @@ import styles from './DocumentOverviewPage.styles'
 
 const isNotFound = (error: unknown) => error instanceof ApiError && error.status === 404
 
-/** A document's properties, runs and editable translated text (PLAN.md §5.3). */
+/** A document's properties, preview and runs (PLAN.md §5.3). */
 const DocumentOverviewPage = () => {
   const { fileId } = useParams({ from: '/app/documents/$fileId' })
   const navigate = useNavigate()

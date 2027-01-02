@@ -1,50 +1,4 @@
-import { css, selector } from '../../styles/css'
-import { keyframes } from '@emotion/css'
-
-const spinFrames = keyframes({
-  to: {
-    transform: 'rotate(1turn)',
-  },
-})
-
-const blockSourceStyle = css({
-  display: 'none',
-  margin: '0 0 {spacing.1}',
-  color: 'fg.muted',
-  fontSize: 'xs',
-  whiteSpace: 'pre-wrap',
-})
-
-const blockTextStyle = css({
-  display: 'block',
-  width: '100%',
-  minHeight: '1.6em',
-  padding: '0',
-  border: '0',
-  background: 'transparent',
-  color: 'fg',
-  font: 'inherit',
-  fontSize: 'sm',
-  lineHeight: '1.6',
-  resize: 'none',
-  fieldSizing: 'content',
-  '&:focus': {
-    outline: 'none',
-  },
-  "&[aria-invalid='true']": {
-    minHeight: '1.6em',
-  },
-})
-
-const blockToolbarStyle = css({
-  display: 'flex',
-  overflow: 'hidden',
-  maxHeight: '0',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: '1',
-  marginBlockStart: '2',
-})
+import { css } from '../../styles/css'
 
 export default {
   page: css({
@@ -70,6 +24,16 @@ export default {
   errorText: css({
     color: 'red.fg',
     fontSize: 'sm',
+  }),
+  linkButton: css({
+    padding: '0',
+    border: '0',
+    background: 'none',
+    color: 'colorPalette.fg',
+    font: 'inherit',
+    fontWeight: '500',
+    textDecoration: 'underline',
+    cursor: 'pointer',
   }),
   breadcrumb: css({
     '& ol': {
@@ -230,161 +194,10 @@ export default {
     flexWrap: 'wrap',
     gap: '1',
   }),
-  editor: css({
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4',
-    padding: '5',
-    borderRadius: 'xl',
-    background: 'bg.panel',
-    boxShadow: 'sm',
-  }),
-  saveState: css({
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '2',
-    color: 'fg.muted',
-    fontSize: 'sm',
-    "&[data-tone='success']": {
-      color: 'green.fg',
-    },
-    "&[data-tone='danger']": {
-      color: 'red.fg',
-    },
-  }),
-  linkButton: css({
-    padding: '0',
-    border: '0',
-    background: 'none',
-    color: 'colorPalette.fg',
-    font: 'inherit',
-    fontWeight: '500',
-    textDecoration: 'underline',
-    cursor: 'pointer',
-  }),
-  spin: css({
-    animation: `${spinFrames} 900ms linear infinite`,
-    '@media (prefers-reduced-motion: reduce)': {
-      animation: 'none',
-    },
-  }),
-  editorPage: css({
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '2',
-  }),
-  pageDivider: css({
-    display: 'flex',
-    alignItems: 'center',
-    gap: '3',
-    marginBlock: '2',
-    color: 'fg.muted',
-    '&::after': {
-      content: "''",
-      flex: '1',
-      height: '1px',
-      background: 'border',
-    },
-    '& h3': {
-      margin: '0',
-      fontSize: 'xs',
-      fontWeight: '600',
-      letterSpacing: '0.06em',
-      textTransform: 'uppercase',
-    },
-  }),
   blockSkeletons: css({
     display: 'flex',
     flexDirection: 'column',
     gap: '2',
-  }),
-  blocks: css({
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '2',
-  }),
-  block: css({
-    position: 'relative',
-    padding: '{spacing.2} {spacing.3}',
-    borderRadius: 'lg',
-    transition: 'background-color 120ms ease-out',
-    '&:hover': {
-      background: 'bg.muted',
-    },
-    '&:focus-within': {
-      background: 'bg.muted',
-    },
-    ...selector(`&:hover .${blockSourceStyle}`, {
-      display: 'block',
-    }),
-    ...selector(`&:focus-within .${blockSourceStyle}`, {
-      display: 'block',
-    }),
-    ...selector(`&:has(.${blockTextStyle}:focus-visible)`, {
-      boxShadow: '0 0 0 2px {colors.bg.panel}, 0 0 0 4px {colors.colorPalette.focusRing}',
-    }),
-    ...selector(`&:is(:hover, :focus-within) .${blockToolbarStyle}`, {
-      maxHeight: 'none',
-      overflow: 'visible',
-    }),
-  }),
-  blockSource: blockSourceStyle,
-  blockBody: css({
-    position: 'relative',
-  }),
-  editedDot: css({
-    position: 'absolute',
-    insetBlockStart: '0.6em',
-    insetInlineStart: 'calc(-1 * {spacing.3} + 3px)',
-    width: '6px',
-    height: '6px',
-    borderRadius: '50%',
-    background: 'colorPalette.fg',
-  }),
-  blockText: blockTextStyle,
-  blockToolbar: blockToolbarStyle,
-  toolbarButton: css({
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '1',
-    minHeight: '28px',
-    padding: '0 {spacing.2}',
-    border: '0',
-    borderRadius: 'full',
-    background: 'bg.muted',
-    color: 'fg',
-    font: 'inherit',
-    fontSize: 'xs',
-    cursor: 'pointer',
-    '&:hover': {
-      background: 'colorPalette.subtle',
-    },
-    '&:focus-visible': {
-      outline: 'none',
-      boxShadow: '0 0 0 2px {colors.bg.panel}, 0 0 0 4px {colors.colorPalette.focusRing}',
-    },
-  }),
-  blockHint: css({
-    margin: '{spacing.1} 0 0',
-    color: 'red.fg',
-    fontSize: 'xs',
-  }),
-  updateBar: css({
-    position: 'sticky',
-    insetBlockEnd: '4',
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: '3',
-    padding: '{spacing.2} {spacing.2} {spacing.2} {spacing.4}',
-    borderRadius: 'full',
-    background: 'bg.inverted',
-    boxShadow: 'lg',
-    color: 'fg.inverted',
-  }),
-  updateText: css({
-    fontSize: 'sm',
   }),
   footer: css({
     color: 'fg.muted',

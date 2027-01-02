@@ -15,7 +15,13 @@ export type WorkspaceAlertsProps = {
 }
 
 /** Problems and notices above the canvas. */
-const WorkspaceAlerts = ({ downloadError, downloadDetails, openError, onRetryOpen, rendering }: WorkspaceAlertsProps) => (
+const WorkspaceAlerts = ({
+  downloadError,
+  downloadDetails,
+  openError,
+  onRetryOpen,
+  rendering,
+}: WorkspaceAlertsProps) => (
   <>
     {downloadError ? (
       <InlineAlert tone="danger" details={downloadDetails} title={WORKSPACE_COPY.downloadFailed}>
@@ -27,7 +33,11 @@ const WorkspaceAlerts = ({ downloadError, downloadDetails, openError, onRetryOpe
         error={openError}
         tone="danger"
         title={WORKSPACE_COPY.openFailed}
-        action={<Button size="sm" onClick={onRetryOpen}>{WORKSPACE_COPY.retry}</Button>}
+        action={
+          <Button size="sm" onClick={onRetryOpen}>
+            {WORKSPACE_COPY.retry}
+          </Button>
+        }
       >
         {errorMessage(openError)}
       </InlineAlert>

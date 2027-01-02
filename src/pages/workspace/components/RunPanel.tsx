@@ -1,3 +1,4 @@
+import PagedList from '../../../shared/components/ui/PagedList'
 import { Link } from '@tanstack/react-router'
 import { History, Settings, X } from 'lucide-react'
 import DocumentStatusChip from '../../../shared/components/documents/DocumentStatusChip'
@@ -71,7 +72,11 @@ const RunPanel = ({ file, runs, shownRunId, onShow, onChanged }: RunPanelProps) 
           {cancelError ? (
             <>
               <p className={styles.errorText}>{cancelError}</p>
-              <AdvancedDetails details={cancelDetails} failedAction={RUN_LABELS.cancelTranslation} message={cancelError} />
+              <AdvancedDetails
+                details={cancelDetails}
+                failedAction={RUN_LABELS.cancelTranslation}
+                message={cancelError}
+              />
             </>
           ) : null}
         </section>
@@ -101,7 +106,9 @@ const RunPanel = ({ file, runs, shownRunId, onShow, onChanged }: RunPanelProps) 
       </section>
       <section className={styles.panelSection}>
         <h3 className={styles.panelSubtitle}>{WORKSPACE_COPY.history}</h3>
-        <RunHistory runs={runs.slice(0, HISTORY_LIMIT)} shownRunId={shownRunId} now={now} onShow={onShow} />
+        <PagedList items={runs} size={HISTORY_LIMIT} label="Translation history">
+          {(visible) => <RunHistory runs={visible} shownRunId={shownRunId} now={now} onShow={onShow} />}
+        </PagedList>
       </section>
     </aside>
   )

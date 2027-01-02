@@ -1,22 +1,18 @@
 import { create } from 'zustand'
 import { editedPages, renderingPages } from '../../../shared/utils/storage/editedPages'
-
-export type SaveState = 'saving' | 'failed'
+import type { BoundingBox } from '../../../shared/models/api'
+import type { PagePreviews } from '../models/passageEditor'
+import { passagePreviewStorage } from '../utils/passagePreviewStorage'
 
 type TextEditsState = {
   /** The run whose text is open. */
   runId: string | null
-  /** Blocks with a save under way or failed, by id. Saved blocks are absent. */
-  saves: Record<string, SaveState>
-  /** Retries the failed saves; set by each block. */
-  retries: Record<string, () => void>
   /** Pages edited since the PDF was last rendered. */
   pendingPages: number[]
-  /** Whether anything was saved or tried since the text opened. */
-  touched: boolean
+  previews: PagePreviews
   open: (runId: string) => void
-  setSave: (blockId: string, state: SaveState | null, retry?: () => void) => void
   markEdited: (page: number) => void
+  rememberPreview: (runId: string, page: number, blockId: string, published: BoundingBox | null) => void
   /** The API took these pages to render again. */
   submitPages: (pages: number[]) => void
   /** The render of the submitted pages is over. Without success they are pending again. */
@@ -28,26 +24,13 @@ const sortedPages = (pages: Iterable<number>) => [...new Set(pages)].toSorted((a
 /** The save state of the text editor, for its header and "Update PDF" bar. */
 export const useTextEdits = create<TextEditsState>((set, get) => ({
   runId: null,
-  saves: {},
-  retries: {},
   pendingPages: [],
-  touched: false,
+  previews: {},
 
   open: (runId) => {
     if (get().runId === runId) return
-    set({ runId, saves: {}, retries: {}, pendingPages: editedPages.get(runId), touched: false })
+    set({ runId, pendingPages: editedPages.get(runId), previews: passagePreviewStorage.get(runId) })
   },
-
-  setSave: (blockId, state, retry) =>
-    set((current) => {
-      const saves = { ...current.saves }
-      const retries = { ...current.retries }
-      if (state) saves[blockId] = state
-      else delete saves[blockId]
-      if (state === 'failed' && retry) retries[blockId] = retry
-      else delete retries[blockId]
-      return { saves, retries, touched: true }
-    }),
 
   markEdited: (page) => {
     const { runId, pendingPages } = get()
@@ -55,6 +38,16 @@ export const useTextEdits = create<TextEditsState>((set, get) => ({
     const next = sortedPages([...pendingPages, page])
     editedPages.set(runId, next)
     set({ pendingPages: next })
+  },
+
+  rememberPreview: (runId, page, blockId, published) => {
+    const active = get().runId === runId
+    const previews = active ? get().previews : passagePreviewStorage.get(runId)
+    const blocks = previews[page] ?? {}
+    if (Object.hasOwn(blocks, blockId)) return
+    const next = { ...previews, [page]: { ...blocks, [blockId]: published } }
+    passagePreviewStorage.set(runId, next)
+    if (active) set({ previews: next })
   },
 
   submitPages: (pages) => {
@@ -71,7 +64,13 @@ export const useTextEdits = create<TextEditsState>((set, get) => ({
     const submitted = renderingPages.get(runId)
     if (submitted.length === 0 || get().runId !== runId) return
     renderingPages.set(runId, [])
-    if (succeeded) return
+    if (succeeded) {
+      const previews = { ...get().previews }
+      for (const page of submitted) delete previews[page]
+      passagePreviewStorage.set(runId, previews)
+      set({ previews })
+      return
+    }
     const next = sortedPages([...get().pendingPages, ...submitted])
     editedPages.set(runId, next)
     set({ pendingPages: next })

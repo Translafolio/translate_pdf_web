@@ -102,7 +102,7 @@ export default {
     whiteSpace: 'nowrap',
   }),
   zoomSelect: css({
-    width: '84px',
+    width: '104px',
   }),
   pageInput: css({
     width: '3.5em',
@@ -203,12 +203,20 @@ export default {
     '&[data-panel]': {
       gridTemplateColumns: '132px minmax(0, 1fr) 300px',
     },
+    '&[data-editor]': {
+      gridTemplateColumns: '132px minmax(0, 1fr) 320px',
+    },
     '@media (max-width: 899px)': {
       gridTemplateColumns: 'minmax(0, 1fr)',
       gridTemplateRows: 'minmax(0, 1fr)',
       '&[data-panel]': {
         gridTemplateColumns: 'minmax(0, 1fr)',
         gridTemplateRows: 'minmax(0, 1fr)',
+      },
+      '&[data-editor]': {
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        gridTemplateRows: 'minmax(0, 1fr) minmax(0, 56%)',
+        '& > aside': { gridArea: '2 / 1' },
       },
     },
   }),
@@ -465,6 +473,21 @@ export default {
     color: 'colorPalette.solid',
     fontSize: 'xs',
     fontWeight: '600',
+  }),
+  updateBar: css({
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '3',
+    padding: '{spacing.2} {spacing.2} {spacing.2} {spacing.4}',
+    borderRadius: 'md',
+    background: 'bg.emphasized',
+    boxShadow: 'sm',
+    color: 'fg',
+  }),
+  updateText: css({
+    fontSize: 'sm',
   }),
   statusBar: css({
     display: 'flex',
