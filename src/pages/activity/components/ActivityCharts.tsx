@@ -5,7 +5,7 @@ import { formatCount } from '../../../shared/utils/format'
 import { ACTIVITY_COPY } from '../constants/activityCopy'
 import { HISTORY_DAYS } from '../hooks/useRunHistory'
 import { dayKey, lastDays, perDay, runPages } from '../utils/activityStats'
-import styles from '../ActivityPage.module.css'
+import styles from '../ActivityPage.styles'
 
 const BAR_DAYS = 14
 const weekday = new Intl.DateTimeFormat('en', { weekday: 'short' })

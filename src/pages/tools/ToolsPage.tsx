@@ -3,7 +3,7 @@ import { Image, Languages, ScanText, Wrench } from 'lucide-react'
 import PageHeader from '../../shared/components/layout/PageHeader'
 import ToolCard from './components/ToolCard'
 import { TOOLS_COPY } from './constants/toolsCopy'
-import styles from './ToolsPage.module.css'
+import styles from './ToolsPage.styles'
 
 const [translate, ocr, images, pdf] = TOOLS_COPY.tools
 

@@ -8,10 +8,26 @@ import type { PdfFile, Run } from '@/shared/models/api'
 import { completedRun, makeFile } from '@support/factories'
 import { renderPage } from '@support/renderPage'
 
-type Navigator = { page: number; pageCount: number; onGoTo: (page: number) => void; onPrevious: (() => void) | null; onNext: (() => void) | null }
-type Download = { file: PdfFile; run: Run | null; onOriginal: (file: PdfFile) => void; onTranslation: (file: PdfFile, run: Run) => void }
+type Navigator = {
+  page: number
+  pageCount: number
+  onGoTo: (page: number) => void
+  onPrevious: (() => void) | null
+  onNext: (() => void) | null
+}
+type Download = {
+  file: PdfFile
+  run: Run | null
+  onOriginal: (file: PdfFile) => void
+  onTranslation: (file: PdfFile, run: Run) => void
+}
 const { seen } = vi.hoisted(() => ({
-  seen: { zoom: null as unknown, navigator: null as null | Navigator, popover: null as null | { page: number; fileId: string }, download: null as null | Download },
+  seen: {
+    zoom: null as unknown,
+    navigator: null as null | Navigator,
+    popover: null as null | { page: number; fileId: string },
+    download: null as null | Download,
+  },
 }))
 vi.mock('@/pages/workspace/components/ZoomControl', () => ({
   default: ({ state }: { state: unknown }) => {
@@ -50,7 +66,13 @@ const makeState = (changes: Partial<WorkspaceState> = {}) =>
   }) as unknown as WorkspaceState
 
 const show = async (state: WorkspaceState, changes: Partial<WorkspaceToolbarProps> = {}) => {
-  const handlers = { onGoTo: vi.fn(), onStep: vi.fn(), onTogglePanel: vi.fn(), onDownloadOriginal: vi.fn(), onDownloadTranslation: vi.fn() }
+  const handlers = {
+    onGoTo: vi.fn(),
+    onStep: vi.fn(),
+    onTogglePanel: vi.fn(),
+    onDownloadOriginal: vi.fn(),
+    onDownloadTranslation: vi.fn(),
+  }
   await renderPage(<WorkspaceToolbar file={file} state={state} panelOpen={false} {...handlers} {...changes} />, {
     path: '/documents/$fileId/view',
     url: '/documents/file-1/view',
@@ -157,4 +179,35 @@ describe('WorkspaceToolbar', () => {
       expect(screen.getByRole('button', { name: WORKSPACE_COPY.hidePanel })).toHaveAttribute('aria-pressed', 'true')
     })
   })
+})
+
+it('offers a button to edit the translation and uses the editor instead of the run panel toggle', async () => {
+  const toggle = vi.fn()
+  const state = makeState({ view: 'translated', translatedRun: completedRun() })
+  await show(state, { edit: { active: false, disabled: false, toggle } })
+  const edit = screen.getByRole('button', { name: 'Edit translation' })
+  expect(edit).toHaveAttribute('aria-pressed', 'false')
+  await userEvent.click(edit)
+  expect(toggle).toHaveBeenCalledOnce()
+})
+
+it('disables the active edit button when a draft needs to be saved or discarded', async () => {
+  await show(makeState(), { edit: { active: true, disabled: true, toggle: vi.fn() } })
+  const edit = screen.getByRole('button', { name: 'Edit translation' })
+  expect(edit).toHaveAttribute('aria-pressed', 'true')
+  expect(edit).toBeDisabled()
+  expect(screen.queryByRole('button', { name: WORKSPACE_COPY.showPanel })).not.toBeInTheDocument()
+})
+
+it('locks the view while editing, even if the user attempts to switch', async () => {
+  const setView = vi.fn()
+  await show(makeState({ translatedRun: completedRun(), view: 'translated', setView }), {
+    edit: { active: true, disabled: true, toggle: vi.fn() },
+  })
+  for (const name of [WORKSPACE_COPY.views.original, WORKSPACE_COPY.views.split]) {
+    const radio = screen.getByRole('radio', { name })
+    expect(radio).toBeDisabled()
+    await userEvent.click(radio)
+  }
+  expect(setView).not.toHaveBeenCalled()
 })

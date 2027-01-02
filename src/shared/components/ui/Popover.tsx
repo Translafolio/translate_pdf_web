@@ -1,7 +1,7 @@
 import * as RadixPopover from '@radix-ui/react-popover'
 import type { ReactNode } from 'react'
 import { cx } from '../../utils/cx'
-import styles from './overlay.module.css'
+import styles from './overlay.styles'
 
 export type PopoverProps = {
   /** The element that toggles the popover. It must accept a ref (a button). */

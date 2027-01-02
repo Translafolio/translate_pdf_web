@@ -65,7 +65,9 @@ describe('NotificationsButton', () => {
 
   it('shows no mark for runs seen before, and at most eight runs', async () => {
     notificationsSeen.set('user-1', Date.parse('2030-01-01T00:00:00Z'))
-    const runs = Array.from({ length: 10 }, (_, index) => finished(`r${index}`, `2026-06-0${(index % 9) + 1}T10:00:00Z`))
+    const runs = Array.from({ length: 10 }, (_, index) =>
+      finished(`r${index}`, `2026-06-0${(index % 9) + 1}T10:00:00Z`),
+    )
     mockApi({ runs })
     await inShell(<NotificationsButton />)
     expect(bell()).toHaveAttribute('data-new', 'false')
@@ -73,6 +75,18 @@ describe('NotificationsButton', () => {
     await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(8))
   })
 
+  it('clears all pages for this account and keeps later events', async () => {
+    mockApi({ runs: [finished('x', '2026-03-01T10:00:00Z')] })
+    const view = await inShell(<NotificationsButton />)
+    await userEvent.click(bell())
+    await userEvent.click(await screen.findByText('Clear all'))
+    expect(screen.getByText(ACTIVITY_LABELS.notificationsEmptyText)).toBeVisible()
+    view.unmount()
+    mockApi({ runs: [finished('x', '2026-03-01T10:00:00Z'), finished('y', '2026-03-01T10:00:01Z')] })
+    await inShell(<NotificationsButton />)
+    await userEvent.click(bell())
+    expect(await screen.findAllByRole('listitem')).toHaveLength(1)
+  })
   it('closes when a link in it is followed', async () => {
     mockApi({ runs: [finished('a', '2026-06-01T10:00:00Z')] })
     await inShell(<NotificationsButton />)

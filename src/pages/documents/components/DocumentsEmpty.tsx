@@ -1,4 +1,4 @@
-import { FolderCheck, FolderOpen, FolderX, SearchX, Sparkles } from 'lucide-react'
+import { FolderCheck, FolderOpen, FolderX, SearchX, Files } from 'lucide-react'
 import type { ReactNode } from 'react'
 import Button from '../../../shared/components/ui/Button'
 import Card from '../../../shared/components/ui/Card'
@@ -21,7 +21,7 @@ export type DocumentsEmptyProps = {
   reason: EmptyReason
   onShowAll: () => void
   onClearFilters: () => void
-  onFile: (file: File) => void
+  onFile: (files: File[]) => void
 }
 
 /** What the documents page says when there is nothing to list, with the next step. */
@@ -29,12 +29,8 @@ const DocumentsEmpty = ({ reason, onShowAll, onClearFilters, onFile }: Documents
   if (reason === 'library') {
     return (
       <Card>
-        <EmptyState icon={<Sparkles />} title={DOCUMENTS_COPY.emptyTitle} description={DOCUMENTS_COPY.emptyText} />
-        <Dropzone
-          title={DOCUMENTS_COPY.emptyDropTitle}
-          accept="application/pdf,.pdf"
-          onFiles={([file]) => onFile(file)}
-        />
+        <EmptyState icon={<Files />} title={DOCUMENTS_COPY.emptyTitle} description={DOCUMENTS_COPY.emptyText} />
+        <Dropzone title={DOCUMENTS_COPY.emptyDropTitle} accept="application/pdf,.pdf" multiple onFiles={onFile} />
       </Card>
     )
   }

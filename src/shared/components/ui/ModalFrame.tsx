@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { UI_LABELS } from '../../constants/uiLabels'
 import IconButton from './IconButton'
-import styles from './overlay.module.css'
+import styles from './overlay.styles'
 
 export type ModalFrameProps = {
   title: string

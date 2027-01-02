@@ -10,7 +10,7 @@ import Button from '../ui/Button'
 import Dialog from '../ui/Dialog'
 import InlineAlert from '../ui/InlineAlert'
 import TextField from '../ui/TextField'
-import styles from './folders.module.css'
+import styles from './folders.styles'
 
 export type FolderNameDialogProps = {
   open: boolean

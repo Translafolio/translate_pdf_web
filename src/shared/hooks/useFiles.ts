@@ -27,8 +27,12 @@ const toQuery = ({ q, status, folder }: FileFilters): FileQuery => ({
   unsorted: folder === UNSORTED_FOLDER || undefined,
 })
 
-const listFiles = (query: FileQuery, limit: number, cursor: string | undefined, signal?: AbortSignal): Promise<FilePage> =>
-  unwrap(apiClient.GET('/files', { params: { query: { ...query, limit, cursor } }, signal }))
+const listFiles = (
+  query: FileQuery,
+  limit: number,
+  cursor: string | undefined,
+  signal?: AbortSignal,
+): Promise<FilePage> => unwrap(apiClient.GET('/files', { params: { query: { ...query, limit, cursor } }, signal }))
 
 const hasActiveRun = (pages: FilePage[] | undefined) =>
   pages?.some((page) => page.items.some((file) => file.latest_run && !isRunSettled(file.latest_run))) ?? false
@@ -47,32 +51,41 @@ export const useFilePages = (filters: FileFilters = {}, pageSize = PAGE_SIZE, en
 }
 
 /** Reads every file of the account, newest first. */
-export const listAllFiles = async (signal: AbortSignal): Promise<PdfFile[]> => {
+export const listAllFiles = async (signal: AbortSignal, filters: FileFilters = {}): Promise<PdfFile[]> => {
   const files: PdfFile[] = []
+  const query = toQuery(filters)
   let cursor: string | undefined
   do {
-    const page = await listFiles({}, MAX_PAGE_SIZE, cursor, signal)
+    const page = await listFiles(query, MAX_PAGE_SIZE, cursor, signal)
     files.push(...page.items)
     cursor = page.next_cursor ?? undefined
   } while (cursor)
   return files
 }
 
-/** Every file of the account, newest first, each with its latest run. */
-export const useAllFiles = (enabled = true) =>
-  useQuery({
-    queryKey: queryKeys.allFiles,
-    queryFn: ({ signal }) => listAllFiles(signal),
+/** Every file matching the filters, newest first, each with its latest run. */
+export const useAllFiles = (enabledOrFilters: boolean | FileFilters = true, filters: FileFilters = {}) => {
+  const enabled = typeof enabledOrFilters === 'boolean' ? enabledOrFilters : true
+  const activeFilters = typeof enabledOrFilters === 'boolean' ? filters : enabledOrFilters
+  const query = toQuery(activeFilters)
+  const queryKey = Object.values(query).some((value) => value !== undefined)
+    ? queryKeys.searchedFiles(query)
+    : queryKeys.allFiles
+  return useQuery({
+    queryKey,
+    queryFn: ({ signal }) => listAllFiles(signal, activeFilters),
     enabled,
     refetchInterval: (query) =>
       query.state.data?.some((file) => file.latest_run && !isRunSettled(file.latest_run)) ? ACTIVE_REFRESH_MS : false,
   })
+}
 
 /** One file, by id. */
 export const useFile = (fileId: string) =>
   useQuery({
     queryKey: queryKeys.file(fileId),
-    queryFn: ({ signal }) => unwrap(apiClient.GET('/files/{file_id}', { params: { path: { file_id: fileId } }, signal })),
+    queryFn: ({ signal }) =>
+      unwrap(apiClient.GET('/files/{file_id}', { params: { path: { file_id: fileId } }, signal })),
   })
 
 /** Names of these files, for activity lines. Each is fetched once and cached. */

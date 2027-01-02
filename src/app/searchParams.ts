@@ -5,6 +5,9 @@ const RUN_STATUSES = ['running', 'failed'] as const
 
 export type DocumentStatusFilter = (typeof DOCUMENT_STATUSES)[number]
 export type RunStatusFilter = (typeof RUN_STATUSES)[number]
+export type LibraryView = 'list' | 'mosaic'
+
+const LIBRARY_VIEWS = ['list', 'mosaic'] as const
 
 const oneOf = <T extends string>(options: readonly T[], value: unknown): T | undefined =>
   options.find((option) => option === value)
@@ -18,11 +21,12 @@ export const validateSignInSearch = (search: Record<string, unknown>): SignInSea
 })
 
 /** `folder` is a folder id, or "unsorted" for documents in no folder. */
-export type DocumentsSearch = { q?: string; status?: DocumentStatusFilter; folder?: string }
+export type DocumentsSearch = { q?: string; status?: DocumentStatusFilter; folder?: string; view?: LibraryView }
 export const validateDocumentsSearch = (search: Record<string, unknown>): DocumentsSearch => ({
   q: nonEmptyString(search.q),
   status: oneOf(DOCUMENT_STATUSES, search.status),
   folder: nonEmptyString(search.folder),
+  view: oneOf(LIBRARY_VIEWS, search.view),
 })
 
 /** `file` is a document of the account to translate; without it the page asks for one. */
@@ -78,9 +82,10 @@ export const validateWorkspaceSearch = (search: Record<string, unknown>): Worksp
 export const STORAGE_SORTS = ['largest', 'smallest', 'newest', 'oldest', 'name', 'pages'] as const
 export type StorageSort = (typeof STORAGE_SORTS)[number]
 
-/** How the storage page orders and filters the documents. */
-export type StorageSearch = { sort?: StorageSort; q?: string }
+/** How the storage page orders, filters and displays the documents. */
+export type StorageSearch = { sort?: StorageSort; q?: string; view?: LibraryView }
 export const validateStorageSearch = (search: Record<string, unknown>): StorageSearch => ({
   sort: oneOf(STORAGE_SORTS, search.sort),
   q: nonEmptyString(search.q),
+  view: oneOf(LIBRARY_VIEWS, search.view),
 })

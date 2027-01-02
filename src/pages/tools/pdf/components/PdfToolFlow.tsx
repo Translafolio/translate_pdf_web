@@ -1,3 +1,4 @@
+import PagedList from '../../../../shared/components/ui/PagedList'
 import { useState, type SubmitEvent } from 'react'
 import Button from '../../../../shared/components/ui/Button'
 import InlineAlert from '../../../../shared/components/ui/InlineAlert'
@@ -11,9 +12,11 @@ import { toolErrorMessage } from '../../utils/toolErrorMessage'
 import { PDF_TOOLS_COPY, type PdfToolDefinition } from '../constants/pdfToolsCopy'
 import { usePdfSources } from '../hooks/usePdfSources'
 import type { PdfSource, PdfToolOption, PdfToolSettings } from '../models/pdfTool'
-import styles from '../PdfToolsPage.module.css'
+import styles from '../PdfToolsPage.styles'
 import { compressionNote } from '../utils/compressionNote'
 import { pdfToolRequest } from '../utils/pdfToolRequest'
+import { originalPdfPath } from '../../../../shared/utils/runs/resultPages'
+import PdfSourcePreview from './PdfSourcePreview'
 import SourceField from './SourceField'
 import ToolOptionField from './ToolOptionField'
 
@@ -81,6 +84,20 @@ const PdfToolFlow = ({ tool, guard, onClose }: PdfToolFlowProps) => {
           error={showsTextError ? textError : null}
           onChange={setSettings}
         />
+        <PagedList items={sources} label="Preview files" size={3}>
+          {(visible) =>
+            visible.map((source) => (
+              <PdfSourcePreview
+                onChange={setSettings}
+                key={source.id}
+                path={source.kind === 'upload' ? source.file : originalPdfPath(source.file.id)}
+                name={source.file.name}
+                tool={tool.id}
+                settings={settings}
+              />
+            ))
+          }
+        </PagedList>
       </div>
       {state.status === 'running' ? <ToolProgress upload={state.upload} /> : null}
       {state.status === 'failed' ? (

@@ -1,6 +1,6 @@
 import { OCR_COPY } from '../constants/ocrCopy'
 import type { StartStage } from '../hooks/useStartExtraction'
-import styles from '../OcrPage.module.css'
+import styles from '../OcrPage.styles'
 
 /** What is happening to the file, with a bar while it uploads. */
 const StartProgress = ({ stage }: { stage: StartStage }) => {

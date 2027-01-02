@@ -1,13 +1,17 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { validateStorageSearch } from '@/app/searchParams'
 import type { StorageContentProps } from '@/pages/storage/components/StorageContent'
 import { STORAGE_COPY } from '@/pages/storage/constants/storageCopy'
 import StoragePage from '@/pages/storage/StoragePage'
 import { MB, makeFile } from '@support/factories'
 import { Failure, mockGet } from '@support/mockApi'
+import type { ApiInit } from '@support/queryWrapper'
 import { renderPage } from '@support/renderPage'
+import { DOCUMENT_LABELS } from '@/shared/constants/documentLabels'
+import { useDroppedPdf } from '@/shared/stores/useDroppedPdf'
+import { useMoveToFolder } from '@/shared/stores/useMoveToFolder'
 
 const seen = vi.hoisted(() => ({ content: undefined as unknown }))
 vi.mock('@/pages/storage/components/StorageSummary', () => ({ default: () => <p>storage summary</p> }))
@@ -21,11 +25,25 @@ vi.mock('@/pages/storage/components/StorageContent', () => ({
 const alpha = makeFile({ id: 'a', name: 'Alpha.pdf', size_bytes: 1 * MB, page_count: 5 })
 const beta = makeFile({ id: 'b', name: 'beta.pdf', size_bytes: 3 * MB, page_count: 2 })
 const gamma = makeFile({ id: 'c', name: 'gamma.pdf', size_bytes: 2 * MB, page_count: 9 })
+const all = [alpha, beta, gamma]
 const content = () => seen.content as StorageContentProps
 
+beforeEach(() => {
+  useDroppedPdf.getState().setStored([])
+  useMoveToFolder.getState().close()
+})
+
 const open = async (url = '/storage', routes: Parameters<typeof mockGet>[0] = {}) => {
-  mockGet({ '/files': { items: [alpha, beta, gamma], next_cursor: null }, ...routes })
-  return renderPage(<StoragePage />, { path: '/storage', url, validateSearch: validateStorageSearch })
+  const get = mockGet({
+    '/files': (init: ApiInit) => {
+      const request = init.params.query.q
+      const q = typeof request === 'string' ? request.trim().toLowerCase() : ''
+      return { items: q ? all.filter((file) => file.name.toLowerCase().includes(q)) : all, next_cursor: null }
+    },
+    ...routes,
+  })
+  const view = await renderPage(<StoragePage />, { path: '/storage', url, validateSearch: validateStorageSearch })
+  return { ...view, get }
 }
 
 describe('StoragePage', () => {
@@ -34,7 +52,13 @@ describe('StoragePage', () => {
     expect(screen.getByRole('heading', { level: 1, name: STORAGE_COPY.title })).toBeInTheDocument()
     expect(screen.getByText('storage summary')).toBeInTheDocument()
     expect(await screen.findByText('content of beta.pdf, gamma.pdf, Alpha.pdf')).toBeInTheDocument()
-    expect(content()).toMatchObject({ isPending: false, error: null, totalCount: 3, totalBytes: 6 * MB, toDelete: null })
+    expect(content()).toMatchObject({
+      isPending: false,
+      error: null,
+      totalCount: 3,
+      totalBytes: 6 * MB,
+      toDelete: null,
+    })
   })
 
   it('links to a new translation', async () => {
@@ -74,11 +98,45 @@ describe('StoragePage', () => {
     await waitFor(() => expect(content().rows.map((file) => file.name)).toEqual(['gamma.pdf', 'Alpha.pdf', 'beta.pdf']))
   })
 
-  it('filters by name through the address, and clears the search', async () => {
+  it('switches between list and mosaic through the address', async () => {
     const { router } = await open()
+    await userEvent.click(screen.getByRole('radio', { name: 'Mosaic' }))
+    await waitFor(() => expect(router.state.location.search).toEqual({ view: 'mosaic' }))
+    expect(content().view).toBe('mosaic')
+    await userEvent.click(screen.getByRole('radio', { name: 'List' }))
+    await waitFor(() => expect(router.state.location.search).toEqual({}))
+  })
+
+  it('uses the selected storage files to start one batch translation', async () => {
+    const { router } = await open()
+    await screen.findByText('content of beta.pdf, gamma.pdf, Alpha.pdf')
+    content().onToggleSelected?.(alpha, true)
+    content().onToggleSelected?.(beta, true)
+    await waitFor(() => expect([...(content().selectedIds ?? [])].sort()).toEqual(['a', 'b']))
+    await userEvent.click(screen.getByRole('button', { name: DOCUMENT_LABELS.translateSelected }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/translate'))
+    expect(useDroppedPdf.getState().stored.map((file) => file.id)).toEqual(['a', 'b'])
+  })
+
+  it('uses the selected storage files for a batch folder move', async () => {
+    await open()
+    await screen.findByText('content of beta.pdf, gamma.pdf, Alpha.pdf')
+    content().onToggleSelected?.(alpha, true)
+    content().onToggleSelected?.(beta, true)
+    await waitFor(() => expect([...(content().selectedIds ?? [])].sort()).toEqual(['a', 'b']))
+    await userEvent.click(screen.getByRole('button', { name: DOCUMENT_LABELS.moveSelected }))
+    expect(useMoveToFolder.getState().files.map((file) => file.id)).toEqual(['a', 'b'])
+  })
+
+  it('filters by name through the address, and clears the search', async () => {
+    const { router, get } = await open()
     await userEvent.type(screen.getByRole('searchbox', { name: STORAGE_COPY.search }), 'ALP')
     await waitFor(() => expect(router.state.location.search).toEqual({ q: 'ALP' }))
     await waitFor(() => expect(content().rows.map((file) => file.name)).toEqual(['Alpha.pdf']))
+    expect(get).toHaveBeenCalledWith(
+      '/files',
+      expect.objectContaining({ params: { query: expect.objectContaining({ q: 'ALP', limit: 200 }) } }),
+    )
     await userEvent.clear(screen.getByRole('searchbox', { name: STORAGE_COPY.search }))
     await waitFor(() => expect(router.state.location.search).toEqual({}))
   })
@@ -105,5 +163,26 @@ describe('StoragePage', () => {
     mockGet({ '/files': { items: [alpha], next_cursor: null } })
     content().onRetry()
     await waitFor(() => expect(content().totalCount).toBe(1))
+  })
+
+  it('retries both the all-files total and the backend search after a filtered failure', async () => {
+    let failSearch = true
+    const { get } = await open('/storage?q=alp', {
+      '/files': (init: ApiInit) => {
+        const q = init.params.query.q
+        if (q && failSearch) return new Failure(500)
+        const matches =
+          typeof q === 'string' ? all.filter((file) => file.name.toLowerCase().includes(q.toLowerCase())) : all
+        return { items: matches, next_cursor: null }
+      },
+    })
+    await waitFor(() => expect(content().error).not.toBeNull())
+    expect(get).toHaveBeenCalledWith(
+      '/files',
+      expect.objectContaining({ params: { query: expect.objectContaining({ q: 'alp', limit: 200 }) } }),
+    )
+    failSearch = false
+    content().onRetry()
+    await waitFor(() => expect(content().rows.map((file) => file.name)).toEqual(['Alpha.pdf']))
   })
 })

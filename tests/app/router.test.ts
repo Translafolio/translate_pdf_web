@@ -27,8 +27,15 @@ describe('the route guards', () => {
   })
 
   it('leave the sign-in and sign-up pages open to a signed-out visitor', async () => {
-    expect((await open('/login', { signedIn: false })).state.location.pathname).toBe('/login')
-    expect((await open('/register', { signedIn: false })).state.location.pathname).toBe('/register')
+    for (const url of ['/login', '/register', '/forgot-password', '/reset-password']) {
+      expect((await open(url, { signedIn: false })).state.location.pathname).toBe(url)
+    }
+  })
+
+  it('redirects signed-in recovery page visitors home', async () => {
+    for (const url of ['/forgot-password', '/reset-password']) {
+      expect((await open(url)).state.location.pathname).toBe('/')
+    }
   })
 })
 
@@ -64,7 +71,7 @@ describe('the routes', () => {
   })
 
   it('has the sign-in and sign-up pages for a signed-out visitor', async () => {
-    for (const url of ['/login', '/register']) {
+    for (const url of ['/login', '/register', '/forgot-password', '/reset-password']) {
       const router = await open(url, { signedIn: false })
       await router.preloadRoute({ to: url })
       expect(router.state.matches.at(-1)?.status).toBe('success')

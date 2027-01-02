@@ -1,16 +1,22 @@
-import { Link } from '@tanstack/react-router'
-import { FileText, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import DocumentStatusChip from '../../../shared/components/documents/DocumentStatusChip'
-import documentStyles from '../../../shared/components/documents/documents.module.css'
+import DocumentNameLink from '../../../shared/components/documents/DocumentNameLink'
+import FileSelectionCheckbox from '../../../shared/components/documents/FileSelectionCheckbox'
+import PdfThumbnail from '../../../shared/components/documents/PdfThumbnail'
+import { startFileDrag } from '../../../shared/utils/files/fileDrag'
+import documentStyles from '../../../shared/components/documents/documents.styles'
 import IconButton from '../../../shared/components/ui/IconButton'
 import Table, { type TableColumn } from '../../../shared/components/ui/Table'
 import type { PdfFile } from '../../../shared/models/api'
 import { formatBytes, formatCount, formatDate, formatDateTime } from '../../../shared/utils/format'
 import { STORAGE_COPY } from '../constants/storageCopy'
-import styles from '../StoragePage.module.css'
+import styles from '../StoragePage.styles'
 
 export type StorageTableProps = {
   files: PdfFile[]
+  selectedFiles?: PdfFile[]
+  selectedIds?: ReadonlySet<string>
+  onToggleSelected?: (file: PdfFile, checked: boolean) => void
   /** The bytes of every document, so each row shows its share. */
   total: number
   onDelete: (file: PdfFile) => void
@@ -32,21 +38,49 @@ const SizeCell = ({ file, total }: SizeCellProps) => {
   )
 }
 
-const NameCell = ({ file }: { file: PdfFile }) => (
-  <span className={documentStyles.nameCell}>
-    <span className={documentStyles.fileIcon} aria-hidden="true">
-      <FileText />
-    </span>
-    <Link to="/documents/$fileId" params={{ fileId: file.id }} className={documentStyles.nameLink} title={file.name}>
-      {file.name}
-    </Link>
+const NameCell = ({ file, selectedFiles }: { file: PdfFile; selectedFiles?: PdfFile[] }) => (
+  <span
+    data-file-name
+    className={documentStyles.nameCell}
+    draggable
+    onDragStart={(event) => startFileDrag(event.dataTransfer, file, selectedFiles)}
+  >
+    <PdfThumbnail file={file} className={documentStyles.thumbnailMini} />
+    <DocumentNameLink file={file} />
   </span>
 )
 
 type RowContext = Omit<StorageTableProps, 'files'>
 
-const buildColumns = ({ total, onDelete }: RowContext): TableColumn<PdfFile>[] => [
-  { id: 'name', header: STORAGE_COPY.columns.name, primary: true, cell: (file) => <NameCell file={file} /> },
+const buildColumns = (
+  { total, onDelete }: RowContext,
+  selectedFiles?: PdfFile[],
+  selectedIds?: ReadonlySet<string>,
+  onToggleSelected?: (file: PdfFile, checked: boolean) => void,
+): TableColumn<PdfFile>[] => [
+  ...(onToggleSelected
+    ? [
+        {
+          id: 'selection',
+          header: STORAGE_COPY.columns.select,
+          hideHeader: true,
+          align: 'start' as const,
+          cell: (file: PdfFile) => (
+            <FileSelectionCheckbox
+              file={file}
+              checked={selectedIds?.has(file.id) ?? false}
+              onChange={(checked) => onToggleSelected(file, checked)}
+            />
+          ),
+        },
+      ]
+    : []),
+  {
+    id: 'name',
+    header: STORAGE_COPY.columns.name,
+    primary: true,
+    cell: (file) => <NameCell file={file} selectedFiles={selectedFiles} />,
+  },
   { id: 'size', header: STORAGE_COPY.columns.size, cell: (file) => <SizeCell file={file} total={total} /> },
   {
     id: 'pages',
@@ -83,10 +117,10 @@ const buildColumns = ({ total, onDelete }: RowContext): TableColumn<PdfFile>[] =
 ]
 
 /** Every document with its size and share of the total. */
-const StorageTable = ({ files, total, onDelete }: StorageTableProps) => (
+const StorageTable = ({ files, total, onDelete, selectedFiles, selectedIds, onToggleSelected }: StorageTableProps) => (
   <Table
     caption={STORAGE_COPY.caption}
-    columns={buildColumns({ total, onDelete })}
+    columns={buildColumns({ total, onDelete }, selectedFiles, selectedIds, onToggleSelected)}
     rows={files}
     getRowKey={(file) => file.id}
   />

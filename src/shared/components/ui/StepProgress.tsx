@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { cx } from '../../utils/cx'
-import styles from './Toast.module.css'
+import styles from './Toast.styles'
 
 export type ProgressStep = {
   id: string

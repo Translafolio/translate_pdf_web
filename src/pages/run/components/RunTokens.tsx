@@ -3,7 +3,7 @@ import { formatCount, plural } from '../../../shared/utils/format'
 import { isRunSettled } from '../../../shared/utils/runs/runEvents'
 import { sumTokenUsage, unreportedNote } from '../../../shared/utils/runs/tokenUsage'
 import { RUN_COPY } from '../constants/runCopy'
-import styles from '../RunPage.module.css'
+import styles from '../RunPage.styles'
 import { cameFromCache } from '../utils/runModels'
 
 /** The tokens of the whole run, or why a finished one has none. */

@@ -1,6 +1,10 @@
+import { History } from 'lucide-react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import type { RunStatusFilter } from '../../app/searchParams'
+import ActivityList from '../../shared/components/activity/ActivityList'
 import PageHeader from '../../shared/components/layout/PageHeader'
+import EmptyState from '../../shared/components/ui/EmptyState'
+import PagedList from '../../shared/components/ui/PagedList'
 import SegmentedControl from '../../shared/components/ui/SegmentedControl'
 import { useNow } from '../../shared/hooks/useNow'
 import ActivityCharts from './components/ActivityCharts'
@@ -8,7 +12,7 @@ import TasksSection from './components/TasksSection'
 import TokenUsageCard from './components/TokenUsageCard'
 import { ACTIVITY_COPY } from './constants/activityCopy'
 import { useRunHistory } from './hooks/useRunHistory'
-import styles from './ActivityPage.module.css'
+import styles from './ActivityPage.styles'
 
 type FilterValue = RunStatusFilter | 'all'
 
@@ -24,6 +28,7 @@ const ActivityPage = () => {
   const navigate = useNavigate({ from: '/activity' })
   const history = useRunHistory()
   const now = useNow()
+  const notifications = history.runs?.filter((run) => run.finished_at !== null) ?? []
 
   const setFilter = (value: FilterValue) =>
     void navigate({ search: value === 'all' ? {} : { status: value }, replace: true })
@@ -43,6 +48,20 @@ const ActivityPage = () => {
         </header>
         <TasksSection history={history} status={search.status} now={now} />
       </section>
+      {history.runs ? (
+        <section className={styles.section} aria-labelledby="notification-history-title">
+          <header className={styles.sectionHeader}>
+            <h2 id="notification-history-title">{ACTIVITY_COPY.notificationHistory}</h2>
+          </header>
+          {notifications.length > 0 ? (
+            <PagedList items={notifications} label={ACTIVITY_COPY.notificationHistory}>
+              {(visible) => <ActivityList runs={visible} />}
+            </PagedList>
+          ) : (
+            <EmptyState icon={<History />} title={ACTIVITY_COPY.notificationHistoryEmpty} />
+          )}
+        </section>
+      ) : null}
       {history.runs ? <ActivityCharts runs={history.runs} now={now} /> : null}
       <TokenUsageCard />
     </div>

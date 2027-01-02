@@ -1,7 +1,7 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist'
-import PdfPage from '../../../shared/components/pdf/PdfPage'
+import PdfPage, { type PdfPageProps } from '../../../shared/components/pdf/PdfPage'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
-import styles from '../WorkspacePage.module.css'
+import styles from '../WorkspacePage.styles'
 
 /** US Letter, the shape of placeholders before a page is known. */
 const PLACEHOLDER_ASPECT = 11 / 8.5
@@ -18,10 +18,11 @@ export type PageSlotProps = {
   preview?: string | null
   /** The page number shown on the sheet's pill, in the original's numbering. */
   pill: number
+  overlay?: PdfPageProps['overlay']
 }
 
 /** One sheet: the page itself, a skeleton while the PDF opens, or a note that the run skipped it. */
-const PageSlot = ({ document, pageNumber, width, aspect, label, preview, pill }: PageSlotProps) => {
+const PageSlot = ({ document, pageNumber, width, aspect, label, preview, pill, overlay }: PageSlotProps) => {
   const height = Math.round(width * (aspect ?? PLACEHOLDER_ASPECT))
   if (pageNumber === null) {
     return (
@@ -38,7 +39,7 @@ const PageSlot = ({ document, pageNumber, width, aspect, label, preview, pill }:
     )
   }
   return (
-    <PdfPage document={document} pageNumber={pageNumber} width={width} aspectHint={aspect} label={label} preview={preview}>
+    <PdfPage document={document} pageNumber={pageNumber} width={width} aspectHint={aspect} label={label} preview={preview} overlay={overlay}>
       <span className={styles.pagePill} aria-hidden="true">
         {pill}
       </span>

@@ -2,7 +2,7 @@ import { Check, Copy } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { ErrorDetails } from '../../utils/errorDetails'
 import Button from './Button'
-import styles from './Feedback.module.css'
+import styles from './Feedback.styles'
 
 const SUMMARY = 'Advanced details'
 const COPY = 'Copy details'

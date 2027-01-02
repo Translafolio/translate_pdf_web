@@ -9,7 +9,10 @@ import { renderPage } from '@support/renderPage'
 
 const show = async (error: Error) => {
   const onRetry = vi.fn()
-  await renderPage(<WorkspaceProblem error={error} onRetry={onRetry} />, { path: '/documents/$fileId/view', url: '/documents/file-1/view' })
+  await renderPage(<WorkspaceProblem error={error} onRetry={onRetry} />, {
+    path: '/documents/$fileId/view',
+    url: '/documents/file-1/view',
+  })
   return onRetry
 }
 

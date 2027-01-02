@@ -16,6 +16,8 @@ export const queryKeys = {
   filePages: (query: FileQuery, pageSize: number) => ['files', 'pages', query, pageSize] as const,
   /** Every file, for pickers and the storage page. */
   allFiles: ['files', 'all'] as const,
+  /** Files matching a search, for paged pickers and listings. */
+  searchedFiles: (query: FileQuery) => ['files', 'all', 'search', query] as const,
   storageUsage: ['files', 'usage'] as const,
   fileDetails: ['files', 'detail'] as const,
   file: (fileId: string) => ['files', 'detail', fileId] as const,
@@ -25,6 +27,7 @@ export const queryKeys = {
   fileRuns: (fileId: string) => ['runs', 'file', fileId] as const,
   run: (runId: string) => ['runs', 'detail', runId] as const,
   runEvents: (runId: string) => ['runs', 'events', runId] as const,
+  blockHistory: (runId: string, page: number, blockId: string) => ['runs', 'history', runId, page, blockId] as const,
   pageBlocks: (runId: string, page: number) => ['runs', 'blocks', runId, page] as const,
   /** Every period of the account's token usage. */
   tokenUsage: ['token-usage'] as const,
@@ -32,7 +35,8 @@ export const queryKeys = {
   languages: ['languages'] as const,
   llmSettings: ['llm-settings'] as const,
   credentials: ['llm-credentials'] as const,
-  credentialModels: (credential: LlmCredential | null) => ['credential-models', credential?.id, credential?.updated_at] as const,
+  credentialModels: (credential: LlmCredential | null) =>
+    ['credential-models', credential?.id, credential?.updated_at] as const,
   knownModels: (provider: string) => ['llm-models', provider] as const,
   thumbnail: (fileId: string) => ['thumbnail', fileId] as const,
   /** Under `files`, because deleting a document deletes its extractions. */

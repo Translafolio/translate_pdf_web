@@ -17,8 +17,7 @@ describe('translateFormDefaults', () => {
       sourceLanguage: '',
       targetLanguage: '',
       documentType: DEFAULT_RUN_OPTIONS.documentType,
-      pagesMode: 'all',
-      pageTo: '',
+      skipPages: '',
     })
   })
 
@@ -32,7 +31,6 @@ describe('translateFormDefaults', () => {
       source: 'existing',
       fileId: 'f1',
       pageCount: 12,
-      pageTo: '12',
     })
   })
 })
@@ -56,7 +54,6 @@ describe('toRunOptions', () => {
   it('sends the pages and the model chosen for this run', () => {
     const options = toRunOptions({
       ...values(),
-      pagesMode: 'list',
       pageList: '3, 1',
       customModel: true,
       credentialId: 'c1',

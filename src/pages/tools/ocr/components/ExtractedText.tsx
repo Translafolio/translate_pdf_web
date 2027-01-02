@@ -5,7 +5,7 @@ import Skeleton from '../../../../shared/components/ui/Skeleton'
 import type { TextExtraction } from '../../../../shared/models/api'
 import { errorMessage } from '../../../../shared/utils/api/errorMessage'
 import { EXTRACTION_COPY } from '../constants/ocrCopy'
-import styles from '../ExtractionPage.module.css'
+import styles from '../ExtractionPage.styles'
 import { useExtractedPages } from '../hooks/useExtractedPages'
 import { useExtractionText } from '../hooks/useExtractionText'
 import ExtractedPageText from './ExtractedPageText'
@@ -65,7 +65,7 @@ const ExtractedText = ({ extraction, documentName }: ExtractedTextProps) => {
         />
       ))}
       {loaded.isPending
-        ? SKELETON_HEIGHTS.map((height) => <Skeleton key={height} height={height} radius="var(--radius-md)" />)
+        ? SKELETON_HEIGHTS.map((height) => <Skeleton key={height} height={height} radius="var(--chakra-radii-md)" />)
         : null}
       {loaded.error ? (
         <InlineAlert

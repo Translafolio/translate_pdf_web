@@ -28,18 +28,30 @@ const h = vi.hoisted(() => {
     state,
     runsQuery: { runs: undefined as unknown, refetch: vi.fn() },
     downloads: { error: null as string | null, original: vi.fn(), translation: vi.fn() },
-    documents: { original: null as unknown, translated: null as unknown, translatedPage: new Map(), aspect: 1.4, preview: null as unknown, download: null as unknown, openError: null as unknown },
+    documents: {
+      original: null as unknown,
+      translated: null as unknown,
+      translatedPage: new Map(),
+      aspect: 1.4,
+      preview: null as unknown,
+      download: null as unknown,
+      openError: null as unknown,
+    },
     wide: { value: false },
     keys: { current: null as null | Record<string, () => void> },
     documentsArgs: [] as unknown[],
     stateArgs: [] as unknown[],
+    editor: { page: 1, dirty: false, saving: false, previews: null as unknown, cancel: vi.fn() },
+    editorArgs: [] as unknown[],
+    sizeArgs: [] as unknown[],
     scrollIntoView: vi.fn(),
     seen: {} as Record<string, Props>,
   }
 })
 const { stub } = vi.hoisted(() => ({
   stub: (name: string, key: string) => ({
-    default: (props: Record<string, any>) => { // oxlint-disable-line no-explicit-any
+    default: (props: Record<string, any>) => {
+      // oxlint-disable-line no-explicit-any
       h.seen[key] = props
       return createElement('span', null, name)
     },
@@ -63,6 +75,18 @@ vi.mock('@/pages/workspace/hooks/useWorkspaceDocuments', () => ({
   useWorkspaceDocuments: (...args: unknown[]) => {
     h.documentsArgs = args
     return h.documents
+  },
+}))
+vi.mock('@/pages/workspace/hooks/usePassageEditor', () => ({
+  usePassageEditor: (...args: unknown[]) => {
+    h.editorArgs = args
+    return h.editor
+  },
+}))
+vi.mock('@/pages/workspace/hooks/usePassageSize', () => ({
+  usePassageSize: (...args: unknown[]) => {
+    h.sizeArgs = args
+    return { size: null, failed: false }
   },
 }))
 vi.mock('@/pages/workspace/hooks/useWorkspaceKeys', () => ({
@@ -94,6 +118,9 @@ vi.mock('@/pages/workspace/components/WorkspaceToolbar', () => stub('toolbar', '
 vi.mock('@/pages/workspace/components/StatusBar', () => stub('status-bar', 'status'))
 vi.mock('@/pages/workspace/components/WorkspaceAlerts', () => stub('alerts', 'alerts'))
 vi.mock('@/pages/workspace/components/PartialRunBar', () => stub('partial-bar', 'partial'))
+vi.mock('@/pages/workspace/components/PassageEditorPanel', () => stub('passage-editor', 'editor'))
+vi.mock('@/pages/workspace/components/PassageOverlay', () => stub('passage-overlay', 'overlay'))
+vi.mock('@/pages/workspace/components/UpdatePdfBar', () => stub('update-pdf', 'update'))
 
 const file = makeFile({ id: 'file-1', name: 'Report.pdf', page_count: 3, latest_run: null }) as PdfFile
 const show = (target: PdfFile = file) => render(<Workspace file={target} />)
@@ -106,6 +133,8 @@ beforeEach(() => {
   h.runsQuery.runs = undefined
   h.downloads.error = null
   Object.assign(h.documents, { original: null, translated: null, preview: null, download: null, openError: null })
+  h.documents.translatedPage = new Map()
+  Object.assign(h.editor, { page: 1, dirty: false, saving: false, previews: null })
   h.wide.value = false
   h.keys.current = null
   h.seen = {}
@@ -164,7 +193,12 @@ describe('Workspace', () => {
     })
 
     it('hands the canvas and the thumbnails what was opened', () => {
-      Object.assign(h.documents, { original: 'original-pdf', translated: 'translated-pdf', preview: 'preview.png', download: { loaded: 1, total: 2 } })
+      Object.assign(h.documents, {
+        original: 'original-pdf',
+        translated: 'translated-pdf',
+        preview: 'preview.png',
+        download: { loaded: 1, total: 2 },
+      })
       show()
       expect(h.seen.canvas).toMatchObject({
         view: 'original',
@@ -201,7 +235,11 @@ describe('Workspace', () => {
       h.downloads.error = 'The file is gone.'
       h.documents.openError = new Error('offline')
       show()
-      expect(h.seen.alerts).toMatchObject({ downloadError: 'The file is gone.', openError: h.documents.openError, rendering: false })
+      expect(h.seen.alerts).toMatchObject({
+        downloadError: 'The file is gone.',
+        openError: h.documents.openError,
+        rendering: false,
+      })
     })
 
     it('says the pages render again while a translation is shown', () => {
@@ -377,5 +415,66 @@ describe('Workspace', () => {
       expect(h.state.zoomIn).toHaveBeenCalledTimes(1)
       expect(h.state.zoomOut).toHaveBeenCalledTimes(1)
     })
+  })
+})
+
+describe('passage editing in the viewer', () => {
+  it('offers editing for the shown translation and opens the editor on its page', () => {
+    const run = completedRun({ id: 'translated' })
+    Object.assign(h.state, { view: 'translated', translatedRun: run, page: 3 })
+    Object.assign(h.documents, { translated: 'pdf', translatedPage: new Map([[3, 1]]) })
+    h.editor.page = 3
+    h.wide.value = true
+    const { container } = show()
+    expect(h.seen.toolbar?.edit).toMatchObject({ active: false, disabled: false })
+    expect(h.editorArgs).toEqual([run, 3, false])
+    expect(h.seen.canvas?.passageOverlay(3)).toBeUndefined()
+    expect(screen.getByText('run-panel')).toBeInTheDocument()
+    act(() => h.seen.toolbar?.edit.toggle())
+    expect(h.editorArgs).toEqual([run, 3, true])
+    expect(h.sizeArgs).toEqual(['pdf', 1])
+    expect(container.querySelector('[data-editor]')).toBeInTheDocument()
+    expect(h.seen.editor).toMatchObject({ translated: true, runId: run.id })
+    expect(screen.queryByText('run-panel')).not.toBeInTheDocument()
+    expect(h.seen.canvas?.passageOverlay(3)('page canvas').props).toMatchObject({
+      runId: run.id,
+      page: 3,
+      editor: h.editor,
+      surface: 'page canvas',
+    })
+    expect(h.seen.canvas?.passageOverlay(2)).toBeUndefined()
+    act(() => h.seen.editor?.close())
+    expect(h.editor.cancel).toHaveBeenCalledOnce()
+    expect(screen.queryByText('passage-editor')).not.toBeInTheDocument()
+    expect(screen.getByText('run-panel')).toBeInTheDocument()
+  })
+
+  it('replays saved changes on translated pages even outside edit mode', () => {
+    const run = completedRun({ id: 'translated' })
+    Object.assign(h.state, { view: 'split', translatedRun: run, page: 2 })
+    const saved = { b1: { x: 1, y: 1, width: 10, height: 10 } }
+    h.editor.previews = { 2: saved }
+    show()
+    expect(h.seen.canvas?.passageOverlay(2)('canvas').props).toMatchObject({ saved, editor: undefined })
+    expect(h.seen.canvas?.passageOverlay(3)).toBeUndefined()
+    expect(h.seen.update).toMatchObject({ file, run, blocked: false })
+  })
+
+  it('blocks leaving edit mode with a dirty draft and reports skipped pages', () => {
+    const run = completedRun()
+    Object.assign(h.state, { view: 'translated', translatedRun: run, page: 2 })
+    h.editor.page = 2
+    const { rerender } = show()
+    act(() => h.seen.toolbar?.edit.toggle())
+    expect(h.editorArgs).toEqual([run, 2, false])
+    expect(h.seen.editor?.translated).toBe(false)
+    h.editor.dirty = true
+    rerender(<Workspace file={file} />)
+    expect(h.seen.toolbar?.edit.disabled).toBe(true)
+    expect(h.seen.update?.blocked).toBe(true)
+    h.editor.dirty = false
+    h.editor.saving = true
+    rerender(<Workspace file={file} />)
+    expect(h.seen.toolbar?.edit.disabled).toBe(true)
   })
 })

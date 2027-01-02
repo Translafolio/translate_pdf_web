@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import IconButton from '../../../shared/components/ui/IconButton'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
-import styles from '../WorkspacePage.module.css'
+import styles from '../WorkspacePage.styles'
 
 export type PageNavigatorProps = {
   page: number

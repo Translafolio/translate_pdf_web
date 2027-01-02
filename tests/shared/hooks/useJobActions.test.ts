@@ -52,7 +52,10 @@ describe('start', () => {
     const { actions, invalidate } = setup()
     actions.start({ kind: 'stored', file: stored }, options)
     await waitFor(() => expect(jobsNow()[0].run).toEqual(running))
-    expect(create).toHaveBeenCalledWith('/files/{file_id}/runs', { params: { path: { file_id: 'file-1' } }, body: options })
+    expect(create).toHaveBeenCalledWith('/files/{file_id}/runs', {
+      params: { path: { file_id: 'file-1' } },
+      body: options,
+    })
     expect(jobsNow()[0]).toMatchObject({ fileName: 'book.pdf', fileId: 'file-1', following: true })
     expect(invalidate).toHaveBeenCalledTimes(2)
   })
@@ -140,7 +143,9 @@ describe('rerun without an old toast', () => {
 describe('retry', () => {
   const retryJob = (changes: Parameters<typeof makeJob>[0]) => {
     const id = useJobs.getState().add({ fileName: 'book.pdf', fileId: null, source: null, options: null })
-    useJobs.setState((state) => ({ jobs: state.jobs.map((job) => (job.id === id ? makeJob({ ...changes, id }) : job)) }))
+    useJobs.setState((state) => ({
+      jobs: state.jobs.map((job) => (job.id === id ? makeJob({ ...changes, id }) : job)),
+    }))
     return jobsNow().at(-1) as Job
   }
 
@@ -263,7 +268,10 @@ describe('render', () => {
       result = await actions.render(file, finished, [1, 2])
     })
     expect(result).toEqual(rendering)
-    expect(request).toHaveBeenCalledWith('/runs/{run_id}/render', { params: { path: { run_id: 'run-1' } }, body: { pages: [1, 2] } })
+    expect(request).toHaveBeenCalledWith('/runs/{run_id}/render', {
+      params: { path: { run_id: 'run-1' } },
+      body: { pages: [1, 2] },
+    })
     expect(jobsNow()).toHaveLength(1)
     expect(jobsNow()[0]).toMatchObject({ following: true, run: rendering, source: { kind: 'stored', file } })
     expect(invalidate).toHaveBeenCalledTimes(2)
@@ -283,4 +291,81 @@ describe('render', () => {
     post(() => failed('run_not_completed', 409))
     await expect(setup().actions.render(file, finished, null)).rejects.toBeInstanceOf(ApiError)
   })
+})
+it('stops submitting queued files if the session changes', async () => {
+  localStorage.clear()
+  const create = post(() => {
+    localStorage.setItem('translafolio.session', JSON.stringify({ expiresAt: '2099-01-01' }))
+    return ok(running)
+  })
+  const { actions } = setup()
+  const entry = { source: { kind: 'stored' as const, file: stored }, options }
+  await actions.startBatch([entry, entry])
+  expect(create).toHaveBeenCalledOnce()
+  localStorage.clear()
+})
+it('stops the waiting files without canceling a submitted run', async () => {
+  const create = post(() => {
+    useJobs.getState().stopPending()
+    return ok(running)
+  })
+  const { actions } = setup()
+  const entry = { source: { kind: 'stored' as const, file: stored }, options }
+  await actions.startBatch([entry, entry])
+  expect(create).toHaveBeenCalledOnce()
+  expect(jobsNow()[0].run).toMatchObject({ id: running.id })
+})
+it('waits for API capacity and reuses the already uploaded file', async () => {
+  const { actions } = setup()
+  const upload = vi.spyOn(uploads, 'uploadPdf').mockResolvedValue(makeFile())
+  const create = spyApi('POST').mockReturnValueOnce(failed('too_many_active_runs', 429)).mockReturnValue(ok(running))
+  vi.useFakeTimers()
+  try {
+    const work = actions.startBatch([{ source: { kind: 'upload', file: new File(['x'], 'a.pdf') }, options }])
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(jobsNow()[0].notice).toContain('Waiting')
+    expect(create).toHaveBeenCalledOnce()
+    await vi.advanceTimersByTimeAsync(5000)
+    await work
+    expect(create).toHaveBeenCalledTimes(2)
+    expect(upload).toHaveBeenCalledOnce()
+    expect(jobsNow()[0].run).toMatchObject({ id: running.id })
+  } finally {
+    vi.useRealTimers()
+  }
+})
+it('can stop while waiting for capacity and leaves other errors for manual retry', async () => {
+  const { actions } = setup()
+  const entry = { source: { kind: 'stored' as const, file: stored }, options }
+  const create = spyApi('POST')
+    .mockReturnValueOnce(failed('bad_request'))
+    .mockRejectedValueOnce(new Error())
+    .mockResolvedValue({
+      response: new Response(null, { status: 429, headers: { 'Retry-After': '15' } }),
+      error: { code: 'too_many_active_runs', status: 429, title: 'limit' },
+    })
+  vi.useFakeTimers()
+  try {
+    const work = actions.startBatch([entry, entry, entry])
+    await vi.advanceTimersByTimeAsync(11000)
+    useJobs.getState().stopPending()
+    await vi.advanceTimersByTimeAsync(4000)
+    await work
+    expect(create).toHaveBeenCalledTimes(3)
+    expect(jobsNow()).toHaveLength(2)
+    expect(jobsNow().every((job) => job.failure)).toBe(true)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+it('does not start a run after the queue stops during upload', async () => {
+  const { actions } = setup()
+  vi.spyOn(uploads, 'uploadPdf').mockImplementation(async () => {
+    useJobs.getState().stopPending()
+    return makeFile()
+  })
+  const create = post(() => ok(running))
+  await actions.startBatch([{ source: { kind: 'upload', file: new File(['x'], 'a.pdf') }, options }])
+  expect(create).not.toHaveBeenCalled()
+  expect(jobsNow()).toHaveLength(0)
 })

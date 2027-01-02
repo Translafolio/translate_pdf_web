@@ -5,7 +5,7 @@ import { useCurrentUser } from '../../hooks/useCurrentUser'
 import { useSignOut } from '../../hooks/useSignOut'
 import LetterAvatar from '../ui/LetterAvatar'
 import Menu from '../ui/Menu'
-import styles from './AppShell.module.css'
+import styles from './shellStyles'
 
 /** The avatar at the top right: who is signed in, account settings and sign out. */
 const AccountMenu = () => {

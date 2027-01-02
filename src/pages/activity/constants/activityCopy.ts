@@ -4,6 +4,8 @@ export const ACTIVITY_COPY = {
   filter: 'Show',
   filters: { all: 'All', running: 'In progress', failed: 'Failed' },
   tasks: 'Tasks',
+  notificationHistory: 'Notification history',
+  notificationHistoryEmpty: 'No finished translations yet.',
   tasksCaption: 'Translation runs, newest first',
   file: 'File',
   status: 'Status',

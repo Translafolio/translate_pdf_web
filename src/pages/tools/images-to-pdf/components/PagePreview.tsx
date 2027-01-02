@@ -4,7 +4,7 @@ import Button from '../../../../shared/components/ui/Button'
 import { IMAGES_COPY, PAGE_SIZES } from '../constants/imagesCopy'
 import type { ImageList } from '../hooks/useImageList'
 import type { PageMargin, PageSetup } from '../models/imageItem'
-import styles from '../ImagesToPdfPage.module.css'
+import styles from '../ImagesToPdfPage.styles'
 import ImagePreview from './ImagePreview'
 
 /** Of the page's width, on every side, as the server lays pages out. */

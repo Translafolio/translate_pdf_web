@@ -6,7 +6,14 @@ import { apiFailed, apiOk, createQueryWrapper, spyApi } from '@support/queryWrap
 import type { PdfFile } from '@/shared/models/api'
 import { apiClient } from '@/shared/utils/api/apiClient'
 import { queryKeys } from '@/shared/utils/api/queryKeys'
-import { useAllFiles, useFile, useFileNames, useFilePages, useStorageUsage, listAllFiles } from '@/shared/hooks/useFiles'
+import {
+  useAllFiles,
+  useFile,
+  useFileNames,
+  useFilePages,
+  useStorageUsage,
+  listAllFiles,
+} from '@/shared/hooks/useFiles'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -45,7 +52,9 @@ describe('files', () => {
 
   describe('refreshing while a file is translating', () => {
     const intervalOf = (queryClient: QueryClient, key: readonly unknown[]) => {
-      const { refetchInterval } = queryClient.getQueryCache().find({ queryKey: key })!.options as unknown as { refetchInterval: (query: unknown) => unknown }
+      const { refetchInterval } = queryClient.getQueryCache().find({ queryKey: key })!.options as unknown as {
+        refetchInterval: (query: unknown) => unknown
+      }
       return (data: unknown) => refetchInterval({ state: { data } })
     }
     const running = makeFile({ latest_run: makeRun({ status: 'running' }) })
@@ -83,6 +92,27 @@ describe('files', () => {
     expect(get).toHaveBeenCalledTimes(2)
   })
 
+  it('searches every page and keeps each backend search in its own cache entry', async () => {
+    const alpha = makeFile({ id: 'alpha', name: 'alpha.pdf' })
+    const beta = makeFile({ id: 'beta', name: 'alpha notes.pdf' })
+    const get = spyApi('GET')
+      .mockReturnValueOnce(apiOk(page([alpha], 'cursor-2')))
+      .mockReturnValueOnce(apiOk(page([beta])))
+    const { queryClient, wrapper } = createQueryWrapper()
+    const { result } = renderHook(() => useAllFiles({ q: ' alpha ' }), { wrapper })
+    await waitFor(() => expect(result.current.data?.map((file) => file.id)).toEqual(['alpha', 'beta']))
+    expect(get).toHaveBeenNthCalledWith(1, '/files', {
+      params: { query: { q: 'alpha', limit: 200, cursor: undefined } },
+      signal: expect.any(AbortSignal),
+    })
+    expect(get).toHaveBeenNthCalledWith(2, '/files', {
+      params: { query: { q: 'alpha', limit: 200, cursor: 'cursor-2' } },
+      signal: expect.any(AbortSignal),
+    })
+    expect(queryClient.getQueryData(queryKeys.searchedFiles({ q: 'alpha' }))).toEqual([alpha, beta])
+    expect(queryClient.getQueryData(queryKeys.allFiles)).toBeUndefined()
+  })
+
   it('reads one file, and the storage usage', async () => {
     spy('GET', apiOk(makeFile()))
     const { wrapper } = createQueryWrapper()
@@ -94,7 +124,10 @@ describe('files', () => {
 
   it('names files, once each, and leaves out those that cannot be read', async () => {
     const get = spyApi('GET').mockImplementation((_path, init) =>
-      init.params.path.file_id === 'gone' ? apiFailed(404, 'not_found') : apiOk(makeFile({ id: init.params.path.file_id, name: `${init.params.path.file_id}.pdf` })))
+      init.params.path.file_id === 'gone'
+        ? apiFailed(404, 'not_found')
+        : apiOk(makeFile({ id: init.params.path.file_id, name: `${init.params.path.file_id}.pdf` })),
+    )
     const { wrapper } = createQueryWrapper()
     const { result } = renderHook(() => useFileNames(['a', 'a', 'gone']), { wrapper })
     await waitFor(() => expect(result.current.get('a')).toBe('a.pdf'))

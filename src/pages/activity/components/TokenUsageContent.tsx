@@ -1,3 +1,4 @@
+import PagedList from '../../../shared/components/ui/PagedList'
 import { Cpu } from 'lucide-react'
 import Button from '../../../shared/components/ui/Button'
 import EmptyState from '../../../shared/components/ui/EmptyState'
@@ -8,7 +9,7 @@ import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { sumTokenUsage, unreportedNote } from '../../../shared/utils/runs/tokenUsage'
 import { ACTIVITY_COPY } from '../constants/activityCopy'
 import { HISTORY_DAYS } from '../hooks/useRunHistory'
-import styles from '../ActivityPage.module.css'
+import styles from '../ActivityPage.styles'
 import TokenUsageTable from './TokenUsageTable'
 
 const SKELETON_ROWS = ['first', 'second', 'third']
@@ -27,7 +28,7 @@ const TokenUsageContent = ({ usage, isPending, error, onRetry }: TokenUsageConte
     return (
       <div className={styles.usageSkeleton} aria-busy="true" aria-label={ACTIVITY_COPY.tokenUsage}>
         {SKELETON_ROWS.map((row) => (
-          <Skeleton key={row} height={SKELETON_ROW_HEIGHT} radius="var(--radius-sm)" />
+          <Skeleton key={row} height={SKELETON_ROW_HEIGHT} radius="var(--chakra-radii-sm)" />
         ))}
       </div>
     )
@@ -60,7 +61,9 @@ const TokenUsageContent = ({ usage, isPending, error, onRetry }: TokenUsageConte
   const note = unreportedNote(sumTokenUsage(usage))
   return (
     <>
-      <TokenUsageTable usage={usage} />
+      <PagedList items={usage} label="Token usage">
+        {(visible) => <TokenUsageTable usage={visible} />}
+      </PagedList>
       {note ? <p className={styles.muted}>{note}</p> : null}
     </>
   )

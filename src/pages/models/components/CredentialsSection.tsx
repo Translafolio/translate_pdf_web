@@ -1,3 +1,4 @@
+import PagedList from '../../../shared/components/ui/PagedList'
 import { KeyRound, Plus } from 'lucide-react'
 import { useState } from 'react'
 import Button from '../../../shared/components/ui/Button'
@@ -8,7 +9,7 @@ import type { LlmCredential } from '../../../shared/models/api'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { MODELS_COPY } from '../constants/modelsCopy'
 import type { useLlmCredentials } from '../../../shared/hooks/useLlmCredentials'
-import styles from '../ModelsPage.module.css'
+import styles from '../ModelsPage.styles'
 import CredentialCard from './CredentialCard'
 import CredentialDialog from './CredentialDialog'
 import DeleteCredentialDialog from './DeleteCredentialDialog'
@@ -30,7 +31,7 @@ const CredentialList = ({ credentials, onAdd, onEdit, onDelete }: CredentialList
     return (
       <div className={styles.cards} aria-busy="true">
         {Array.from({ length: SKELETON_CARDS }, (_, card) => (
-          <Skeleton key={card} height={84} radius="var(--radius-lg)" />
+          <Skeleton key={card} height={84} radius="var(--chakra-radii-lg)" />
         ))}
       </div>
     )
@@ -41,7 +42,11 @@ const CredentialList = ({ credentials, onAdd, onEdit, onDelete }: CredentialList
         error={credentials.error}
         tone="danger"
         title={MODELS_COPY.credentialsFailed}
-        action={<Button size="sm" onClick={() => void credentials.refetch()}>{MODELS_COPY.retry}</Button>}
+        action={
+          <Button size="sm" onClick={() => void credentials.refetch()}>
+            {MODELS_COPY.retry}
+          </Button>
+        }
       >
         {errorMessage(credentials.error)}
       </InlineAlert>
@@ -62,11 +67,15 @@ const CredentialList = ({ credentials, onAdd, onEdit, onDelete }: CredentialList
     )
   }
   return (
-    <ul className={styles.cards}>
-      {credentials.data.map((credential) => (
-        <CredentialCard key={credential.id} credential={credential} onEdit={onEdit} onDelete={onDelete} />
-      ))}
-    </ul>
+    <PagedList items={credentials.data} label="Credentials">
+      {(visible) => (
+        <ul className={styles.cards}>
+          {visible.map((credential) => (
+            <CredentialCard key={credential.id} credential={credential} onEdit={onEdit} onDelete={onDelete} />
+          ))}
+        </ul>
+      )}
+    </PagedList>
   )
 }
 
@@ -95,7 +104,11 @@ const CredentialsSection = ({ credentials }: CredentialsSectionProps) => {
         onEdit={(credential) => setEditing({ credential })}
         onDelete={setDeleting}
       />
-      <CredentialDialog open={editing !== null} credential={editing?.credential ?? null} onClose={() => setEditing(null)} />
+      <CredentialDialog
+        open={editing !== null}
+        credential={editing?.credential ?? null}
+        onClose={() => setEditing(null)}
+      />
       <DeleteCredentialDialog credential={deleting} onClose={() => setDeleting(null)} />
     </section>
   )

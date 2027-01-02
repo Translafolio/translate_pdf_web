@@ -4,7 +4,7 @@ import { useStorageUsage } from '../../../shared/hooks/useFiles'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { formatBytes, formatCount } from '../../../shared/utils/format'
 import { STORAGE_COPY } from '../constants/storageCopy'
-import styles from '../StoragePage.module.css'
+import styles from '../StoragePage.styles'
 
 const SKELETON_HEIGHT = 132
 
@@ -12,7 +12,7 @@ const SKELETON_HEIGHT = 132
 const StorageSummary = () => {
   const usage = useStorageUsage()
 
-  if (usage.isPending) return <Skeleton height={SKELETON_HEIGHT} radius="var(--radius-lg)" />
+  if (usage.isPending) return <Skeleton height={SKELETON_HEIGHT} radius="var(--chakra-radii-lg)" />
   if (usage.error) {
     return (
       <InlineAlert error={usage.error} tone="danger" title={STORAGE_COPY.usageFailed}>

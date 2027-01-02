@@ -7,7 +7,9 @@ import { errorMessage } from '@/shared/utils/api/errorMessage'
 
 const show = (changes: Partial<Parameters<typeof WorkspaceAlerts>[0]> = {}) => {
   const onRetryOpen = vi.fn()
-  const { container } = render(<WorkspaceAlerts downloadError={null} openError={null} onRetryOpen={onRetryOpen} rendering={false} {...changes} />)
+  const { container } = render(
+    <WorkspaceAlerts downloadError={null} openError={null} onRetryOpen={onRetryOpen} rendering={false} {...changes} />,
+  )
   return { onRetryOpen, container }
 }
 

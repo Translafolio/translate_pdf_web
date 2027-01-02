@@ -5,13 +5,8 @@ order and tick the checkboxes as each item lands. When a decision changes,
 update this file in the same change.
 
 **Release status.** The web app shipped in v0.1.0. Phase 9 lists the
-remaining follow-up work. The dark theme was deferred (§9.7).
+remaining follow-up work. The current appearance settings are described in §3.
 
-- Design references: `references/UI_REFERENCE.MD` and its images are **not in
-  this repository** (the folder is not tracked), so the links were removed. The
-  tokens in §3 were sampled from them and are the source of truth now. "Image N"
-  below means the N-th reference screenshot, and "image 0" the dark
-  quick-actions grid.
 - Backend contract: `../translate_pdf_api/openapi/openapi.yaml`
   (base path `/v1`, session cookie or bearer token, errors as RFC 9457 `Problem`).
 - Implementation rules: [AGENTS.md](AGENTS.md) (checks, tests, coverage, git flow)
@@ -44,181 +39,28 @@ and never falls back to sample data.
 
 ---
 
-## 2. Design direction: "soft periwinkle, bubbly"
+## 2. Design direction
 
-The look comes from images 1, 2, 5 and 10: a periwinkle backdrop, a large
-rounded white app shell floating on it, light-gray canvas, and white "bubble"
-cards. Saturated color is reserved for the primary action, the active nav item
-and data. A warm peach-to-pink gradient appears **only** on AI/translate magic
-moments.
+The dashboard puts translation first. A left navigation rail groups the
+main sections. The section panel holds shortcuts and folders. A separate
+toolbar keeps search, appearance, notifications and account actions together.
+Use system typography, simple borders and clear focus indicators.
 
-The bubbly feel comes from these principles:
+## 3. Design tokens and themes
 
-1. **Layered surfaces, not borders.** Depth comes from four stacked layers:
-   backdrop → glass frame → shell → canvas → card. Hairline borders are rare,
-   and when present they are white highlights, not gray lines.
-2. **Big, consistent radii.** Nothing is sharp. Corners nest so that each inner
-   radius equals the outer radius minus the padding.
-3. **Pills everywhere small.** Chips, tags, segmented controls, the search
-   field, toolbar groups and toasts are pills.
-4. **Soft, blue-tinted shadows.** Shadows are diffuse and tinted with the brand
-   hue, never black.
-5. **Pastel letter avatars.** Folders and providers get a round tinted circle
-   with one letter (image 5).
-6. **Springy, small motion.** Buttons press in, cards lift on hover, popovers
-   pop in with a slight overshoot. All of it is disabled under
-   `prefers-reduced-motion`.
-7. **Calm data.** Charts use brand periwinkle, peach and mint (the storage gauge
-   in image 5). Status chips are pastel backgrounds with darkened text.
+Use Chakra UI's default system. Keep styles in React or colocated TypeScript
+modules following [AGENTS.md](AGENTS.md). For Radix slots, native elements and
+router links, [the style adapter](src/styles/css.ts) resolves Chakra tokens
+before Emotion generates a class.
 
-The dark screenshots (images 0 and 7) are used for **layout only**, not color.
-Their content is restyled in the light, bubbly language.
+Use semantic tokens such as `bg.panel`, `fg.muted` and `border` for surfaces,
+text and separators. Use `colorPalette` for the user's accent and fixed
+semantic status colors for feedback. Document previews can retain white paper.
 
----
-
-## 3. Design tokens
-
-The colors below were **sampled from the reference images**. Some sampled values
-were too light for readable text; those are darkened to reach WCAG AA, and the
-sampled value is kept for fills, charts and decoration. Ratios were measured.
-
-### 3.1 Color
-
-#### Brand (periwinkle)
-
-| Token | Hex | Source / use |
-| --- | --- | --- |
-| `--brand-50` | `#F3F5FE` | Hover wash on white |
-| `--brand-100` | `#E7ECFD` | Info chip bg, selected row, active tab bg |
-| `--brand-200` | `#CBD5FA` | Backdrop gradient end, focus halo |
-| `--brand-300` | `#ADBFF6` | **Sampled** page backdrop (image 1) |
-| `--brand-400` | `#9CB4F6` | **Sampled** chart bars/area (image 10) |
-| `--brand-500` | `#7389ED` | **Sampled** brand: active nav pill, logo, gauge, focus ring, icons |
-| `--brand-600` | `#5468D8` | Primary button fill (white text 4.83:1 ✅) |
-| `--brand-700` | `#4A5DCB` | Links, brand text on white/brand-100 (4.79:1 ✅) |
-| `--brand-800` | `#3F51B5` | Pressed primary |
-
-> `#7389ED` with white text is only 3.22:1. That is fine for icons and large
-> shapes (≥3:1) but **not** for button labels, so the primary button uses
-> `--brand-600`.
-
-#### Warm accent (AI / magic)
-
-| Token | Hex | Use |
-| --- | --- | --- |
-| `--peach-400` | `#F0A866` | **Sampled** gradient start; storage "attachments" segment |
-| `--peach-300` | `#E4A872` | **Sampled** gauge orange, collaborator cursor label |
-| `--coral-400` | `#DE8A96` | **Sampled** gradient middle |
-| `--pink-400` | `#D87EAE` | **Sampled** gradient end |
-| `--highlight` | `#F6DCC6` | Text highlight (image 3); ink on it 10.7:1 |
-| `--gradient-ai-soft` | `linear-gradient(135deg, #F0A866, #DE8A96 55%, #D87EAE)` | Decoration only (nav sparkle, empty-state art) |
-| `--gradient-ai` | `linear-gradient(135deg, #E8914F, #D46A7C 50%, #C45E98)` | Icon-only AI button. Keep the white glyph centered over the middle stop (3.41:1 ✅) |
-| `--gradient-ai-strong` | `linear-gradient(135deg, #C2513F, #B94A5C 50%, #A8447F)` | AI buttons with a white text label: every stop is ≥4.6:1 ✅ |
-
-#### Neutrals and surfaces
-
-| Token | Hex | Source / use |
-| --- | --- | --- |
-| `--ink-900` | `#282C2C` | **Sampled** headings (12.6:1 on canvas) |
-| `--ink-700` | `#3B3F40` | Strong body, table primary cell |
-| `--ink-600` | `#585C5C` | **Sampled** body text (6.8:1) |
-| `--ink-500` | `#666973` | Muted text: timestamps, table headers (≥4.9:1 on every surface). The sampled `#A0A0A6` was 2.6:1, too light |
-| `--ink-300` | `#C9CBD2` | Disabled text, strong dividers |
-| `--line` | `#E9EBF0` | Hairlines inside panels, dotted table separators |
-| `--surface-backdrop` | `#B2C2F8` | **Sampled** page backdrop |
-| `--surface-canvas` | `#F1F2F6` | **Sampled** main canvas behind panels |
-| `--surface-panel` | `#F6F8FA` | **Sampled** panel bg (Recent Documents, Activity) |
-| `--surface-card` | `#FFFFFF` | Cards, inputs, sidebar, toolbar pills |
-| `--surface-glass` | `rgb(255 255 255 / 0.35)` | Frame around the shell, blurred |
-| `--surface-inverse` | `#3C3C40` | **Sampled** dark pill (image 10 "Set up", tooltips, pause button) |
-
-#### Status
-
-| Status | Text | Background | Dot/chart | Ratio |
-| --- | --- | --- | --- | --- |
-| Info / in progress | `#4A5DCB` | `#E7ECFD` | `#7389ED` | 4.79 |
-| Success / completed | `#34732A` | `#E6F6E1` | `#9CD88A` (sampled) | 5.13 |
-| Warning / queued | `#9A5B22` | `#FDF1E6` | `#E4A872` (sampled) | 4.85 |
-| Neutral / original | `#5E616B` | `#EFF0F4` | `#C9CBD2` | 5.43 |
-| Danger / failed | `#B42339` | `#FDECEE` | `#DE3048` (sampled notification dot) | 5.68 |
-
-#### Pastel tints (folders, tags, providers)
-
-| Name | Bg | Text | Ratio |
-| --- | --- | --- | --- |
-| Sage | `#DCE8E4` | `#46574F` | 6.1 |
-| Mint | `#E8F8E4` | `#3E6B34` | 5.65 |
-| Sand | `#ECE4DE` | `#6B5646` | 5.49 |
-| Lavender | `#E7ECFD` | `#4A5DCB` | 4.79 |
-| Blush | `#FBE8EC` | `#9C3A55` | 5.67 |
-
-Assign a tint by hashing the folder or provider name, so the same name always
-gets the same tint.
-
-### 3.2 Shape, elevation, spacing, type, motion
-
-```css
-/* src/styles/tokens.css — starting point, not final */
-:root {
-  /* radius: nest inner = outer − padding */
-  --radius-xs: 8px;    /* kbd hints, small thumbnails */
-  --radius-sm: 12px;   /* buttons, inputs, icon buttons, menu items */
-  --radius-md: 16px;   /* cards, list rows, thumbnails */
-  --radius-lg: 24px;   /* panels */
-  --radius-xl: 32px;   /* app shell */
-  --radius-pill: 999px;
-
-  /* elevation: brand-tinted, diffuse */
-  --shadow-xs: 0 1px 2px rgb(40 52 110 / 0.06);
-  --shadow-sm: 0 2px 8px -2px rgb(60 80 170 / 0.10);
-  --shadow-md: 0 8px 24px -8px rgb(60 80 170 / 0.18);
-  --shadow-lg: 0 24px 56px -16px rgb(60 80 170 / 0.28);
-  --highlight-inset: inset 0 1px 0 rgb(255 255 255 / 0.8);
-  --focus-ring: 0 0 0 2px #fff, 0 0 0 4px var(--brand-500);
-
-  /* spacing: 4px base */
-  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
-  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
-
-  /* type: Outfit (geometric, round, matches the mockups) */
-  --font-sans: "Outfit Variable", "Outfit", system-ui, sans-serif;
-  --text-xs: 0.75rem;   /* 12 — chips, meta */
-  --text-sm: 0.8125rem; /* 13 — table, secondary */
-  --text-base: 0.875rem;/* 14 — body, buttons */
-  --text-md: 1rem;      /* 16 — panel titles */
-  --text-lg: 1.25rem;   /* 20 — section titles */
-  --text-xl: 1.75rem;   /* 28 — page titles */
-  --text-2xl: 2.25rem;  /* 36 — greeting, document title */
-
-  /* motion */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-bubble: cubic-bezier(0.34, 1.56, 0.64, 1); /* slight overshoot */
-  --dur-fast: 120ms; --dur-base: 180ms; --dur-slow: 280ms;
-}
-```
-
-- **Font weights:** 400 body, 500 labels and panel titles, 600 headings.
-- **Numbers:** use `font-variant-numeric: tabular-nums` in tables, counters and
-  progress. Check that Outfit supports it; if not, use a system fallback for
-  numerals.
-- **Interaction recipes:**
-  - Button press: `scale(0.97)` over `--dur-fast`.
-  - Card hover: `translateY(-2px)` with `--shadow-md`.
-  - Popover and menu enter: `scale(0.96 → 1)` and fade, with `--ease-bubble`.
-  - Toast enter: slide up 12px and fade.
-- **Reduced motion:** remove transforms and keep opacity fades.
-
-### 3.3 The shell recipe
-
-- **Body:** `--surface-backdrop`, plus two large, fixed, blurred radial blobs:
-  `--brand-200` top-left and `--peach-400` at 12% opacity bottom-right.
-- **App shell:** white rail plus `--surface-canvas` main area, full-bleed at every
-  width. The glass frame and the backdrop around it were removed after round 3;
-  the backdrop only shows outside the shell, such as on the auth pages.
-- **Panels:** `--surface-panel`, radius `--radius-lg`. Cards inside panels are
-  white, radius `--radius-md`, `--shadow-xs` plus `--highlight-inset`.
-
----
+[Appearance](src/styles/AppearanceMenu.tsx) is available before and after
+sign-in. System follows changes to the device preference. Light and Dark
+override it. The accent defaults to teal, with blue, purple and orange options.
+The browser remembers both settings in local storage when available.
 
 ## 4. Information architecture
 
@@ -226,7 +68,7 @@ gets the same tint.
 
 | Route | Screen | Reference |
 | --- | --- | --- |
-| `/login`, `/register` | Auth (centered bubble card on the backdrop) | — |
+| `/login`, `/register` | Auth (centered form and appearance menu) | — |
 | `/` | Dashboard | 0, 1, 5 |
 | `/documents` | All documents, filterable by `?folder=&status=&q=` | 1, 2 |
 | `/documents/:fileId` | Document overview (Notion-style page) | 3, 4 |
@@ -245,56 +87,31 @@ gets the same tint.
 Filters, the view mode, the current page and zoom live in **search params**, so
 a URL always reproduces the same view.
 
-### 4.2 Shell layout (image 2)
+### 4.2 Shell layout
 
-```text
-┌──────┬────────────────┬───────────────────────────────────────────┐
-│ Rail │ Context panel  │ Top bar: [Search ⌘K]          [🔔] [avatar]│
-│ 72px │ 280px          ├───────────────────────────────────────────┤
-│ logo │ account menu   │                                           │
-│ ⟨⟩   │ Home       ··· │              Page content                 │
-│ ⌂    │ ▾ Folders  (3) │                                           │
-│ 📄   │   P Product (4)│                                           │
-│ ⏱    │   M Market (6) │                                           │
-│ ⊞    │   …docs        │                                           │
-│ ✦    │                │                                           │
-│ ⚙ 👤 │                │                                           │
-└──────┴────────────────┴───────────────────────────────────────────┘
-```
-
-- **Rail**, top to bottom: logo, collapse-panel toggle, Home, Documents,
-  Storage, Activity, Models, Tools, then a **✦ Translate** link with the soft
-  AI gradient icon that opens the translate page. At the bottom: Settings and the
-  avatar. The active item is a `--brand-500` rounded-square pill with a white
-  icon.
-- **Context panel:** on Home and Documents it holds the account's folders
-  with pastel letter avatars, counts and an "Unsorted" group. On Settings it
-  holds the settings sub-nav. It can be collapsed, and the choice is persisted.
-- **Top bar:** a pill search field with a `⌘K` / `Ctrl K` hint that filters
-  documents client-side, a notifications bell (a red dot for failed or finished
-  runs since the last visit), and the avatar menu.
+Primary navigation links to Home, Documents, Storage, Activity, Models, Tools,
+Translate and Settings. On wide screens users can collapse the section panel.
+Search filters documents and supports ⌘K or Ctrl K.
 
 ### 4.3 Responsive behavior
 
 | Width | Behavior |
 | --- | --- |
-| ≥1280 | Rail, context panel, main content. Dashboard is 2/3 main + 1/3 aside |
+| ≥1280 | Left navigation rail, section panel and workspace. Dashboard activity sits alongside the library |
 | 1024–1279 | Context panel becomes an overlay drawer. Dashboard aside wraps below |
 | 768–1023 | Single column. Workspace side panels become drawers. Thumbnails hidden by default |
-| <768 | Rail becomes a bottom tab bar (Home, Documents, ✦, Activity, Settings). Shell is full-bleed. Tables become card lists. Toasts are full-width at the bottom |
+| <768 | Primary navigation becomes a bottom tab bar (Home, Documents, ✦, Activity, Settings). Shell is full-bleed. Tables become card lists. Toasts are full-width at the bottom |
 
 ---
 
 ## 5. Screens
 
-### 5.1 Dashboard (images 1, 0, 5)
+### 5.1 Dashboard
 
-- **Header:** "Good morning, {username}!", chosen by local time. On the right:
-  a period select (This week / This month), a secondary "Upload" button and a
-  primary "New translation" button.
-- **Quick actions** (image 0, restyled light): a 2×2 grid of white bubble cards.
-  Each card has a tinted icon circle, a title and a one-line description.
-  They open Translate, Images to PDF, OCR and PDF Tools.
+- The header greets the user by local time and offers a period selector and a
+  New translation action.
+- Both modes group Translate, Images to PDF, OCR and PDF Tools in one compact
+  row with two columns on smaller screens. Theme changes only affect colors.
 - **Recent documents:** a horizontal row of cards. Each card shows a
   first-page thumbnail (rendered client-side with pdf.js, lazily, and cached),
   a status chip in the corner (like the "Product" tags), the name, and a relative
@@ -320,7 +137,7 @@ a URL always reproduces the same view.
 The user must be able to submit a file and move on. Upload and translation
 progress live in **bottom-right toasts** that persist across routes.
 
-1. **Entry points:** the ✦ rail button, "New translation", the Translate quick
+1. **Entry points:** the Translate navigation link, "New translation", the Translate quick
    action, dropping a PDF anywhere on the dashboard or documents page, and the
    row menu of an existing file (which skips the upload).
 2. **Page** (`/translate`, one card):
@@ -410,7 +227,7 @@ progress live in **bottom-right toasts** that persist across routes.
   big menu rows: "Translate entire document" and "Translate current page"
   (`pages: [n]`), and a "More options…" link that opens the translate page.
 - **Thumbnails:** white rounded thumbnails; the selected one gets a 2px
-  `--brand-500` ring and a page-number pill. Virtualize the list. When the run
+  palette focus ring and a page-number pill. Virtualize the list. When the run
   shown translated only some pages, those get a green ring and a check, and the
   others are dimmed.
 - **Runs of some pages:** the canvas shows only the translated pages, under a
@@ -435,7 +252,7 @@ progress live in **bottom-right toasts** that persist across routes.
   running runs and a round dark `--surface-inverse` stop button that cancels.
   The API can't pause, so there is no play/pause.
 - **Pages processed per day:** a bar chart in the style of image 10, with
-  rounded caps, the current day highlighted with a `--brand-400` gradient fill,
+  rounded caps, the current day highlighted with an accent fill,
   and the others as thin dark lines.
 - **Completed runs over time:** a smooth area line with a dark pill tooltip
   (the "30" bubble).
@@ -445,7 +262,7 @@ progress live in **bottom-right toasts** that persist across routes.
 
 ### 5.6 Models and settings
 
-- **Models** (`/models`, its own step in the rail):
+- **Models** (`/models`, a primary navigation link):
   - **Credential cards:** a provider letter avatar, name, base URL, and
     `•••• last4`, with Edit and Delete. Deleting is blocked by
     `credential_in_use`, which gets an explanation.
@@ -468,12 +285,12 @@ progress live in **bottom-right toasts** that persist across routes.
   - An extraction runs on the server and has its own URL, with live progress,
     cancel and failure like a run. Its text is shown by page, and can be copied
     or downloaded as `.txt`. It is kept until the document is deleted.
-- **Images to PDF** (image 9, restyled bubbly):
+- **Images to PDF** :
   - Left: an image list with thumbnails.
   - Center: a canvas with reorder and rotate.
   - Right: page size, orientation and margin. Margins are 5 % or 10 % of the
     page's width, as on the server.
-  - Two stacked CTAs: brand "Create PDF" and gradient "Create & translate".
+  - Two stacked CTAs: "Create PDF" and "Create & translate".
 - **PDF tools hub:** a card grid (Merge, Split, Compress, Rotate, Reorder,
   Extract pages). Each card opens a dialog that takes dropped files or stored
   documents.
@@ -483,7 +300,7 @@ progress live in **bottom-right toasts** that persist across routes.
 
 ### 5.8 Auth
 
-A centered white bubble card on the backdrop, with the logo above it.
+A centered form with the logo and appearance menu above it.
 
 - **Sign in:** username and password. `too_many_attempts` shows a countdown
   from `Retry-After`.
@@ -741,7 +558,7 @@ Zustand. Radix also has a slider.
 
 | Need | Proposal | Why |
 | --- | --- | --- |
-| Styling | **CSS Modules + `tokens.css`** (built into Vite) | No dependency; tokens as CSS variables |
+| Styling | Chakra UI v3 with Emotion | Semantic tokens, responsive styles and selectable palettes |
 | Routing | `@tanstack/react-router` | Typed params and validated search params (§4.1) |
 | Server state | `@tanstack/react-query` | Caching, invalidation, pagination with `next_cursor` |
 | API types | `openapi-typescript` (dev) + `openapi-fetch` | Types generated from the contract, so they never drift |
@@ -750,7 +567,7 @@ Zustand. Radix also has a slider.
 | Accessible primitives | `@radix-ui/react-*` (dialog, popover, dropdown-menu, select, tooltip, toggle-group) | Focus trapping and keyboard support; unstyled, so the look stays ours |
 | PDF rendering | `pdfjs-dist` | Thumbnails, viewer, split view |
 | Icons | `lucide-react` | Rounded outline icons that match the references |
-| Font | `@fontsource-variable/outfit` | Self-hosted, so no requests go to Google Fonts |
+| Font | Chakra system stack | Uses locally available fonts |
 | Rich text | *None for v1* | Blocks are plain text, so auto-growing textareas are enough. Revisit `@tiptap/react` only if the renderer gains inline formatting |
 
 ### 7.3 Infrastructure notes
@@ -780,7 +597,7 @@ Zustand. Radix also has a slider.
 ```text
 src/
 ├── app/                 # router, providers, shell layout, route tree
-├── styles/              # tokens.css, global.css (reset, fonts, body backdrop)
+├── styles/              # Chakra provider, appearance controls and style adapter
 ├── shared/
 │   ├── components/ui/   # Button, Chip, Card, Panel, Dialog, Toast, Gauge, …
 │   ├── components/layout/ # Rail, ContextPanel, TopBar, AppShell
@@ -826,8 +643,7 @@ New code ships with its tests in the same commit, mirrored under `tests/`.
       uses it: `react-hook-form`, `zod` and `zustand` in Phase 2, `pdfjs-dist`
       in Phase 3.
 - [x] Remove the Vite template.
-- [x] Add [src/styles/tokens.css](src/styles/tokens.css) and
-      [src/styles/global.css](src/styles/global.css).
+- [x] Configure Chakra defaults and semantic tokens in [src/styles](src/styles).
 - [x] Set `<title>`, the favicon and `lang` in `index.html`.
 - [x] Add the dev proxy and the `gen:api` script, and generate the API types.
       `openapi-typescript` needs TypeScript 5's JavaScript API, and the project
@@ -1063,9 +879,7 @@ Notes:
 - [x] Accessibility pass: contrast (§3.1), focus order, a skip link, live
       regions, reduced motion.
 - [x] Animation tuning, empty-state illustrations, error copy review.
-- [ ] Dark theme, if chosen in §9. **Not chosen:** §9.7 is still "light only",
-      so it is not built (2026-12-25). Tokens are semantic, so dark is a second token set
-      when wanted.
+- [x] Support system, light and dark modes with selectable accents.
 - [x] Bundle size: every route page is lazy now.
 
 Notes:
@@ -1276,8 +1090,7 @@ The glossary checks no longer apply.
    name is needed for the shell, auth and `<title>`. *Until decided:*
    "Translafolio" in `APP_NAME`
    ([src/shared/constants/app.ts](src/shared/constants/app.ts)), and a simple
-   periwinkle document mark (`public/favicon.svg`, `Logo`).
+   teal folded-page mark (`public/favicon.svg`, `Logo`).
 6. **UI language:** English only for now? All copy goes in constants either
    way, so i18n can be added later. *Until decided:* English.
-7. **Dark mode:** light only for v1, with dark in Phase 8? *Recommendation:*
-   yes. *Until decided:* light only.
+7. **Dark mode** is available through Appearance (§3).

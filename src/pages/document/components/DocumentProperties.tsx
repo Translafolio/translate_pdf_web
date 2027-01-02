@@ -4,7 +4,7 @@ import type { PdfFile, Run } from '../../../shared/models/api'
 import { formatBytes, formatCount, formatDateTime, formatRelativeTime } from '../../../shared/utils/format'
 import { languagePair } from '../../../shared/utils/runs/documentStatus'
 import { OVERVIEW_COPY } from '../constants/overviewCopy'
-import styles from '../DocumentOverviewPage.module.css'
+import styles from '../DocumentOverviewPage.styles'
 
 export type DocumentPropertiesProps = {
   file: PdfFile

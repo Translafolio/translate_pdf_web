@@ -8,11 +8,17 @@ import { ApiError } from '@/shared/utils/api/ApiError'
 import { MB, makeFile } from '@support/factories'
 import { apiOk, createQueryWrapper, spyApi } from '@support/queryWrapper'
 
-const seen = vi.hoisted(() => ({ table: undefined as unknown }))
+const seen = vi.hoisted(() => ({ table: undefined as unknown, mosaic: undefined as unknown }))
 vi.mock('@/pages/storage/components/StorageTable', () => ({
   default: (props: { files: Array<{ name: string }>; onDelete: (file: object) => void }) => {
     seen.table = props
     return <p>{`table of ${props.files.map((file) => file.name).join(', ')}`}</p>
+  },
+}))
+vi.mock('@/pages/storage/components/StorageMosaic', () => ({
+  default: (props: { files: Array<{ name: string }>; onDelete: (file: object) => void }) => {
+    seen.mosaic = props
+    return <p>{`mosaic of ${props.files.map((file) => file.name).join(', ')}`}</p>
   },
 }))
 
@@ -20,8 +26,19 @@ const alpha = makeFile({ id: 'a', name: 'Alpha.pdf', size_bytes: 1 * MB })
 const beta = makeFile({ id: 'b', name: 'beta.pdf', size_bytes: 3 * MB })
 const show = (props: Partial<StorageContentProps> = {}) => {
   const handlers = { onDelete: vi.fn(), onRetry: vi.fn(), onClearSearch: vi.fn() }
+  const rows = props.rows ?? [alpha, beta]
   const view = render(
-    <StorageContent isPending={false} error={null} rows={[alpha, beta]} totalCount={2} totalBytes={4 * MB} toDelete={null} {...handlers} {...props} />,
+    <StorageContent
+      isPending={false}
+      error={null}
+      rows={rows}
+      totalCount={2}
+      totalBytes={4 * MB}
+      toDelete={null}
+      {...handlers}
+      {...props}
+      matchingCount={props.matchingCount ?? rows.length}
+    />,
     { wrapper: createQueryWrapper().wrapper },
   )
   return { ...handlers, ...view }
@@ -29,6 +46,7 @@ const show = (props: Partial<StorageContentProps> = {}) => {
 
 beforeEach(() => {
   seen.table = undefined
+  seen.mosaic = undefined
 })
 
 describe('StorageContent', () => {
@@ -42,6 +60,22 @@ describe('StorageContent', () => {
     const { onDelete } = show()
     ;(seen.table as { onDelete: (file: object) => void }).onDelete(alpha)
     expect(onDelete).toHaveBeenCalledWith(alpha)
+  })
+
+  it('passes selection to the mosaic', () => {
+    const onToggleSelected = vi.fn()
+    show({ view: 'mosaic', selectedIds: new Set([alpha.id]), onToggleSelected })
+    expect(screen.getByText('mosaic of Alpha.pdf, beta.pdf')).toBeInTheDocument()
+    expect(seen.mosaic).toMatchObject({ selectedIds: new Set([alpha.id]) })
+  })
+
+  it('paginates the full sorted result into distinct pages', async () => {
+    const rows = Array.from({ length: 11 }, (_, index) => makeFile({ id: `f-${index}`, name: `file-${index}.pdf` }))
+    show({ rows, totalCount: rows.length, matchingCount: rows.length })
+    expect((seen.table as { files: unknown[] }).files).toHaveLength(10)
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect((seen.table as { files: Array<{ name: string }> }).files.map((file) => file.name)).toEqual(['file-10.pdf'])
+    expect(screen.getByRole('navigation', { name: STORAGE_COPY.caption })).toHaveTextContent('2 / 2')
   })
 
   it('shows placeholders while the documents load', () => {

@@ -1,5 +1,5 @@
 import Skeleton from '../../../shared/components/ui/Skeleton'
-import styles from '../DocumentOverviewPage.module.css'
+import styles from '../DocumentOverviewPage.styles'
 
 /** The overview's shape while the file loads. */
 const OverviewSkeleton = () => (
@@ -10,7 +10,7 @@ const OverviewSkeleton = () => (
       <Skeleton height={20} width="50%" />
       <Skeleton height={20} width="40%" />
     </div>
-    <Skeleton height={280} radius="var(--radius-lg)" />
+    <Skeleton height={280} radius="var(--chakra-radii-lg)" />
   </div>
 )
 

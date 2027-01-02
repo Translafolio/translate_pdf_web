@@ -1,6 +1,6 @@
 import { cx } from '../../utils/cx'
 import { tintForName, type Tint } from '../../utils/tint'
-import styles from './LetterAvatar.module.css'
+import styles from './LetterAvatar.styles'
 
 export type LetterAvatarProps = {
   /** The first letter is shown; the name also picks the tint. */

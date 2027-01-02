@@ -3,7 +3,7 @@ import type { Run } from '../../../shared/models/api'
 import { formatPageList } from '../../../shared/utils/formatPageList'
 import { optionLabels } from '../../../shared/utils/runs/optionLabels'
 import { RUN_COPY } from '../constants/runCopy'
-import styles from '../RunPage.module.css'
+import styles from '../RunPage.styles'
 
 export type RunConfigurationProps = { run: Run; pageCount: number | null }
 

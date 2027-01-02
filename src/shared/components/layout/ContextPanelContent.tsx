@@ -18,7 +18,7 @@ import {
 import type { ReactNode } from 'react'
 import { SHELL_LABELS } from '../../constants/shellLabels'
 import FolderGroup from '../folders/FolderGroup'
-import styles from './AppShell.module.css'
+import styles from './shellStyles'
 import { PanelLink } from './links'
 import type { ShellSection } from './navigation'
 

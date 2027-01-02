@@ -1,7 +1,7 @@
 import * as RadixSlider from '@radix-ui/react-slider'
 import { useId } from 'react'
 import { cx } from '../../utils/cx'
-import styles from './Field.module.css'
+import styles from './Field.styles'
 
 export type StepSliderOption<T extends string> = {
   value: T

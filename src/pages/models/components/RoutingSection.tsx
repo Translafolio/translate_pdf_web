@@ -7,7 +7,7 @@ import { useLlmSettings } from '../../../shared/hooks/useTranslateReferenceData'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { MODELS_COPY } from '../constants/modelsCopy'
 import type { useLlmCredentials } from '../../../shared/hooks/useLlmCredentials'
-import styles from '../ModelsPage.module.css'
+import styles from '../ModelsPage.styles'
 import ModelRoutingForm from './ModelRoutingForm'
 
 export type RoutingSectionProps = { credentials: ReturnType<typeof useLlmCredentials> }
@@ -15,7 +15,7 @@ export type RoutingSectionProps = { credentials: ReturnType<typeof useLlmCredent
 type RoutingBodyProps = RoutingSectionProps & { settings: ReturnType<typeof useLlmSettings> }
 
 const RoutingBody = ({ credentials, settings }: RoutingBodyProps) => {
-  if (settings.isPending || credentials.isPending) return <Skeleton height={320} radius="var(--radius-lg)" />
+  if (settings.isPending || credentials.isPending) return <Skeleton height={320} radius="var(--chakra-radii-lg)" />
   if (settings.isError) {
     return (
       <InlineAlert

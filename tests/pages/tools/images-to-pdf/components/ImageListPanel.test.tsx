@@ -7,7 +7,11 @@ import { IMAGES_COPY } from '@/pages/tools/images-to-pdf/constants/imagesCopy'
 import type { ImageList } from '@/pages/tools/images-to-pdf/hooks/useImageList'
 import type { ImageItem } from '@/pages/tools/images-to-pdf/models/imageItem'
 
-const item = (name: string, quarterTurns = 0): ImageItem => ({ id: name, file: new File(['x'], name, { type: 'image/png' }), quarterTurns })
+const item = (name: string, quarterTurns = 0): ImageItem => ({
+  id: name,
+  file: new File(['x'], name, { type: 'image/png' }),
+  quarterTurns,
+})
 const a = item('a.png')
 const b = item('b.png')
 
@@ -22,6 +26,23 @@ beforeEach(() => {
 })
 
 describe('ImageListPanel', () => {
+  it('paginates large imports and preserves global image positions', async () => {
+    const items = Array.from({ length: 25 }, (_, index) => item(`photo${index + 1}.png`))
+    show({ items, selected: items[0] })
+    expect(screen.getAllByRole('listitem')).toHaveLength(12)
+    expect(screen.getByRole('button', { name: 'Previous images' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Next images' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Page 13: photo13.png' }))
+    expect(list.select).toHaveBeenCalledWith('photo13.png')
+    await userEvent.click(screen.getByRole('button', { name: 'Move photo13.png up' }))
+    expect(list.move).toHaveBeenCalledWith('photo13.png', -1)
+    await userEvent.click(screen.getByRole('button', { name: 'Next images' }))
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Next images' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Previous images' }))
+    expect(screen.getByRole('button', { name: 'Page 13: photo13.png' })).toBeInTheDocument()
+  })
+
   it('lists the images in order, with a thumbnail each', () => {
     const { container } = show()
     expect(screen.getByRole('heading', { name: IMAGES_COPY.images })).toBeInTheDocument()

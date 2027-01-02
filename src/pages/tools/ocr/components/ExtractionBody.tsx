@@ -4,7 +4,7 @@ import { useFile } from '../../../../shared/hooks/useFiles'
 import type { TextExtraction } from '../../../../shared/models/api'
 import { errorMessage } from '../../../../shared/utils/api/errorMessage'
 import { EXTRACTION_COPY } from '../constants/ocrCopy'
-import styles from '../ExtractionPage.module.css'
+import styles from '../ExtractionPage.styles'
 import { useCancelExtraction } from '../hooks/useCancelExtraction'
 import { useExtraction } from '../hooks/useExtraction'
 import { isExtractionSettled } from '../utils/extractionEvents'
@@ -65,7 +65,7 @@ const ExtractionBody = ({ extractionId }: { extractionId: string }) => {
     <div className={styles.page}>
       {data ? <LoadedExtraction extraction={data} /> : null}
       {isPending
-        ? SKELETON_HEIGHTS.map((height) => <Skeleton key={height} height={height} radius="var(--radius-lg)" />)
+        ? SKELETON_HEIGHTS.map((height) => <Skeleton key={height} height={height} radius="var(--chakra-radii-lg)" />)
         : null}
       {!data && error ? <ExtractionProblem error={error} onRetry={() => void refetch()} /> : null}
     </div>

@@ -1,13 +1,15 @@
-import { useNavigate, useRouterState } from '@tanstack/react-router'
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { Menu as MenuIcon } from 'lucide-react'
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import type { DocumentsSearch } from '../../../app/searchParams'
+import { validateDocumentsSearch, type DocumentsSearch } from '../../../app/searchParams'
 import { SHELL_LABELS } from '../../constants/shellLabels'
 import { useHotkey } from '../../hooks/useHotkey'
+import AppearanceMenu from '../../../styles/AppearanceMenu'
+import Logo from '../brand/Logo'
 import IconButton from '../ui/IconButton'
 import SearchField from '../ui/SearchField'
 import AccountMenu from './AccountMenu'
-import styles from './AppShell.module.css'
+import styles from './shellStyles'
 import NotificationsButton from './NotificationsButton'
 
 export type TopBarProps = {
@@ -38,7 +40,11 @@ const TopBar = ({ onOpenMenu }: TopBarProps) => {
       setQuery(next)
       return
     }
-    navigate({ to: DOCUMENTS_PATH, search: (previous) => ({ ...previous, q: next || undefined }), replace: true })
+    navigate({
+      to: DOCUMENTS_PATH,
+      search: (previous) => ({ ...validateDocumentsSearch(previous), q: next || undefined }),
+      replace: true,
+    })
   }
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
@@ -46,13 +52,19 @@ const TopBar = ({ onOpenMenu }: TopBarProps) => {
     const q = value.trim() || undefined
     setQuery('')
     // Already on the page: keep its other filters.
-    if (documentsQuery !== null) navigate({ to: DOCUMENTS_PATH, search: (previous) => ({ ...previous, q }) })
+    if (documentsQuery !== null)
+      navigate({ to: DOCUMENTS_PATH, search: (previous) => ({ ...validateDocumentsSearch(previous), q }) })
     else navigate({ to: DOCUMENTS_PATH, search: { q } })
   }
 
   return (
     <header className={styles.topBar}>
       {onOpenMenu ? <IconButton label={SHELL_LABELS.openMenu} icon={<MenuIcon />} onClick={onOpenMenu} /> : null}
+      {onOpenMenu ? (
+        <Link to="/" className={styles.mobileLogo}>
+          <Logo size={30} />
+        </Link>
+      ) : null}
       <form role="search" className={styles.searchForm} onSubmit={handleSearch}>
         <SearchField
           ref={searchRef}
@@ -64,6 +76,7 @@ const TopBar = ({ onOpenMenu }: TopBarProps) => {
         />
       </form>
       <div className={styles.topBarActions}>
+        <AppearanceMenu />
         <NotificationsButton />
         <AccountMenu />
       </div>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import styles from './Feedback.module.css'
+import styles from './Feedback.styles'
 
 export type EmptyStateProps = {
   icon: ReactNode

@@ -2,7 +2,7 @@ import Panel from '../../../shared/components/ui/Panel'
 import type { Run } from '../../../shared/models/api'
 import { formatDateTime, formatDuration } from '../../../shared/utils/format'
 import { RUN_COPY } from '../constants/runCopy'
-import styles from '../RunPage.module.css'
+import styles from '../RunPage.styles'
 
 export type RunTimesProps = {
   run: Run

@@ -8,7 +8,7 @@ import { formatDateTime, formatDuration, formatRelativeTime } from '../../../../
 import { formatPageList } from '../../../../shared/utils/formatPageList'
 import { optionLabels } from '../../../../shared/utils/runs/optionLabels'
 import { EXTRACTION_COPY } from '../constants/ocrCopy'
-import styles from '../ExtractionPage.module.css'
+import styles from '../ExtractionPage.styles'
 
 export type ExtractionDetailsProps = {
   extraction: TextExtraction

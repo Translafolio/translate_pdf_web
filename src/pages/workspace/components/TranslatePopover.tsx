@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronDown, FileStack, FileText, Sparkles } from 'lucide-react'
+import { ChevronDown, FileStack, FileText, Languages } from 'lucide-react'
 import { useState } from 'react'
 import LanguagePairField from '../../../shared/components/translate/LanguagePairField'
 import Button from '../../../shared/components/ui/Button'
@@ -9,7 +9,7 @@ import type { PdfFile } from '../../../shared/models/api'
 import { translatePreferences } from '../../../shared/utils/storage/translatePreferences'
 import { toRunOptions, translateFormDefaults } from '../../../shared/utils/translateOptions'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
-import styles from '../WorkspacePage.module.css'
+import styles from '../WorkspacePage.styles'
 
 export type TranslatePopoverProps = { file: PdfFile; page: number }
 
@@ -38,7 +38,7 @@ const TranslatePopover = ({ file, page }: TranslatePopoverProps) => {
       label={WORKSPACE_COPY.translatePopover}
       align="end"
       trigger={
-        <Button variant="primary" size="sm" leadingIcon={<Sparkles />}>
+        <Button variant="primary" size="sm" leadingIcon={<Languages />}>
           {WORKSPACE_COPY.translate}
           <ChevronDown aria-hidden="true" size={16} />
         </Button>

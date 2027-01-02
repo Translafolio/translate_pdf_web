@@ -1,3 +1,4 @@
+import PagedList from '../../../shared/components/ui/PagedList'
 import { Link } from '@tanstack/react-router'
 import { Clock3 } from 'lucide-react'
 import type { DashboardPeriod } from '../../../app/searchParams'
@@ -11,7 +12,7 @@ import { useNow } from '../../../shared/hooks/useNow'
 import { useRecentRuns } from '../../../shared/hooks/useRuns'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { DASHBOARD_COPY } from '../constants/dashboardCopy'
-import styles from '../DashboardPage.module.css'
+import styles from '../DashboardPage.styles'
 import { runsInPeriod } from '../utils/activity'
 
 const MAX_ITEMS = 6
@@ -28,7 +29,7 @@ const FeedBody = ({ period }: FeedBodyProps) => {
     return (
       <div className={styles.skeletonStack} aria-busy="true">
         {Array.from({ length: SKELETON_ITEMS }, (_, item) => (
-          <Skeleton key={item} height={SKELETON_HEIGHT} radius="var(--radius-md)" />
+          <Skeleton key={item} height={SKELETON_HEIGHT} radius="8px" />
         ))}
       </div>
     )
@@ -45,11 +46,21 @@ const FeedBody = ({ period }: FeedBodyProps) => {
       </InlineAlert>
     )
   }
-  const runs = runsInPeriod(recent.runs, period, now).slice(0, MAX_ITEMS)
+  const runs = runsInPeriod(recent.runs, period, now)
   if (runs.length === 0) {
-    return <EmptyState icon={<Clock3 />} title={DASHBOARD_COPY.noActivityTitle} description={DASHBOARD_COPY.noActivityText} />
+    return (
+      <EmptyState
+        icon={<Clock3 />}
+        title={DASHBOARD_COPY.noActivityTitle}
+        description={DASHBOARD_COPY.noActivityText}
+      />
+    )
   }
-  return <ActivityList runs={runs} />
+  return (
+    <PagedList items={runs} size={MAX_ITEMS} label="Recent activity" key={period}>
+      {(visible) => <ActivityList runs={visible} />}
+    </PagedList>
+  )
 }
 
 /** Recent run transitions in the chosen period, from `GET /runs` (PLAN.md §5.1). */

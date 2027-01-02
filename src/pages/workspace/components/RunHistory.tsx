@@ -6,7 +6,7 @@ import type { Run } from '../../../shared/models/api'
 import { formatDateTime, formatRelativeTime } from '../../../shared/utils/format'
 import { hasResult, languagePair } from '../../../shared/utils/runs/documentStatus'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
-import styles from '../WorkspacePage.module.css'
+import styles from '../WorkspacePage.styles'
 
 export type RunHistoryProps = {
   runs: Run[]

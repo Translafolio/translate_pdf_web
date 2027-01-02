@@ -12,7 +12,7 @@ const SKELETON_HEIGHT = 480
 const StoredTranslate = ({ fileId }: { fileId: string }) => {
   const file = useFile(fileId)
   if (file.data) return <TranslateCard stored={file.data} />
-  if (file.isPending) return <Skeleton height={SKELETON_HEIGHT} radius="var(--radius-md)" />
+  if (file.isPending) return <Skeleton height={SKELETON_HEIGHT} radius="var(--chakra-radii-md)" />
   return (
     <>
       <InlineAlert

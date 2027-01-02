@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import { Controller, type Control } from 'react-hook-form'
-import translateStyles from '../../../../shared/components/translate/translate.module.css'
+import translateStyles from '../../../../shared/components/translate/translate.styles'
 import Switch from '../../../../shared/components/ui/Switch'
 import { TRANSLATE_LABELS } from '../../../../shared/constants/translateLabels'
 import { OCR_COPY } from '../constants/ocrCopy'

@@ -1,3 +1,4 @@
+import PagedList from '../../../shared/components/ui/PagedList'
 import { Download, Eye, History, ListTree, X } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import DocumentStatusChip from '../../../shared/components/documents/DocumentStatusChip'
@@ -19,7 +20,7 @@ import { formatDateTime, formatDuration, formatRelativeTime } from '../../../sha
 import { hasResult, languagePair } from '../../../shared/utils/runs/documentStatus'
 import { isRunSettled } from '../../../shared/utils/runs/runEvents'
 import { OVERVIEW_COPY } from '../constants/overviewCopy'
-import styles from '../DocumentOverviewPage.module.css'
+import styles from '../DocumentOverviewPage.styles'
 
 const SKELETON_ROWS = 2
 const SKELETON_HEIGHT = 56
@@ -57,7 +58,11 @@ const RunRow = ({ file, run, now, onDownload, onCanceled }: RunRowProps) => {
         {cancelError ? (
           <>
             <span className={styles.errorText}>{cancelError}</span>
-            <AdvancedDetails details={cancelDetails} failedAction={RUN_LABELS.cancelTranslation} message={cancelError} />
+            <AdvancedDetails
+              details={cancelDetails}
+              failedAction={RUN_LABELS.cancelTranslation}
+              message={cancelError}
+            />
           </>
         ) : null}
       </div>
@@ -106,14 +111,23 @@ const RunsList = ({ file, runs, isPending, error, onRetry, onCanceled }: RunsLis
     return (
       <div className={styles.blockSkeletons} aria-busy="true">
         {Array.from({ length: SKELETON_ROWS }, (_, row) => (
-          <Skeleton key={row} height={SKELETON_HEIGHT} radius="var(--radius-md)" />
+          <Skeleton key={row} height={SKELETON_HEIGHT} radius="var(--chakra-radii-md)" />
         ))}
       </div>
     )
   }
   if (error) {
     return (
-      <InlineAlert error={error} tone="danger" title={OVERVIEW_COPY.runsFailed} action={<Button size="sm" onClick={onRetry}>{OVERVIEW_COPY.retry}</Button>}>
+      <InlineAlert
+        error={error}
+        tone="danger"
+        title={OVERVIEW_COPY.runsFailed}
+        action={
+          <Button size="sm" onClick={onRetry}>
+            {OVERVIEW_COPY.retry}
+          </Button>
+        }
+      >
         {errorMessage(error)}
       </InlineAlert>
     )
@@ -129,18 +143,22 @@ const RunsList = ({ file, runs, isPending, error, onRetry, onCanceled }: RunsLis
           {downloads.error}
         </InlineAlert>
       ) : null}
-      <ul className={styles.runs}>
-        {loaded.map((run) => (
-          <RunRow
-            key={run.id}
-            file={file}
-            run={run}
-            now={now}
-            onDownload={(target) => void downloads.translation(file, target)}
-            onCanceled={onCanceled}
-          />
-        ))}
-      </ul>
+      <PagedList items={loaded} label="File versions">
+        {(visible) => (
+          <ul className={styles.runs}>
+            {visible.map((run) => (
+              <RunRow
+                key={run.id}
+                file={file}
+                run={run}
+                now={now}
+                onDownload={(target) => void downloads.translation(file, target)}
+                onCanceled={onCanceled}
+              />
+            ))}
+          </ul>
+        )}
+      </PagedList>
     </>
   )
 }

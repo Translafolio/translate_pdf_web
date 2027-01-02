@@ -7,7 +7,7 @@ import { useNow } from '../../hooks/useNow'
 import type { Run } from '../../models/api'
 import { formatDateTime, formatRelativeTime } from '../../utils/format'
 import { runActivity, type ActivityTone } from '../../utils/runs/runActivity'
-import styles from './activity.module.css'
+import styles from './activity.styles'
 
 export type ActivityListProps = {
   runs: Run[]

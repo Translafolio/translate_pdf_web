@@ -180,6 +180,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/password-resets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request a password reset email
+         * @description Always returns the same answer, including when the email has no account or a
+         *     request is rate limited. At most one message per email every 15 minutes and ten
+         *     requests per client address per hour are processed. A link expires after one hour.
+         */
+        post: operations["requestPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/password-resets/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set a new password with a reset token
+         * @description The token is single use. Success ends every session and invalidates every reset
+         *     token for the account. Invalid and expired tokens receive the same answer.
+         */
+        post: operations["confirmPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/llm-credentials": {
         parameters: {
             query?: never;
@@ -801,11 +844,15 @@ export interface paths {
          * List the text blocks of a page, in reading order
          * @description Answers 409 until the run completes (`result_not_ready`), 404 if what the run read
          *     is gone (`result_unavailable`), and 404 for a page that the run did not translate.
-         *     A page without text has no blocks. Also works while pages are rendered again.
+         *     Added text boxes follow the machine blocks. Also works while pages are rendered again.
          */
         get: operations["listPageBlocks"];
         put?: never;
-        post?: never;
+        /**
+         * Add a text box to a translated page
+         * @description The PDF changes once the page is rendered again.
+         */
+        post: operations["createPageBlock"];
         delete?: never;
         options?: never;
         head?: never;
@@ -826,22 +873,52 @@ export interface paths {
         };
         get?: never;
         /**
-         * Replace the translation of a block
-         * @description Saving the same text again changes nothing. Saving the machine translation
-         *     removes the edit. The PDF changes once its page is rendered again.
+         * Change the text, position, size or appearance of a block
+         * @description Omitted appearance and geometry fields keep their current values. A null value
+         *     resets an override to the default. Added boxes keep their current geometry if
+         *     their box is omitted or null. Saving the machine translation removes the edit
+         *     when there are no other overrides. The PDF changes once the page is rendered again.
          *
          *     Answers like `listPageBlocks`, and 404 for a block that is not on this page.
          */
         put: operations["saveBlockEdit"];
         post?: never;
         /**
-         * Go back to the machine translation of a block
-         * @description Does nothing for a block without an edit. The PDF changes once its page is
-         *     rendered again.
+         * Reset a machine block or remove an added box
+         * @description Resets the text, position, size and appearance of a machine block. Does nothing
+         *     for a machine block without an edit. The PDF changes once its page is rendered again.
          *
          *     Answers like `listPageBlocks`, and 404 for a block that is not on this page.
          */
         delete: operations["deleteBlockEdit"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runs/{run_id}/pages/{page}/blocks/{block_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: components["parameters"]["RunId"];
+                /** @description The page's number in the uploaded PDF. */
+                page: components["parameters"]["Page"];
+                block_id: components["parameters"]["BlockId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List the previous translations of a block
+         * @description Lists the text that was replaced by successful edits and reverts, newest first.
+         *     The current text is not included.
+         *
+         *     Answers like `listPageBlocks`, and 404 for a block that is not on this page.
+         */
+        get: operations["listBlockEditHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1060,7 +1137,7 @@ export interface components {
             errors: components["schemas"]["FieldError"][];
         };
         /** @enum {string} */
-        ProblemCode: "unauthenticated" | "invalid_login" | "too_many_attempts" | "signup_disabled" | "username_taken" | "email_taken" | "not_found" | "invalid_request" | "credential_name_taken" | "credential_in_use" | "api_key_required" | "endpoint_not_allowed" | "unknown_credential" | "llm_settings_required" | "file_too_large" | "request_too_large" | "storage_full" | "unsupported_media_type" | "invalid_pdf" | "invalid_image" | "folder_name_taken" | "too_many_folders" | "unknown_language" | "page_out_of_range" | "run_active" | "run_finished" | "too_many_active_runs" | "too_many_streams" | "result_not_ready" | "result_unavailable" | "unavailable" | "internal_error";
+        ProblemCode: "unauthenticated" | "invalid_login" | "invalid_reset_link" | "too_many_attempts" | "signup_disabled" | "username_taken" | "email_taken" | "not_found" | "invalid_request" | "credential_name_taken" | "credential_in_use" | "api_key_required" | "endpoint_not_allowed" | "unknown_credential" | "llm_settings_required" | "file_too_large" | "request_too_large" | "storage_full" | "unsupported_media_type" | "invalid_pdf" | "invalid_image" | "folder_name_taken" | "too_many_folders" | "unknown_language" | "page_out_of_range" | "run_active" | "run_finished" | "too_many_active_runs" | "too_many_streams" | "result_not_ready" | "result_unavailable" | "unavailable" | "internal_error";
         FieldError: {
             /** @example default.model */
             field: string;
@@ -1094,6 +1171,14 @@ export interface components {
              * Format: password
              * @description Not only spaces.
              */
+            new_password: string;
+        };
+        PasswordResetRequest: {
+            email: string;
+        };
+        PasswordResetConfirmation: {
+            token: string;
+            /** Format: password */
             new_password: string;
         };
         AccountDeletion: {
@@ -1612,6 +1697,13 @@ export interface components {
             width: number;
             height: number;
         };
+        /** @description In PDF points (1/72 inch), from the top left corner of the page. */
+        EditedBoundingBox: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        };
         TextBlock: {
             /** Format: uuid */
             id: string;
@@ -1623,9 +1715,27 @@ export interface components {
             source_text: string;
             /** @description Your edit, or else the machine translation. */
             translated_text: string;
-            /** @description Whether `translated_text` is your edit. */
+            /** @description Whether the block has any edits or was added. */
             edited: boolean;
             bbox: components["schemas"]["BoundingBox"];
+            /** @description Whether this box was added by the user. */
+            added?: boolean | null;
+            /** @description The machine block's original position and size, when changed. */
+            original_bbox?: components["schemas"]["BoundingBox"] | null;
+            /** @description The machine translation, when the text changed. */
+            original_translated_text?: string | null;
+            /** @description Whether to draw the background. Null uses the default. */
+            background_enabled?: boolean | null;
+            /** @description The background color in */
+            background_color?: string | null;
+            /** @description Background opacity from transparent to opaque. Null uses the default. */
+            background_opacity?: number | null;
+            /** @description Text opacity from transparent to opaque. Null uses the default. */
+            text_opacity?: number | null;
+            /** @description Starting size for fitting the translated text, in PDF points. Null uses the default. */
+            font_size?: number | null;
+            /** @description Hides the translated box and preserves any original passage when true. Null uses the default. */
+            show_original?: boolean | null;
         };
         BlockEdit: {
             /**
@@ -1633,6 +1743,44 @@ export interface components {
              *     text of a run with the `document` type.
              */
             translated_text: string;
+            bbox?: components["schemas"]["EditedBoundingBox"] | null;
+            /** @description Whether to draw the background. Null uses the default. */
+            background_enabled?: boolean | null;
+            /** @description The background color in */
+            background_color?: string | null;
+            /** @description Background opacity from transparent to opaque. Null uses the default. */
+            background_opacity?: number | null;
+            /** @description Text opacity from transparent to opaque. Null uses the default. */
+            text_opacity?: number | null;
+            /** @description Starting size for fitting the translated text, in PDF points. Null uses the default. */
+            font_size?: number | null;
+            /** @description Hides the translated box and preserves any original passage when true. Null uses the default. */
+            show_original?: boolean | null;
+        };
+        NewBlock: {
+            /**
+             * @description Not only spaces. Line breaks are kept. `<b>`, `<i>`, `<sub>` and `<sup>` style the
+             *     text of a run with the `document` type.
+             */
+            translated_text: string;
+            bbox: components["schemas"]["EditedBoundingBox"];
+            /** @description Whether to draw the background. Null uses the default. */
+            background_enabled?: boolean | null;
+            /** @description The background color in */
+            background_color?: string | null;
+            /** @description Background opacity from transparent to opaque. Null uses the default. */
+            background_opacity?: number | null;
+            /** @description Text opacity from transparent to opaque. Null uses the default. */
+            text_opacity?: number | null;
+            /** @description Starting size for fitting the translated text, in PDF points. Null uses the default. */
+            font_size?: number | null;
+            /** @description Hides the translated box and preserves any original passage when true. Null uses the default. */
+            show_original?: boolean | null;
+        };
+        BlockEditHistory: {
+            translated_text: string;
+            /** Format: date-time */
+            replaced_at: string;
         };
         RenderRequest: {
             /**
@@ -1986,6 +2134,56 @@ export interface operations {
                 content?: never;
             };
             401: components["responses"]["Unauthorized"];
+        };
+    };
+    requestPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetRequest"];
+            };
+        };
+        responses: {
+            /** @description If this email has an account */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidRequest"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    confirmPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetConfirmation"];
+            };
+        };
+        responses: {
+            /** @description Password changed; sign in again. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidRequest"];
+            503: components["responses"]["Unavailable"];
         };
     };
     listLlmCredentials: {
@@ -2938,6 +3136,39 @@ export interface operations {
             409: components["responses"]["Conflict"];
         };
     };
+    createPageBlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: components["parameters"]["RunId"];
+                /** @description The page's number in the uploaded PDF. */
+                page: components["parameters"]["Page"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewBlock"];
+            };
+        };
+        responses: {
+            /** @description The newly added text box. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextBlock"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            422: components["responses"]["InvalidRequest"];
+        };
+    };
     saveBlockEdit: {
         parameters: {
             query?: never;
@@ -2956,7 +3187,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The block, with its new text. */
+            /** @description The block with its changes. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2986,13 +3217,41 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The block, with the machine translation. */
+            /** @description The restored machine block or the removed text box. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["TextBlock"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listBlockEditHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: components["parameters"]["RunId"];
+                /** @description The page's number in the uploaded PDF. */
+                page: components["parameters"]["Page"];
+                block_id: components["parameters"]["BlockId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The previous texts, newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockEditHistory"][];
                 };
             };
             401: components["responses"]["Unauthorized"];

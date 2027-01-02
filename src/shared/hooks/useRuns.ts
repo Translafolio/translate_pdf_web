@@ -28,8 +28,7 @@ export const useRecentRunsQuery = () =>
       const page = await unwrap(apiClient.GET('/runs', { params: { query: { limit: RECENT_LIMIT } }, signal }))
       return { runs: page.items, complete: !page.next_cursor }
     },
-    refetchInterval: (query) =>
-      query.state.data?.runs.some((run) => !isRunSettled(run)) ? ACTIVE_REFRESH_MS : false,
+    refetchInterval: (query) => (query.state.data?.runs.some((run) => !isRunSettled(run)) ? ACTIVE_REFRESH_MS : false),
   })
 
 export type RecentRuns = {
@@ -108,10 +107,16 @@ export const useFileRuns = (fileId: string) =>
   useQuery({
     queryKey: queryKeys.fileRuns(fileId),
     queryFn: async ({ signal }) => {
-      const page = await unwrap(
-        apiClient.GET('/runs', { params: { query: { file_id: fileId, limit: FILE_RUNS_LIMIT } }, signal }),
-      )
-      return page.items
+      const runs: Run[] = []
+      let cursor: string | undefined
+      do {
+        const page = await unwrap(
+          apiClient.GET('/runs', { params: { query: { file_id: fileId, limit: FILE_RUNS_LIMIT, cursor } }, signal }),
+        )
+        runs.push(...page.items)
+        cursor = page.next_cursor ?? undefined
+      } while (cursor)
+      return runs
     },
     refetchInterval: (query) => (query.state.data?.some((run) => !isRunSettled(run)) ? ACTIVE_REFRESH_MS : false),
   })
