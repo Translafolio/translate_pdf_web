@@ -15,7 +15,7 @@ import PageSettings from './components/PageSettings'
 import { IMAGES_COPY } from './constants/imagesCopy'
 import { useImageList } from './hooks/useImageList'
 import type { PageSetup } from './models/imageItem'
-import styles from './ImagesToPdfPage.module.css'
+import styles from './ImagesToPdfPage.styles'
 
 const INITIAL_SETUP: PageSetup = { size: 'a4', orientation: 'portrait', margin: 'small', name: '' }
 

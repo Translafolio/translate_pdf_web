@@ -4,7 +4,7 @@ import { useLlmCredentials } from '../../../shared/hooks/useLlmCredentials'
 import type { LlmStepSettings, Run } from '../../../shared/models/api'
 import { formatCount, formatTokens } from '../../../shared/utils/format'
 import { MODEL_JOBS, RUN_COPY } from '../constants/runCopy'
-import styles from '../RunPage.module.css'
+import styles from '../RunPage.styles'
 import { runModels, type RunModel } from '../utils/runModels'
 import RunTokens from './RunTokens'
 

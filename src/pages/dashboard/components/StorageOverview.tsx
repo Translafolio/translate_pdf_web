@@ -8,16 +8,16 @@ import { useStorageUsage } from '../../../shared/hooks/useFiles'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { formatBytes, formatCount } from '../../../shared/utils/format'
 import { DASHBOARD_COPY } from '../constants/dashboardCopy'
-import styles from '../DashboardPage.module.css'
+import styles from '../DashboardPage.styles'
 import { storageGroups, storageWarnings } from '../utils/storage'
 
 const SKELETON_HEIGHT = 220
 
 const COLORS = {
-  translated: 'var(--brand-500)',
-  inProgress: 'var(--peach-400)',
-  original: 'var(--brand-200)',
-  extracted: 'var(--brand-800)',
+  translated: 'var(--chakra-colors-color-palette-solid)',
+  inProgress: 'var(--chakra-colors-orange-solid)',
+  original: 'var(--chakra-colors-color-palette-muted)',
+  extracted: 'var(--chakra-colors-color-palette-fg)',
 } as const
 
 const LABELS = {
@@ -35,7 +35,7 @@ const StorageOverview = () => {
     return (
       <Panel title={DASHBOARD_COPY.storage}>
         <div aria-busy="true">
-          <Skeleton height={SKELETON_HEIGHT} radius="var(--radius-md)" />
+          <Skeleton height={SKELETON_HEIGHT} radius="8px" />
         </div>
       </Panel>
     )

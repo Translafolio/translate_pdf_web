@@ -4,7 +4,7 @@ import IconButton from '../../../shared/components/ui/IconButton'
 import Select from '../../../shared/components/ui/Select'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
 import type { WorkspaceState } from '../hooks/useWorkspaceState'
-import styles from '../WorkspacePage.module.css'
+import styles from '../WorkspacePage.styles'
 
 const ZOOM_OPTIONS = ZOOM_LEVELS.map((level) => ({ value: String(level), label: WORKSPACE_COPY.zoom(level) }))
 

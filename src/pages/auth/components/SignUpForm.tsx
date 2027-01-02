@@ -13,7 +13,7 @@ import { PROBLEM_MESSAGES } from '../../../shared/constants/problemMessages'
 import { useAfterSignIn } from '../hooks/useAfterSignIn'
 import { useSignUp } from '../hooks/useSignUp'
 import { SignUpFormSchema, type SignUpFormValues } from '../models/authForms'
-import styles from '../AuthLayout.module.css'
+import styles from '../AuthLayout.styles'
 
 const TITLE = 'Create your account'
 const SUBTITLE = 'Translate PDFs while keeping their layout.'

@@ -1,5 +1,5 @@
 import { useId, useState, type CSSProperties, type PointerEvent } from 'react'
-import styles from './Chart.module.css'
+import styles from './Chart.styles'
 import ChartDataTable, { type ChartDatum } from './ChartDataTable'
 
 export type AreaDatum = ChartDatum & { value: number }
@@ -96,8 +96,8 @@ const AreaChart = ({
           <svg className={styles.plotSvg} viewBox="0 0 100 100" preserveAspectRatio="none">
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--brand-400)" stopOpacity="0.55" />
-                <stop offset="100%" stopColor="var(--brand-400)" stopOpacity="0" />
+                <stop offset="0%" stopColor="var(--chakra-colors-color-palette-border)" stopOpacity="0.55" />
+                <stop offset="100%" stopColor="var(--chakra-colors-color-palette-border)" stopOpacity="0" />
               </linearGradient>
             </defs>
             <path d={area} fill={`url(#${gradientId})`} />

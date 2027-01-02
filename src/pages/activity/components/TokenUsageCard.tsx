@@ -3,7 +3,7 @@ import { sumTokenUsage } from '../../../shared/utils/runs/tokenUsage'
 import { ACTIVITY_COPY } from '../constants/activityCopy'
 import { HISTORY_DAYS } from '../hooks/useRunHistory'
 import { useTokenUsage } from '../hooks/useTokenUsage'
-import styles from '../ActivityPage.module.css'
+import styles from '../ActivityPage.styles'
 import TokenUsageContent from './TokenUsageContent'
 
 /** Tokens per step and model over the last 30 days (PLAN.md §5.5). */

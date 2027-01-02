@@ -9,8 +9,10 @@ import { translatedPdfPath } from '../../../shared/utils/runs/resultPages'
  * document stays until the new one is ready.
  */
 export const useTranslatedPdf = (run: Run | null, enabled: boolean, attempt: number) => {
+  const runId = run?.id ?? null
   const finished = run?.finished_at ?? null
-  const [version, setVersion] = useState(finished)
-  if (finished && finished !== version) setVersion(finished)
-  return usePdfDocument(run && enabled ? translatedPdfPath(run.id) : null, `${version ?? ''}:${attempt}`)
+  const [known, setKnown] = useState({ runId, finished })
+  const version = finished ?? (known.runId === runId ? known.finished : null)
+  if (runId !== known.runId || version !== known.finished) setKnown({ runId, finished: version })
+  return usePdfDocument(runId && enabled ? translatedPdfPath(runId) : null, `${version ?? ''}:${attempt}`)
 }

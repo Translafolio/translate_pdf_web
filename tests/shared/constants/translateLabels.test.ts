@@ -18,7 +18,7 @@ describe('TRANSLATE_ERRORS', () => {
     expect(TRANSLATE_ERRORS.pageTooHigh(5)).toBe('The last page is 5.')
   })
 
-  it('names the page a range has to reach', () => {
-    expect(TRANSLATE_ERRORS.pageToBeforeFrom(4)).toBe('End at page 4 or after it.')
+  it('explains how to combine ranges and pages', () => {
+    expect(TRANSLATE_ERRORS.pageListFormat).toContain('1-10, 14, 20')
   })
 })

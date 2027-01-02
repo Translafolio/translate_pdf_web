@@ -12,4 +12,18 @@ describe('useMoveToFolder', () => {
     useMoveToFolder.getState().close()
     expect(useMoveToFolder.getState().file).toBeNull()
   })
+
+  it('opens a one-file batch with that file as its description source', () => {
+    const file = makeFile({ id: 'one' })
+    useMoveToFolder.getState().showMany([file])
+    expect(useMoveToFolder.getState()).toMatchObject({ file, files: [file] })
+  })
+
+  it('opens a multi-file batch without choosing one file as the description source', () => {
+    const files = [makeFile({ id: 'one' }), makeFile({ id: 'two' })]
+    useMoveToFolder.getState().showMany(files)
+    expect(useMoveToFolder.getState()).toMatchObject({ file: null, files })
+    useMoveToFolder.getState().close()
+    expect(useMoveToFolder.getState()).toMatchObject({ file: null, files: [] })
+  })
 })

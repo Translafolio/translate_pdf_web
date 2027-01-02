@@ -8,7 +8,7 @@ import type { Run } from '../../../shared/models/api'
 import { formatDateTime, formatDuration, formatRelativeTime } from '../../../shared/utils/format'
 import { ACTIVITY_COPY } from '../constants/activityCopy'
 import { runPages } from '../utils/activityStats'
-import styles from '../ActivityPage.module.css'
+import styles from '../ActivityPage.styles'
 import TrackingCell from './TrackingCell'
 
 export type TasksTableProps = { runs: Run[]; now: number; onCanceled: () => void }

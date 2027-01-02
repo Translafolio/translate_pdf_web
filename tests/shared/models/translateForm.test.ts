@@ -80,6 +80,8 @@ describe('translateFormSchema', () => {
   })
 
   it('checks the pages it is given', () => {
-    expect(issues(validValues({ pagesMode: 'range', pageFrom: '4', pageTo: '2' }))).toEqual({ pageTo: 'End at page 4 or after it.' })
+    expect(issues(validValues({ pageList: '4-2' }))).toEqual({
+      pageList: 'Use page numbers and ascending ranges, such as 1-10, 14, 20.',
+    })
   })
 })

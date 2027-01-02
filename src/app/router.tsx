@@ -7,7 +7,6 @@ import {
   type RouterHistory,
 } from '@tanstack/react-router'
 import type { ComponentType } from 'react'
-import AppShell from '../shared/components/layout/AppShell'
 import { useSession } from '../shared/stores/useSession'
 import { safeRedirect } from '../shared/utils/safeRedirect'
 import AuthLayout from '../pages/auth/AuthLayout'
@@ -55,11 +54,23 @@ const signUpRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/auth/SignUpPage')),
 })
 
+const forgotPasswordRoute = createRoute({
+  getParentRoute: () => authRoute,
+  path: '/forgot-password',
+  component: lazyRouteComponent(() => import('../pages/auth/ForgotPasswordPage')),
+})
+
+const resetPasswordRoute = createRoute({
+  getParentRoute: () => authRoute,
+  path: '/reset-password',
+  component: lazyRouteComponent(() => import('../pages/auth/ResetPasswordPage')),
+})
+
 /** Signed-in pages inside the app shell. Others are sent to sign in first. */
 const appRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'app',
-  component: AppShell,
+  component: lazyRouteComponent(() => import('../shared/components/layout/AppShell')),
   beforeLoad: ({ location }) => {
     if (isSignedIn()) return
     throw redirect({ to: '/login', search: { redirect: location.href }, replace: true })
@@ -141,7 +152,7 @@ const oldModelsRoute = createRoute({
 const accountRoute = appChild('/settings/account', () => import('../pages/settings/account/AccountSettingsPage'))
 
 const routeTree = rootRoute.addChildren([
-  authRoute.addChildren([signInRoute, signUpRoute]),
+  authRoute.addChildren([signInRoute, signUpRoute, forgotPasswordRoute, resetPasswordRoute]),
   appRoute.addChildren([
     dashboardRoute,
     documentsRoute,

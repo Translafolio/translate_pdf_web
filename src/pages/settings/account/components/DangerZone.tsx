@@ -2,7 +2,7 @@ import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import Button from '../../../../shared/components/ui/Button'
 import { ACCOUNT_COPY } from '../constants/accountCopy'
-import styles from '../AccountSettingsPage.module.css'
+import styles from '../AccountSettingsPage.styles'
 import DeleteAccountDialog from './DeleteAccountDialog'
 
 /** Deleting the account, behind a password confirmation. */

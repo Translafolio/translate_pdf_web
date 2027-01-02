@@ -9,7 +9,7 @@ afterEach(() => {
 
 describe('usePdfDrop', () => {
   const drag = (types: string[], files: File[] = []) => ({ dataTransfer: { types, files } })
-  const Probe = ({ onFile }: { onFile: (file: File) => void }) => {
+  const Probe = ({ onFile }: { onFile: (file: File | File[]) => void }) => {
     const { isDragging, handlers } = usePdfDrop(onFile)
     return <div data-testid="zone" data-dragging={isDragging} {...handlers} />
   }
@@ -30,6 +30,8 @@ describe('usePdfDrop', () => {
     fireEvent.dragEnter(zone(), drag(['Files']))
     fireEvent.drop(zone(), drag(['Files'], [file]))
     expect(onFile).toHaveBeenCalledWith(file)
+    fireEvent.drop(zone(), drag(['Files'], [file, file]))
+    expect(onFile).toHaveBeenLastCalledWith([file, file])
     expect(zone().dataset.dragging).toBe('false')
   })
 

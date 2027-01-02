@@ -6,7 +6,7 @@ import Button from '../ui/Button'
 import IconButton from '../ui/IconButton'
 import InlineAlert from '../ui/InlineAlert'
 import Select from '../ui/Select'
-import styles from './translate.module.css'
+import styles from './translate.styles'
 
 export type LanguagePairFieldProps = {
   source: string

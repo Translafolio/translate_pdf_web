@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeFile } from '@support/factories'
 import { Failure, mockGet } from '@support/mockApi'
 import type { ApiInit } from '@support/queryWrapper'
@@ -9,17 +9,24 @@ import { validateDocumentsSearch } from '@/app/searchParams'
 import { DOCUMENTS_COPY } from '@/pages/documents/constants/documentsCopy'
 import DocumentsPage from '@/pages/documents/DocumentsPage'
 import type { Folder } from '@/shared/models/api'
+import { DOCUMENT_LABELS } from '@/shared/constants/documentLabels'
 import { UNSORTED_FOLDER } from '@/shared/models/folders'
 import { useDroppedPdf } from '@/shared/stores/useDroppedPdf'
 
+vi.mock('@/shared/components/documents/PdfThumbnail', () => ({ default: () => null }))
+
 const folders = [{ id: 'f1', name: 'Alpha', file_count: 1 }] as Folder[]
 const page = (names: string[], next: string | null = null) => ({
-  items: names.map((name, index) => makeFile({ id: `file-${name}`, name: `${name}.pdf`, created_at: `2026-06-0${index + 1}T10:00:00Z` })),
+  items: names.map((name, index) =>
+    makeFile({ id: `file-${name}`, name: `${name}.pdf`, created_at: `2026-06-0${index + 1}T10:00:00Z` }),
+  ),
   next_cursor: next,
 })
 const open = (routes: Parameters<typeof mockGet>[0], url = '/documents') => {
   const get = mockGet(routes)
-  return renderPage(<DocumentsPage />, { path: '/documents', url, validateSearch: validateDocumentsSearch }).then((result) => ({ ...result, get }))
+  return renderPage(<DocumentsPage />, { path: '/documents', url, validateSearch: validateDocumentsSearch }).then(
+    (result) => ({ ...result, get }),
+  )
 }
 
 beforeEach(() => useDroppedPdf.getState().setFile(null))
@@ -46,13 +53,56 @@ describe('DocumentsPage', () => {
     expect(useDroppedPdf.getState().file).toBe(file)
   })
 
+  it('starts one translation with every selected document', async () => {
+    const { router } = await open({ '/files': page(['alpha', 'beta']) })
+    await screen.findByText('alpha.pdf')
+    await userEvent.click(screen.getByRole('checkbox', { name: DOCUMENT_LABELS.selectFile('alpha.pdf') }))
+    await userEvent.click(screen.getByRole('checkbox', { name: DOCUMENT_LABELS.selectFile('beta.pdf') }))
+    await userEvent.click(screen.getByRole('button', { name: DOCUMENT_LABELS.translateSelected }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/translate'))
+    expect(useDroppedPdf.getState().stored.map((file) => file.name)).toEqual(['alpha.pdf', 'beta.pdf'])
+  })
+
+  it('opens the translate page with every PDF dropped into an empty library', async () => {
+    const { router } = await open({ '/files': page([]) })
+    await screen.findByText(DOCUMENTS_COPY.emptyTitle)
+    const files = [
+      new File(['x'], 'first.pdf', { type: 'application/pdf' }),
+      new File(['y'], 'second.pdf', { type: 'application/pdf' }),
+    ]
+    await userEvent.upload(document.querySelector('input[type="file"]') as HTMLInputElement, files)
+    await waitFor(() => expect(router.state.location.pathname).toBe('/translate'))
+    expect(useDroppedPdf.getState().files).toEqual(files)
+  })
+
+  it('keeps selection across views and allows removing or clearing the selection', async () => {
+    await open({ '/files': page(['alpha']) })
+    const checkbox = () => screen.getByRole('checkbox', { name: DOCUMENT_LABELS.selectFile('alpha.pdf') })
+    await screen.findByText('alpha.pdf')
+    await userEvent.click(checkbox())
+    await userEvent.click(screen.getByRole('radio', { name: 'Mosaic' }))
+    expect(checkbox()).toBeChecked()
+    await userEvent.click(checkbox())
+    expect(checkbox()).not.toBeChecked()
+    await userEvent.click(checkbox())
+    await userEvent.click(screen.getByRole('button', { name: DOCUMENT_LABELS.clearSelection }))
+    expect(checkbox()).not.toBeChecked()
+    await userEvent.click(screen.getByRole('radio', { name: 'List' }))
+    expect(await screen.findByRole('table')).toBeVisible()
+  })
+
   it('loads more pages', async () => {
-    const { get } = await open({ '/files': (init: ApiInit) => (init.params.query.cursor ? page(['gamma']) : page(['alpha'], 'next')) })
+    const { get } = await open({
+      '/files': (init: ApiInit) => (init.params.query.cursor ? page(['gamma']) : page(['alpha'], 'next')),
+    })
     expect(await screen.findByText('1+ documents')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: DOCUMENTS_COPY.loadMore }))
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(await screen.findByText('gamma.pdf')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: DOCUMENTS_COPY.loadMore })).not.toBeInTheDocument()
-    expect(get).toHaveBeenCalledWith('/files', expect.objectContaining({ params: { query: expect.objectContaining({ cursor: 'next' }) } }))
+    expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
+    expect(get).toHaveBeenCalledWith(
+      '/files',
+      expect.objectContaining({ params: { query: expect.objectContaining({ cursor: 'next' }) } }),
+    )
   })
 
   it('filters by status through the address', async () => {
@@ -60,7 +110,12 @@ describe('DocumentsPage', () => {
     await screen.findByText('alpha.pdf')
     await userEvent.click(screen.getByRole('radio', { name: DOCUMENTS_COPY.failed }))
     await waitFor(() => expect(router.state.location.search).toEqual({ status: 'failed' }))
-    await waitFor(() => expect(get).toHaveBeenCalledWith('/files', expect.objectContaining({ params: { query: expect.objectContaining({ status: ['failed'] }) } })))
+    await waitFor(() =>
+      expect(get).toHaveBeenCalledWith(
+        '/files',
+        expect.objectContaining({ params: { query: expect.objectContaining({ status: ['failed'] }) } }),
+      ),
+    )
   })
 
   it('shows the active search and clears it', async () => {

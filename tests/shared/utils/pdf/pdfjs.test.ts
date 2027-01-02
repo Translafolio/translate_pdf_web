@@ -40,3 +40,15 @@ describe('openApiPdf', () => {
     })
   })
 })
+
+it('separates finished renders by version in the download URL', async () => {
+  const { openApiPdf } = await import('@/shared/utils/pdf/pdfjs')
+  await openApiPdf('/runs/r1/result', '2026-06-10T09:05:00Z:1')
+  expect(getDocument).toHaveBeenLastCalledWith(
+    expect.objectContaining({ url: '/v1/runs/r1/result?version=2026-06-10T09%3A05%3A00Z%3A1' }),
+  )
+  await openApiPdf('/runs/r1/result?view=1', 'updated')
+  expect(getDocument).toHaveBeenLastCalledWith(
+    expect.objectContaining({ url: '/v1/runs/r1/result?view=1&version=updated' }),
+  )
+})

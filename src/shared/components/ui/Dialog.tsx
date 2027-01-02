@@ -2,7 +2,7 @@ import * as RadixDialog from '@radix-ui/react-dialog'
 import type { ReactNode } from 'react'
 import ModalFrame from './ModalFrame'
 import { noDescriptionProps } from './overlayProps'
-import styles from './overlay.module.css'
+import styles from './overlay.styles'
 
 export type DialogProps = {
   title: string

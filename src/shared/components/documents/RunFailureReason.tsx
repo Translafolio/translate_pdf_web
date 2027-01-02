@@ -6,7 +6,7 @@ import type { Run } from '../../models/api'
 import { taskDetails } from '../../utils/errorDetails'
 import AdvancedDetails from '../ui/AdvancedDetails'
 import { runFailureHelp } from '../../utils/runs/runFailure'
-import styles from './documents.module.css'
+import styles from './documents.styles'
 
 export type RunFailureReasonProps = {
   run: Pick<Run, 'status' | 'error' | 'error_cause'>

@@ -6,7 +6,7 @@ import { useJobs } from '../../stores/useJobs'
 import { jobView } from '../../utils/jobs/jobView'
 import ProgressRing from '../ui/ProgressRing'
 import type { ToastTone } from '../ui/Toast'
-import styles from './jobs.module.css'
+import styles from './jobs.styles'
 
 const PILL_RING_SIZE = 28
 

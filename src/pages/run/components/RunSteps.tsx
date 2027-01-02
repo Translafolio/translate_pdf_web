@@ -7,7 +7,7 @@ import { formatDuration } from '../../../shared/utils/format'
 import { toProgressSteps } from '../../../shared/utils/jobs/jobView'
 import { isRunSettled } from '../../../shared/utils/runs/runEvents'
 import { RUN_COPY, STEP_NAMES, STEP_STATUS_LABELS } from '../constants/runCopy'
-import styles from '../RunPage.module.css'
+import styles from '../RunPage.styles'
 
 export type RunStepsProps = { run: Run; durations: ReadonlyMap<RunStepName, number> }
 

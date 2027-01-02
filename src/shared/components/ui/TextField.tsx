@@ -1,7 +1,7 @@
 import { CircleAlert } from 'lucide-react'
 import { useId, type ComponentProps, type ReactNode } from 'react'
 import { cx } from '../../utils/cx'
-import styles from './Field.module.css'
+import styles from './Field.styles'
 
 export type TextFieldProps = Omit<ComponentProps<'input'>, 'size'> & {
   label: string

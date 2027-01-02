@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import IconButton from '../../../shared/components/ui/IconButton'
 import { TOOL_RUN_COPY } from '../constants/toolRunCopy'
-import styles from './ToolRun.module.css'
+import styles from './ToolRun.styles'
 
 export type MoveButtonsProps = {
   name: string

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { UI_LABELS } from '../../constants/uiLabels'
 import { cx } from '../../utils/cx'
 import IconButton from './IconButton'
-import styles from './Toast.module.css'
+import styles from './Toast.styles'
 
 export type ToastTone = 'progress' | 'success' | 'danger' | 'neutral'
 

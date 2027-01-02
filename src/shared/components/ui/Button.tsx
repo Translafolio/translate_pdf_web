@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react'
-import styles from './Button.module.css'
+import styles from './Button.styles'
 import { buttonClasses, type ButtonSize, type ButtonVariant } from './buttonClasses'
 
 export type { ButtonSize, ButtonVariant }

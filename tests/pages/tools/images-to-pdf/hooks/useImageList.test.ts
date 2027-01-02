@@ -8,7 +8,9 @@ const names = (hook: { current: ReturnType<typeof useImageList> }) => hook.curre
 
 beforeEach(() => {
   let counter = 0
-  vi.spyOn(crypto, 'randomUUID').mockImplementation(() => `id-${++counter}` as `${string}-${string}-${string}-${string}-${string}`)
+  vi.spyOn(crypto, 'randomUUID').mockImplementation(
+    () => `id-${++counter}` as `${string}-${string}-${string}-${string}-${string}`,
+  )
 })
 
 describe('useImageList', () => {

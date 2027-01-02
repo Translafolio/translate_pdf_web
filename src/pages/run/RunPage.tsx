@@ -9,7 +9,7 @@ import { useLanguages } from '../../shared/hooks/useTranslateReferenceData'
 import RunBody from './components/RunBody'
 import RunHeader from './components/RunHeader'
 import { RUN_COPY } from './constants/runCopy'
-import styles from './RunPage.module.css'
+import styles from './RunPage.styles'
 
 /** One run: its steps, options, models, times and history, with retry and cancel. */
 const RunPage = () => {

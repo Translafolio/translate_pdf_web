@@ -5,7 +5,7 @@ import Menu from '../../../shared/components/ui/Menu'
 import { credentialProvider, providerLabel } from '../../../shared/constants/providers'
 import type { LlmCredential } from '../../../shared/models/api'
 import { MODELS_COPY } from '../constants/modelsCopy'
-import styles from '../ModelsPage.module.css'
+import styles from '../ModelsPage.styles'
 
 export type CredentialCardProps = {
   credential: LlmCredential

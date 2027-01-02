@@ -11,6 +11,17 @@ afterEach(() => vi.restoreAllMocks())
 const pdf = new File(['x'], 'a.pdf', { type: 'application/pdf' })
 
 describe('useSaveDocument', () => {
+  it('calls the continuation with the stored document', async () => {
+    const stored = { file: makeFile({ id: 'file-9' }), isNew: true }
+    vi.spyOn(uploads, 'storePdf').mockResolvedValue(stored)
+    const { result } = renderHook(() => useSaveDocument(), { wrapper: createQueryWrapper().wrapper })
+    const onStored = vi.fn()
+    await act(async () => {
+      await result.current.save(pdf, onStored)
+    })
+    expect(onStored).toHaveBeenCalledWith(stored)
+  })
+
   it('starts idle', () => {
     const { result } = renderHook(() => useSaveDocument(), { wrapper: createQueryWrapper().wrapper })
     expect(result.current.state).toEqual({ status: 'idle' })
@@ -34,7 +45,9 @@ describe('useSaveDocument', () => {
 
   it('says it is saving until the file is stored', async () => {
     let finish = () => {}
-    vi.spyOn(uploads, 'storePdf').mockImplementation(() => new Promise((resolve) => (finish = () => resolve({ file: makeFile(), isNew: true }))))
+    vi.spyOn(uploads, 'storePdf').mockImplementation(
+      () => new Promise((resolve) => (finish = () => resolve({ file: makeFile(), isNew: true }))),
+    )
     const { result } = renderHook(() => useSaveDocument(), { wrapper: createQueryWrapper().wrapper })
     act(() => void result.current.save(pdf))
     expect(result.current.state).toEqual({ status: 'saving' })

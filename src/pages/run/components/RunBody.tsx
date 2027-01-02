@@ -21,7 +21,7 @@ export type RunBodyProps = {
 const RunBody = ({ run, file, pending, error, onRetry }: RunBodyProps) => {
   if (run) return <RunContent key={run.id} run={run} file={file} />
   if (pending) {
-    return SKELETON_HEIGHTS.map((height) => <Skeleton key={height} height={height} radius="var(--radius-lg)" />)
+    return SKELETON_HEIGHTS.map((height) => <Skeleton key={height} height={height} radius="var(--chakra-radii-lg)" />)
   }
   return <RunProblem error={error && !isMissing(error) ? error : null} onRetry={onRetry} />
 }

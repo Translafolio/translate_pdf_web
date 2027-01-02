@@ -3,7 +3,7 @@ import CredentialsSection from './components/CredentialsSection'
 import RoutingSection from './components/RoutingSection'
 import { MODELS_COPY } from './constants/modelsCopy'
 import { useLlmCredentials } from '../../shared/hooks/useLlmCredentials'
-import styles from './ModelsPage.module.css'
+import styles from './ModelsPage.styles'
 
 /** Credentials and model routing (PLAN.md §5.6). */
 const ModelsPage = () => {

@@ -27,10 +27,11 @@ export const pdfJs = () => {
  * where each page object sits next to its image, that is one round trip per
  * page. Destroy the task when done.
  */
-export const openApiPdf = async (path: string): Promise<PDFDocumentLoadingTask> => {
+export const openApiPdf = async (path: string, version = ''): Promise<PDFDocumentLoadingTask> => {
   const pdfjs = await pdfJs()
+  const query = version ? `${path.includes('?') ? '&' : '?'}version=${encodeURIComponent(version)}` : ''
   return pdfjs.getDocument({
-    url: `${API_BASE_URL}${path}`,
+    url: `${API_BASE_URL}${path}${query}`,
     httpHeaders: SESSION_HEADERS,
     disableRange: true,
     useWorkerFetch: false,

@@ -5,7 +5,7 @@ import InlineAlert from '../../../../shared/components/ui/InlineAlert'
 import { errorMessage } from '../../../../shared/utils/api/errorMessage'
 import { ACCOUNT_COPY } from '../constants/accountCopy'
 import { useSignOutEverywhere } from '../hooks/useSignOutEverywhere'
-import styles from '../AccountSettingsPage.module.css'
+import styles from '../AccountSettingsPage.styles'
 import ChangePasswordDialog from './ChangePasswordDialog'
 
 /** Changing the password, and ending every session of the account. */

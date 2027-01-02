@@ -16,7 +16,7 @@ import {
   type RoutingFormValues,
 } from '../models/routingForm'
 import { routingFieldErrors, routingGeneralError } from '../utils/routingErrors'
-import styles from '../ModelsPage.module.css'
+import styles from '../ModelsPage.styles'
 import RoutingRow from './RoutingRow'
 
 export type ModelRoutingFormProps = {

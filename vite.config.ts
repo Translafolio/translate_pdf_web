@@ -58,6 +58,19 @@ export default defineConfig(({ mode }) => {
       babel({ presets: [reactCompilerPreset()] }),
       contentSecurityPolicy(),
     ],
+    build: {
+      rolldownOptions: {
+        output: {
+          // Cache the shared runtime and theme independently of application changes.
+          codeSplitting: {
+            groups: [
+              { name: 'react', test: /node_modules\/(react|react-dom|scheduler)\//, priority: 20 },
+              { name: 'chakra', test: /node_modules\/(@chakra-ui|@emotion)\//, priority: 10 },
+            ],
+          },
+        },
+      },
+    },
     server: {
       proxy: {
         '/v1': { target: apiProxyTarget, changeOrigin: true },

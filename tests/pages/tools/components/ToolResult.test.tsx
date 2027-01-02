@@ -9,6 +9,8 @@ import * as uploads from '@/shared/utils/api/uploadPdf'
 import { makeFile } from '@support/factories'
 import { renderPage } from '@support/renderPage'
 
+vi.mock('@/pages/tools/pdf/components/PdfSourcePreview', () => ({ default: () => 'PDF preview' }))
+
 const pdf = new File(['pdf'], 'a.pdf', { type: 'application/pdf' })
 const zip = new File(['zip'], 'a.zip', { type: 'application/zip' })
 const show = (file: File = pdf, note?: string) => {
@@ -32,6 +34,17 @@ describe('ToolResult', () => {
     expect(screen.getByText('a.pdf')).toBeInTheDocument()
     expect(screen.getByText('3 B')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Start again' })).toBeInTheDocument()
+  })
+
+  it.each([false, true])('continues directly to OCR, previously saved: %s', async (alreadySaved) => {
+    const store = vi.spyOn(uploads, 'storePdf').mockResolvedValue({ file: makeFile({ id: 'file-9' }), isNew: true })
+    const { router, onUsed } = await show()
+    if (alreadySaved) await userEvent.click(screen.getByRole('button', { name: TOOL_RUN_COPY.save }))
+    await userEvent.click(screen.getByRole('button', { name: 'Continue to OCR' }))
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/tools/ocr'))
+    expect(router.state.location.search).toEqual({ file: 'file-9' })
+    expect(store).toHaveBeenCalledTimes(1)
+    expect(onUsed).toHaveBeenCalled()
   })
 
   it('shows a note about the result', async () => {
@@ -74,7 +87,10 @@ describe('ToolResult', () => {
   })
 
   it('says when saving failed, does not count it as used, and lets it be tried again', async () => {
-    const store = vi.spyOn(uploads, 'storePdf').mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ file: makeFile({ id: 'file-9' }), isNew: true })
+    const store = vi
+      .spyOn(uploads, 'storePdf')
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue({ file: makeFile({ id: 'file-9' }), isNew: true })
     const { onUsed } = await show()
     await userEvent.click(screen.getByRole('button', { name: TOOL_RUN_COPY.save }))
     expect(await screen.findByText(TOOL_RUN_COPY.saveFailed)).toBeInTheDocument()

@@ -1,7 +1,7 @@
 import * as ToggleGroup from '@radix-ui/react-toggle-group'
 import type { ReactNode } from 'react'
 import { cx } from '../../utils/cx'
-import styles from './Field.module.css'
+import styles from './Field.styles'
 
 export type SegmentOption<T extends string> = {
   value: T

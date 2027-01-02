@@ -2,7 +2,7 @@ import { Check, Copy } from 'lucide-react'
 import Button from '../../../../shared/components/ui/Button'
 import type { ExtractedPage } from '../../../../shared/models/api'
 import { EXTRACTION_COPY } from '../constants/ocrCopy'
-import styles from '../ExtractionPage.module.css'
+import styles from '../ExtractionPage.styles'
 
 export type ExtractedPageTextProps = {
   page: ExtractedPage

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import styles from './Chart.module.css'
+import styles from './Chart.styles'
 import ChartDataTable, { type ChartDatum } from './ChartDataTable'
 
 export type BarDatum = ChartDatum & { value: number }

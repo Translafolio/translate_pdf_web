@@ -1,6 +1,6 @@
 import { FileArchive, FileText } from 'lucide-react'
 import type { ReactNode } from 'react'
-import styles from './ToolRun.module.css'
+import styles from './ToolRun.styles'
 
 export type FileRowProps = {
   name: string

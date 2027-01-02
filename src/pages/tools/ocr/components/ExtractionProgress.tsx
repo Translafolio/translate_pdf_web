@@ -2,7 +2,7 @@ import Panel from '../../../../shared/components/ui/Panel'
 import StepProgress, { type ProgressStep } from '../../../../shared/components/ui/StepProgress'
 import type { TextExtraction } from '../../../../shared/models/api'
 import { EXTRACTION_COPY } from '../constants/ocrCopy'
-import styles from '../ExtractionPage.module.css'
+import styles from '../ExtractionPage.styles'
 
 const toStep = (extraction: TextExtraction): ProgressStep => ({
   id: 'ocr',

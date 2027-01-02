@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeFile } from '@support/factories'
 import { useDroppedPdf } from '@/shared/stores/useDroppedPdf'
@@ -29,6 +29,15 @@ describe('PdfThumbnail', () => {
     thumbnail = { data: 'data:image/png;base64,x', isFetching: false }
     rerender(<PdfThumbnail file={makeFile()} />)
     expect(container.querySelector('img')).toHaveAttribute('src', 'data:image/png;base64,x')
+    expect(container.querySelector('img')).toHaveAttribute('draggable', 'false')
+  })
+
+  it('falls back to the file icon if a thumbnail cannot be decoded', () => {
+    thumbnail = { data: 'data:image/png;base64,invalid', isFetching: false }
+    const { container } = render(<PdfThumbnail file={makeFile()} />)
+    fireEvent.error(container.querySelector('img')!)
+    expect(container.querySelector('img')).toBeNull()
+    expect(container.querySelector('svg')).toBeInTheDocument()
   })
 
   it('shows a placeholder while the picture is fetched', () => {

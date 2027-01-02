@@ -4,7 +4,7 @@ import StepSlider from '../../../../shared/components/ui/StepSlider'
 import TextField from '../../../../shared/components/ui/TextField'
 import { IMAGES_COPY, PAGE_SIZES } from '../constants/imagesCopy'
 import type { PageMargin, PageOrientation, PageSetup, PageSize } from '../models/imageItem'
-import styles from '../ImagesToPdfPage.module.css'
+import styles from '../ImagesToPdfPage.styles'
 
 const NAME_MAX_LENGTH = 200
 const ORIENTATIONS: { value: PageOrientation; label: string }[] = [

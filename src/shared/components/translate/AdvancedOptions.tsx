@@ -6,7 +6,7 @@ import type { TranslateFormValues } from '../../models/translateForm'
 import StepSlider from '../ui/StepSlider'
 import Switch from '../ui/Switch'
 import RunModelFields from './RunModelFields'
-import styles from './translate.module.css'
+import styles from './translate.styles'
 
 export type AdvancedOptionsProps = {
   control: Control<TranslateFormValues>

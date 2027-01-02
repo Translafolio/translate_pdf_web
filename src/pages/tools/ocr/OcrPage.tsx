@@ -5,7 +5,7 @@ import ExtractForm from './components/ExtractForm'
 import RecentExtractions from './components/RecentExtractions'
 import StoredExtract from './components/StoredExtract'
 import { OCR_COPY } from './constants/ocrCopy'
-import styles from './OcrPage.module.css'
+import styles from './OcrPage.styles'
 
 /** Starts reading a new file, or the document in `?file`, and lists what was read before (PLAN.md §5.7). */
 const OcrPage = () => {

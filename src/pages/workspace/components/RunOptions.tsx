@@ -3,7 +3,7 @@ import { formatPageList } from '../../../shared/utils/formatPageList'
 import { languagePair } from '../../../shared/utils/runs/documentStatus'
 import { optionLabels } from '../../../shared/utils/runs/optionLabels'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
-import styles from '../WorkspacePage.module.css'
+import styles from '../WorkspacePage.styles'
 
 /** What a run was asked to do. */
 const RunOptions = ({ run }: { run: Run }) => {

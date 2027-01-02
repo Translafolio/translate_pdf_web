@@ -2,6 +2,8 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { OCR_COPY } from '@/pages/tools/ocr/constants/ocrCopy'
+import * as pdfjs from '@/shared/utils/pdf/pdfjs'
+vi.mock('@/shared/components/pdf/PdfPage', () => ({ default: () => null }))
 import ExtractForm from '@/pages/tools/ocr/components/ExtractForm'
 import { TRANSLATE_LABELS } from '@/shared/constants/translateLabels'
 import type { PdfFile } from '@/shared/models/api'
@@ -12,7 +14,12 @@ import { renderPage } from '@support/renderPage'
 type Start = { start: ReturnType<typeof vi.fn>; cancel: ReturnType<typeof vi.fn>; stage: unknown; failure: unknown }
 const { starting, seen } = vi.hoisted(() => ({
   starting: {} as Start,
-  seen: {} as { language?: { value: string; error?: string; onValueChange: (code: string) => void }; progress?: { stage: unknown }; failure?: { failure: unknown }; advanced?: { control: unknown } },
+  seen: {} as {
+    language?: { value: string; error?: string; onValueChange: (code: string) => void }
+    progress?: { stage: unknown }
+    failure?: { failure: unknown }
+    advanced?: { control: unknown }
+  },
 }))
 vi.mock('@/pages/tools/ocr/hooks/useStartExtraction', () => ({ useStartExtraction: () => starting }))
 vi.mock('@/pages/tools/ocr/components/LanguageField', () => ({
@@ -46,7 +53,11 @@ const pdf = (name = 'book.pdf') => new File(['%PDF'], name, { type: 'application
 const picture = (name = 'scan.png') => new File(['x'], name, { type: 'image/png' })
 
 const routes = (changes: Parameters<typeof mockGet>[0] = {}) =>
-  mockGet({ '/files': list([stored, makeFile({ id: 'file-2', name: 'other.pdf', page_count: 1 })]), '/llm-settings': { id: 'settings' }, ...changes })
+  mockGet({
+    '/files': list([stored, makeFile({ id: 'file-2', name: 'other.pdf', page_count: 1 })]),
+    '/llm-settings': { id: 'settings' },
+    ...changes,
+  })
 const show = (file: PdfFile | null = null) => renderPage(<ExtractForm stored={file} />, { path: '/tools/ocr' })
 const form = () => screen.getByRole('form', { name: OCR_COPY.form })
 const input = () => form().querySelector('input[type="file"]') as HTMLInputElement
@@ -101,6 +112,15 @@ describe('ExtractForm', () => {
     expect(await screen.findByText('Only PDF, PNG, JPEG and WebP files can be read.')).toBeInTheDocument()
   })
 
+  it('counts the pages of a local PDF for page selection', async () => {
+    vi.spyOn(pdfjs, 'pdfJs').mockResolvedValue({
+      getDocument: () => ({ promise: Promise.resolve({ numPages: 7 }), destroy: vi.fn() }),
+    } as never)
+    await show()
+    drop(pdf())
+    expect(await screen.findByText(TRANSLATE_LABELS.pageCountHint(7))).toBeInTheDocument()
+  })
+
   it('takes PDFs and pictures', async () => {
     await show()
     expect(input()).toHaveAttribute('accept', 'application/pdf,.pdf,image/png,image/jpeg,image/webp')
@@ -110,7 +130,7 @@ describe('ExtractForm', () => {
     await show()
     drop(pdf())
     expect(await screen.findByText('book.pdf')).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: TRANSLATE_LABELS.allPages })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Pages to include' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: TRANSLATE_LABELS.removeFile }))
     expect(screen.queryByText('book.pdf')).not.toBeInTheDocument()
   })
@@ -120,15 +140,13 @@ describe('ExtractForm', () => {
     drop(picture())
     expect(await screen.findByText(OCR_COPY.savedPicture)).toBeInTheDocument()
     expect(screen.queryByText(OCR_COPY.savedPdf)).not.toBeInTheDocument()
-    expect(screen.queryByRole('radio', { name: TRANSLATE_LABELS.allPages })).not.toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: 'Pages to include' })).not.toBeInTheDocument()
   })
 
   it('offers the pages: all, a range, or a list', async () => {
     await show()
-    await userEvent.click(screen.getByRole('radio', { name: TRANSLATE_LABELS.rangePages }))
-    expect(screen.getByRole('textbox', { name: TRANSLATE_LABELS.pageFrom })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('radio', { name: TRANSLATE_LABELS.listPages }))
-    expect(screen.getByRole('textbox', { name: TRANSLATE_LABELS.pageList })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Pages to skip' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Pages to include' })).toBeInTheDocument()
   })
 
   it('chooses the document type and the quality', async () => {
@@ -202,8 +220,7 @@ describe('ExtractForm', () => {
     it('uses its page count, and forgets it going back to a new file', async () => {
       await show()
       await useStored()
-      await userEvent.click(screen.getByRole('radio', { name: TRANSLATE_LABELS.rangePages }))
-      expect(screen.getByRole('textbox', { name: TRANSLATE_LABELS.pageTo })).toHaveValue('12')
+      expect(screen.getByRole('textbox', { name: 'Pages to include' })).toHaveAttribute('placeholder', 'All pages')
       expect(screen.getByText(TRANSLATE_LABELS.pageCountHint(12))).toBeInTheDocument()
       await userEvent.click(screen.getByRole('radio', { name: OCR_COPY.newFile }))
       expect(screen.queryByText(TRANSLATE_LABELS.pageCountHint(12))).not.toBeInTheDocument()
@@ -214,8 +231,7 @@ describe('ExtractForm', () => {
     it('starts with the document that was given chosen', async () => {
       await show(stored)
       expect(screen.getByRole('radio', { name: TRANSLATE_LABELS.sourceExisting })).toBeChecked()
-      await userEvent.click(screen.getByRole('radio', { name: TRANSLATE_LABELS.rangePages }))
-      expect(screen.getByRole('textbox', { name: TRANSLATE_LABELS.pageTo })).toHaveValue('12')
+      expect(screen.getByRole('textbox', { name: 'Pages to include' })).toHaveAttribute('placeholder', 'All pages')
     })
 
     it('reads it without uploading anything', async () => {
@@ -224,7 +240,14 @@ describe('ExtractForm', () => {
       chooseLanguage('ja-JP')
       await userEvent.click(submit())
       await waitFor(() => expect(starting.start).toHaveBeenCalledTimes(1))
-      expect(starting.start).toHaveBeenCalledWith('file-1', { language: 'ja-JP', document_type: 'document', ocr_engine: 'rapidocr', ocr_quality: 'medium', pages: null, no_cache: false })
+      expect(starting.start).toHaveBeenCalledWith('file-1', {
+        language: 'ja-JP',
+        document_type: 'document',
+        ocr_engine: 'rapidocr',
+        ocr_quality: 'medium',
+        pages: null,
+        no_cache: false,
+      })
     })
   })
 
@@ -249,8 +272,7 @@ describe('ExtractForm', () => {
     it('reads a list of pages', async () => {
       await show()
       await fill()
-      await userEvent.click(screen.getByRole('radio', { name: TRANSLATE_LABELS.listPages }))
-      await userEvent.type(screen.getByRole('textbox', { name: TRANSLATE_LABELS.pageList }), '2, 1')
+      await userEvent.type(screen.getByRole('textbox', { name: 'Pages to include' }), '2, 1')
       await userEvent.click(submit())
       await waitFor(() => expect(starting.start).toHaveBeenCalledTimes(1))
       expect(starting.start.mock.calls[0]?.[1]).toMatchObject({ pages: [1, 2] })
@@ -284,7 +306,10 @@ describe('ExtractForm', () => {
     })
 
     it('chooses the document that was stored, so it is not sent again', async () => {
-      starting.start.mockResolvedValue({ error: new Error('offline'), stored: makeFile({ id: 'file-1', name: 'stored.pdf', page_count: 12 }) })
+      starting.start.mockResolvedValue({
+        error: new Error('offline'),
+        stored: makeFile({ id: 'file-1', name: 'stored.pdf', page_count: 12 }),
+      })
       await show()
       await fill()
       await userEvent.click(submit())

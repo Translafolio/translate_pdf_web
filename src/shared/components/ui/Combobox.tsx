@@ -4,8 +4,8 @@ import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { UI_LABELS } from '../../constants/uiLabels'
 import { cx } from '../../utils/cx'
 import { matchOptions } from '../../utils/search/matchOptions'
-import styles from './Field.module.css'
-import overlay from './overlay.module.css'
+import styles from './Field.styles'
+import overlay from './overlay.styles'
 
 export type ComboboxSuggestion = {
   value: string

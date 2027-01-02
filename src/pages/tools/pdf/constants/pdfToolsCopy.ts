@@ -58,11 +58,11 @@ export const PDF_TOOLS: readonly PdfToolDefinition[] = [
   {
     id: 'split',
     title: 'Split',
-    text: 'Cut one PDF into several files by page ranges.',
+    text: 'Download one ZIP with a PDF for each comma-separated range.',
     action: 'Split PDF',
     option: 'ranges',
     optionLabel: 'Ranges',
-    optionHint: 'One PDF for each range, such as 1-4, 5-9, 10.',
+    optionHint: '1-4 keeps four pages together. Use 1-4, 5-9, 10 for three PDFs.',
     multiple: false,
     resultEnding: '-pages.zip',
   },

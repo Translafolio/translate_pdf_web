@@ -1,4 +1,4 @@
-import styles from './Chart.module.css'
+import styles from './Chart.styles'
 
 export type GaugeSegment = {
   id: string
@@ -6,7 +6,7 @@ export type GaugeSegment = {
   value: number
   /** Readable value for the legend, such as "2.8 GB". */
   display: string
-  /** A CSS color, usually a token such as var(--brand-500). */
+  /** A CSS color, usually a token such as var(--chakra-colors-color-palette-solid). */
   color: string
 }
 

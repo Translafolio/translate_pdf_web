@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { cx } from '../../utils/cx'
-import styles from './Surface.module.css'
+import styles from './Surface.styles'
 
 export type PanelProps = {
   title: string
@@ -11,7 +11,7 @@ export type PanelProps = {
   className?: string
 }
 
-/** A titled light-gray region of the canvas, such as "Recent documents". */
+/** A titled region of the canvas, such as "Recent documents". */
 const Panel = ({ title, titleAddon, actions, children, className }: PanelProps) => {
   const titleId = useId()
   return (

@@ -6,7 +6,7 @@ import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { shellPreferences } from '../../utils/storage/shellPreferences'
 import JobsHost from '../jobs/JobsHost'
 import Drawer from '../ui/Drawer'
-import styles from './AppShell.module.css'
+import styles from './shellStyles'
 import BottomTabs from './BottomTabs'
 import ContextPanelContent from './ContextPanelContent'
 import { SECTION_TITLES, sectionForPath } from './navigation'
@@ -18,9 +18,9 @@ const NARROW_QUERY = '(max-width: 767px)'
 const MAIN_ID = 'main-content'
 
 /**
- * The signed-in layout (PLAN.md §4.2–4.3): rail, context panel, top bar.
- * Wide screens show the panel inline; narrower ones open it as a drawer, and
- * below 768px the rail becomes a bottom tab bar.
+ * Signed-in workspace with a left navigation rail and a section panel. Wide screens
+ * show the panel inline; narrower ones open it as a drawer, and mobile screens
+ * use bottom tabs for the primary routes.
  */
 const AppShell = () => {
   useImportLocalFolders()

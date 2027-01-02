@@ -6,7 +6,14 @@ import { apiOk, createQueryWrapper, spyApi } from '@support/queryWrapper'
 import type { Run } from '@/shared/models/api'
 import { useJobs } from '@/shared/stores/useJobs'
 import { queryKeys } from '@/shared/utils/api/queryKeys'
-import { useFileRuns, useLiveFileRuns, useLiveRun, useRecentRuns, useRecentRunsQuery, useRun } from '@/shared/hooks/useRuns'
+import {
+  useFileRuns,
+  useLiveFileRuns,
+  useLiveRun,
+  useRecentRuns,
+  useRecentRunsQuery,
+  useRun,
+} from '@/shared/hooks/useRuns'
 
 const runPage = (items: Run[], next: string | null = null) => apiOk({ items, next_cursor: next })
 
@@ -16,10 +23,13 @@ const queued = makeRun({ id: 'q', created_at: '2026-06-01T10:00:00Z' })
 
 const done = makeRun({ id: 'd', status: 'completed', created_at: '2026-06-02T10:00:00Z' })
 
-const track = (run: Run) => useJobs.getState().add({ fileName: 'a.pdf', fileId: run.file_id, source: null, options: null, run })
+const track = (run: Run) =>
+  useJobs.getState().add({ fileName: 'a.pdf', fileId: run.file_id, source: null, options: null, run })
 
 const refetchIntervalOf = (queryClient: QueryClient, key: readonly unknown[]) => {
-  const { refetchInterval } = queryClient.getQueryCache().find({ queryKey: key })!.options as unknown as { refetchInterval: (query: unknown) => unknown }
+  const { refetchInterval } = queryClient.getQueryCache().find({ queryKey: key })!.options as unknown as {
+    refetchInterval: (query: unknown) => unknown
+  }
   return (data: unknown) => refetchInterval({ state: { data } })
 }
 
@@ -100,7 +110,8 @@ describe('useLiveRun', () => {
 })
 
 describe('useRun', () => {
-  const usage = (calls: number) => [{ calls, prompt_tokens: 1, completion_tokens: 1, unreported_calls: 0 }] as Run['token_usage']
+  const usage = (calls: number) =>
+    [{ calls, prompt_tokens: 1, completion_tokens: 1, unreported_calls: 0 }] as Run['token_usage']
 
   it('reads one run, refreshing while it is not settled', async () => {
     const get = spyGet(apiOk(done))
@@ -151,7 +162,7 @@ describe('file runs', () => {
     expect(interval(undefined)).toBe(false)
   })
 
-  it('lays this tab\'s live runs of the file over the list, and leaves out other files', async () => {
+  it("lays this tab's live runs of the file over the list, and leaves out other files", async () => {
     spyGet(runPage([queued, done]))
     track({ ...queued, status: 'running' })
     track(makeRun({ id: 'fresh', created_at: '2026-06-09T10:00:00Z' }))
@@ -162,4 +173,14 @@ describe('file runs', () => {
     await waitFor(() => expect(result.current.runs?.map((r) => r.id)).toEqual(['fresh', 'd', 'q']))
     expect(result.current.runs?.[2].status).toBe('running')
   })
+})
+
+it('reads versions beyond the first cursor', async () => {
+  const get = spyApi('GET')
+    .mockReturnValueOnce(runPage([queued], 'next'))
+    .mockReturnValue(runPage([done]))
+  const { wrapper } = createQueryWrapper()
+  const { result } = renderHook(() => useFileRuns('file-1'), { wrapper })
+  await waitFor(() => expect(result.current.data).toEqual([queued, done]))
+  expect(get.mock.calls[1][1].params.query.cursor).toBe('next')
 })

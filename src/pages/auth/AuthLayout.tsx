@@ -1,11 +1,14 @@
+import AppearanceMenu from '../../styles/AppearanceMenu'
 import { Outlet } from '@tanstack/react-router'
 import Logo from '../../shared/components/brand/Logo'
-import styles from './AuthLayout.module.css'
+import styles from './AuthLayout.styles'
 
-/** Signed-out pages: one bubble card on the backdrop. */
 const AuthLayout = () => (
   <main className={styles.page}>
-    <Logo size={40} withName />
+    <header className={styles.header}>
+      <Logo size={34} withName />
+      <AppearanceMenu />
+    </header>
     <Outlet />
   </main>
 )

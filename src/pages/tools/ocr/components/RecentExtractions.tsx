@@ -13,7 +13,7 @@ import { errorMessage } from '../../../../shared/utils/api/errorMessage'
 import { formatDateTime, formatRelativeTime } from '../../../../shared/utils/format'
 import { OCR_COPY } from '../constants/ocrCopy'
 import { useRecentExtractions } from '../hooks/useRecentExtractions'
-import styles from '../OcrPage.module.css'
+import styles from '../OcrPage.styles'
 import { extractionStatus } from '../utils/extractionStatus'
 
 const SKELETON_ROWS = 3
@@ -62,7 +62,7 @@ const RecentList = () => {
     return (
       <div className={styles.recentList} aria-busy="true">
         {Array.from({ length: SKELETON_ROWS }, (_, row) => (
-          <Skeleton key={row} height={SKELETON_HEIGHT} radius="var(--radius-md)" />
+          <Skeleton key={row} height={SKELETON_HEIGHT} radius="var(--chakra-radii-md)" />
         ))}
       </div>
     )

@@ -3,7 +3,7 @@ import DangerZone from './components/DangerZone'
 import ProfileCard from './components/ProfileCard'
 import SecurityCard from './components/SecurityCard'
 import { ACCOUNT_COPY } from './constants/accountCopy'
-import styles from './AccountSettingsPage.module.css'
+import styles from './AccountSettingsPage.styles'
 
 /** Profile, password, sessions and account deletion (PLAN.md §5.6). */
 const AccountSettingsPage = () => (

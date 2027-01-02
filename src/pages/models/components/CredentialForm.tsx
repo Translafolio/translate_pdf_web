@@ -18,7 +18,7 @@ import {
   toCredentialInput,
   type CredentialFormValues,
 } from '../models/credentialForm'
-import styles from '../ModelsPage.module.css'
+import styles from '../ModelsPage.styles'
 
 export type CredentialFormProps = {
   id: string

@@ -135,3 +135,18 @@ Open a pull request into `develop`, then `develop` into `main`. Never commit to
 `main` or `develop`. Commits are one per feature, with a short message such as
 `feat:`, `fix:`, `test:`, `chore:`, and no AI co-author line. See `.github/` for
 the workflows and `docs/github-setup.md` for the rulesets.
+
+## Web styling
+
+- Do not create or import `*.css` files, including CSS Modules.
+- Keep styles with the owning React component or in a colocated typed style
+  module. Use Chakra UI style props and semantic tokens for both color modes.
+  For native elements, Radix slots and router links, use the Chakra adapter
+  in `src/styles/css.ts`. Keep app-wide defaults in `src/styles/`.
+- Check light and dark modes, focus states and narrow layouts when changing UI.
+- Switching themes must change colors only. Share the same layout, content,
+  typography, spacing, dimensions and responsive breakpoints across modes.
+  Verify that switching themes at a fixed viewport causes no layout shift.
+- Prefer different background shades and spacing to separate sections. Avoid
+  decorative outlines, borders and divider lines. Keep clear keyboard focus,
+  validation and drag feedback, and retain boundaries needed for usability.

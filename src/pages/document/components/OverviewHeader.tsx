@@ -5,7 +5,7 @@ import DocumentStatusChip from '../../../shared/components/documents/DocumentSta
 import { buttonClasses } from '../../../shared/components/ui/buttonClasses'
 import type { Folder, PdfFile, Run } from '../../../shared/models/api'
 import { OVERVIEW_COPY } from '../constants/overviewCopy'
-import styles from '../DocumentOverviewPage.module.css'
+import styles from '../DocumentOverviewPage.styles'
 
 export type OverviewHeaderProps = {
   /** The file, or null while it loads or when it could not be found. */

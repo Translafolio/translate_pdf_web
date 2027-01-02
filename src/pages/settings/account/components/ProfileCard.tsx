@@ -8,14 +8,14 @@ import { useSignOut } from '../../../../shared/hooks/useSignOut'
 import { errorMessage } from '../../../../shared/utils/api/errorMessage'
 import { formatDate } from '../../../../shared/utils/format'
 import { ACCOUNT_COPY } from '../constants/accountCopy'
-import styles from '../AccountSettingsPage.module.css'
+import styles from '../AccountSettingsPage.styles'
 
 /** Username, email, when the account was made, and sign out. */
 const ProfileCard = () => {
   const user = useCurrentUser()
   const signOut = useSignOut()
 
-  if (user.isPending) return <Skeleton height={160} radius="var(--radius-lg)" />
+  if (user.isPending) return <Skeleton height={160} radius="var(--chakra-radii-lg)" />
   if (user.isError) {
     return (
       <InlineAlert

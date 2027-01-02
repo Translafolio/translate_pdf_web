@@ -7,7 +7,7 @@ import InlineAlert from '../../../shared/components/ui/InlineAlert'
 import { ApiError } from '../../../shared/utils/api/ApiError'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
-import styles from '../WorkspacePage.module.css'
+import styles from '../WorkspacePage.styles'
 
 export type WorkspaceProblemProps = { error: Error; onRetry: () => void }
 
@@ -32,7 +32,11 @@ const WorkspaceProblem = ({ error, onRetry }: WorkspaceProblemProps) => {
           error={error}
           tone="danger"
           title={WORKSPACE_COPY.loadFailed}
-          action={<Button size="sm" onClick={onRetry}>{WORKSPACE_COPY.retry}</Button>}
+          action={
+            <Button size="sm" onClick={onRetry}>
+              {WORKSPACE_COPY.retry}
+            </Button>
+          }
         >
           {errorMessage(error)}
         </InlineAlert>

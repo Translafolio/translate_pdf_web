@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import PdfPage from '../../../shared/components/pdf/PdfPage'
 import { RENDER_PRIORITY } from '../../../shared/utils/pdf/renderQueue'
 import { WORKSPACE_COPY } from '../constants/workspaceCopy'
-import styles from '../WorkspacePage.module.css'
+import styles from '../WorkspacePage.styles'
 
 const THUMB_WIDTH = 92
 /** Room for a portrait page, its number and the gap, so rows can be windowed. */

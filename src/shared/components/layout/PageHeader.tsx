@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import styles from './AppShell.module.css'
+import styles from './shellStyles'
 
 export type PageHeaderProps = {
   title: string

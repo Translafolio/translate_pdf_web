@@ -1,10 +1,8 @@
+import PagedList from '../../../shared/components/ui/PagedList'
 import { Link } from '@tanstack/react-router'
-import { Sparkles } from 'lucide-react'
 import DocumentTable from '../../../shared/components/documents/DocumentTable'
 import Button from '../../../shared/components/ui/Button'
-import Card from '../../../shared/components/ui/Card'
 import Dropzone from '../../../shared/components/ui/Dropzone'
-import EmptyState from '../../../shared/components/ui/EmptyState'
 import InlineAlert from '../../../shared/components/ui/InlineAlert'
 import Panel from '../../../shared/components/ui/Panel'
 import Skeleton from '../../../shared/components/ui/Skeleton'
@@ -12,7 +10,7 @@ import { useTranslatePdf } from '../../../shared/hooks/useTranslatePdf'
 import type { PdfFile } from '../../../shared/models/api'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { DASHBOARD_COPY } from '../constants/dashboardCopy'
-import styles from '../DashboardPage.module.css'
+import styles from '../DashboardPage.styles'
 import RecentDocuments from './RecentDocuments'
 
 const RECENT_COUNT = 6
@@ -37,7 +35,7 @@ const DashboardLibrary = ({ files, isPending, error, onRetry }: DashboardLibrary
       <Panel title={DASHBOARD_COPY.recent}>
         <div className={styles.skeletonRow} aria-busy="true">
           {Array.from({ length: SKELETON_CARDS }, (_, card) => (
-            <Skeleton key={card} height={SKELETON_CARD_HEIGHT} radius="var(--radius-md)" />
+            <Skeleton key={card} height={SKELETON_CARD_HEIGHT} radius="8px" />
           ))}
         </div>
       </Panel>
@@ -58,19 +56,21 @@ const DashboardLibrary = ({ files, isPending, error, onRetry }: DashboardLibrary
   const loaded = files as PdfFile[]
   if (loaded.length === 0) {
     return (
-      <Card>
-        <EmptyState icon={<Sparkles />} title={DASHBOARD_COPY.emptyTitle} description={DASHBOARD_COPY.emptyText} />
-        <Dropzone
-          title={DASHBOARD_COPY.emptyDrop}
-          accept="application/pdf,.pdf"
-          onFiles={([file]) => translatePdf(file)}
-        />
-      </Card>
+      <Dropzone
+        className={styles.emptyLibrary}
+        title={DASHBOARD_COPY.emptyTitle}
+        description={DASHBOARD_COPY.emptyText}
+        accept="application/pdf,.pdf"
+        multiple
+        onFiles={translatePdf}
+      />
     )
   }
   return (
     <>
-      <RecentDocuments files={loaded.slice(0, RECENT_COUNT)} />
+      <PagedList items={loaded} size={RECENT_COUNT} label="Recent documents">
+        {(visible) => <RecentDocuments files={visible} />}
+      </PagedList>
       <Panel
         title={DASHBOARD_COPY.allDocuments}
         actions={
@@ -79,11 +79,9 @@ const DashboardLibrary = ({ files, isPending, error, onRetry }: DashboardLibrary
           </Link>
         }
       >
-        <DocumentTable
-          files={loaded.slice(0, TABLE_COUNT)}
-          caption={DASHBOARD_COPY.allDocuments}
-          variant="compact"
-        />
+        <PagedList items={loaded} size={TABLE_COUNT} label="Documents">
+          {(visible) => <DocumentTable files={visible} caption={DASHBOARD_COPY.allDocuments} variant="compact" />}
+        </PagedList>
       </Panel>
     </>
   )

@@ -6,9 +6,7 @@ const schema = z.object(pageSelectionShape).superRefine(checkPageSelection)
 
 const values = (changes: Partial<z.infer<typeof schema>> = {}) => ({
   pageCount: null,
-  pagesMode: 'all' as const,
-  pageFrom: '',
-  pageTo: '',
+  skipPages: '',
   pageList: '',
   ...changes,
 })
@@ -20,51 +18,21 @@ const issues = (input: ReturnType<typeof values>) => {
 }
 
 describe('checkPageSelection', () => {
-  it('accepts all pages without looking at the other fields', () => {
-    expect(issues(values({ pagesMode: 'all', pageFrom: 'x', pageList: 'x' }))).toEqual({})
+  it('accepts all pages or a combination', () => {
+    expect(issues(values())).toEqual({})
+    expect(issues(values({ pageList: '1-100,110,120', skipPages: '50,56', pageCount: 150 }))).toEqual({})
   })
-
-  it('accepts a range inside the document', () => {
-    expect(issues(values({ pagesMode: 'range', pageFrom: '2', pageTo: '4', pageCount: 5 }))).toEqual({})
+  it.each(['x', '10-2', '3-', '-1', '1-2-3', '1.5', '2,a'])('refuses malformed ranges %s', (pageList) => {
+    expect(issues(values({ pageList }))).toHaveProperty('pageList')
   })
-
-  it('needs both ends of a range', () => {
-    expect(issues(values({ pagesMode: 'range', pageFrom: '', pageTo: ' ' }))).toEqual({
-      pageFrom: 'Enter the first page.',
-      pageTo: 'Enter the last page.',
-    })
-  })
-
-  it('needs whole numbers that exist in the document', () => {
-    expect(issues(values({ pagesMode: 'range', pageFrom: 'a', pageTo: '0' }))).toEqual({
-      pageFrom: 'Use a whole page number.',
-      pageTo: 'Pages start at 1.',
-    })
-    expect(issues(values({ pagesMode: 'range', pageFrom: '1', pageTo: '9', pageCount: 5 }))).toEqual({
-      pageTo: 'The last page is 5.',
-    })
-  })
-
-  it('needs the end of a range to come after its start', () => {
-    expect(issues(values({ pagesMode: 'range', pageFrom: '4', pageTo: '2' }))).toEqual({
-      pageTo: 'End at page 4 or after it.',
-    })
-  })
-
-  it('accepts a list of pages', () => {
-    expect(issues(values({ pagesMode: 'list', pageList: '1, 3' }))).toEqual({})
-  })
-
-  it('explains why a list is refused', () => {
-    expect(issues(values({ pagesMode: 'list', pageList: ' ' }))).toEqual({
-      pageList: 'Enter the page numbers.',
-    })
-    expect(issues(values({ pagesMode: 'list', pageList: '1, x' }))).toEqual({
-      pageList: 'Use page numbers separated by commas, such as 1, 4, 9.',
-    })
-    expect(issues(values({ pagesMode: 'list', pageList: '0' }))).toEqual({ pageList: 'Pages start at 1.' })
-    expect(issues(values({ pagesMode: 'list', pageList: '9', pageCount: 5 }))).toEqual({
-      pageList: 'The last page is 5.',
+  it('checks both fields against the API and document limits', () => {
+    expect(issues(values({ pageList: '0' }))).toEqual({ pageList: 'Pages start at 1.' })
+    expect(issues(values({ pageList: '1501' }))).toEqual({ pageList: 'The last page is 1500.' })
+    expect(issues(values({ skipPages: '2-6', pageCount: 5 }))).toEqual({ skipPages: 'The last page is 5.' })
+    expect(issues(values({ skipPages: '2' }))).toHaveProperty('skipPages')
+    expect(issues(values({ skipPages: '2', pageCount: 1501 }))).toHaveProperty('skipPages')
+    expect(issues(values({ pageList: '2', skipPages: '1-3' }))).toEqual({
+      skipPages: 'Leave at least one page selected.',
     })
   })
 })

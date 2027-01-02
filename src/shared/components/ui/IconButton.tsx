@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react'
-import styles from './Button.module.css'
+import styles from './Button.styles'
 import { buttonClasses, type ButtonSize, type ButtonVariant } from './buttonClasses'
 
 export type IconButtonProps = Omit<ComponentProps<'button'>, 'children'> & {
@@ -25,7 +25,7 @@ const IconButton = ({
     className={buttonClasses({ variant, size, iconOnly: true, className })}
     {...rest}
   >
-    <span className={styles.icon} aria-hidden="true">
+    <span className={`${styles.icon} ${styles.iconOnlyIcon}`} aria-hidden="true">
       {icon}
     </span>
   </button>

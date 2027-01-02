@@ -8,7 +8,7 @@ import { apiClient, unwrap } from '../../../shared/utils/api/apiClient'
 import { renderingProgress, runProgress } from '../../../shared/utils/runs/documentStatus'
 import { isRunSettled } from '../../../shared/utils/runs/runEvents'
 import { ACTIVITY_COPY } from '../constants/activityCopy'
-import styles from '../ActivityPage.module.css'
+import styles from '../ActivityPage.styles'
 
 export type TrackingCellProps = {
   run: Run

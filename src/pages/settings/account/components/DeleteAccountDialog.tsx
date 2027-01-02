@@ -11,7 +11,7 @@ import { errorMessage } from '../../../../shared/utils/api/errorMessage'
 import { ACCOUNT_COPY } from '../constants/accountCopy'
 import { useDeleteAccount } from '../hooks/useDeleteAccount'
 import { DeleteAccountFormSchema, type DeleteAccountFormValues } from '../models/deleteAccountForm'
-import styles from '../AccountSettingsPage.module.css'
+import styles from '../AccountSettingsPage.styles'
 
 export type DeleteAccountDialogProps = { open: boolean; onClose: () => void }
 
