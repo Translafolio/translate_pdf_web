@@ -25,15 +25,6 @@ export default {
     flexDirection: 'column',
     gap: '4',
   }),
-  footer: css({
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '3',
-    color: 'fg.muted',
-    fontSize: 'sm',
-  }),
   skeletonRows: css({
     display: 'flex',
     flexDirection: 'column',

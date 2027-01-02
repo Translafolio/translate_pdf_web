@@ -1,3 +1,4 @@
+import PagedList from '../../../shared/components/ui/PagedList'
 import { Link } from '@tanstack/react-router'
 import { Clock3 } from 'lucide-react'
 import type { DashboardPeriod } from '../../../app/searchParams'
@@ -45,11 +46,21 @@ const FeedBody = ({ period }: FeedBodyProps) => {
       </InlineAlert>
     )
   }
-  const runs = runsInPeriod(recent.runs, period, now).slice(0, MAX_ITEMS)
+  const runs = runsInPeriod(recent.runs, period, now)
   if (runs.length === 0) {
-    return <EmptyState icon={<Clock3 />} title={DASHBOARD_COPY.noActivityTitle} description={DASHBOARD_COPY.noActivityText} />
+    return (
+      <EmptyState
+        icon={<Clock3 />}
+        title={DASHBOARD_COPY.noActivityTitle}
+        description={DASHBOARD_COPY.noActivityText}
+      />
+    )
   }
-  return <ActivityList runs={runs} />
+  return (
+    <PagedList items={runs} size={MAX_ITEMS} label="Recent activity" key={period}>
+      {(visible) => <ActivityList runs={visible} />}
+    </PagedList>
+  )
 }
 
 /** Recent run transitions in the chosen period, from `GET /runs` (PLAN.md §5.1). */

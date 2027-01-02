@@ -1,3 +1,4 @@
+import PagedList from '../../../shared/components/ui/PagedList'
 import { Link } from '@tanstack/react-router'
 import DocumentTable from '../../../shared/components/documents/DocumentTable'
 import Button from '../../../shared/components/ui/Button'
@@ -60,13 +61,16 @@ const DashboardLibrary = ({ files, isPending, error, onRetry }: DashboardLibrary
         title={DASHBOARD_COPY.emptyTitle}
         description={DASHBOARD_COPY.emptyText}
         accept="application/pdf,.pdf"
-        onFiles={([file]) => translatePdf(file)}
+        multiple
+        onFiles={translatePdf}
       />
     )
   }
   return (
     <>
-      <RecentDocuments files={loaded.slice(0, RECENT_COUNT)} />
+      <PagedList items={loaded} size={RECENT_COUNT} label="Recent documents">
+        {(visible) => <RecentDocuments files={visible} />}
+      </PagedList>
       <Panel
         title={DASHBOARD_COPY.allDocuments}
         actions={
@@ -75,11 +79,9 @@ const DashboardLibrary = ({ files, isPending, error, onRetry }: DashboardLibrary
           </Link>
         }
       >
-        <DocumentTable
-          files={loaded.slice(0, TABLE_COUNT)}
-          caption={DASHBOARD_COPY.allDocuments}
-          variant="compact"
-        />
+        <PagedList items={loaded} size={TABLE_COUNT} label="Documents">
+          {(visible) => <DocumentTable files={visible} caption={DASHBOARD_COPY.allDocuments} variant="compact" />}
+        </PagedList>
       </Panel>
     </>
   )

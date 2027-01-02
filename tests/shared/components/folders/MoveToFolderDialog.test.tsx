@@ -28,6 +28,11 @@ describe('MoveToFolderDialog', () => {
     act(() => useMoveToFolder.getState().show(file))
     return view
   }
+  const openMany = async (files: ReturnType<typeof makeFile>[]) => {
+    const view = await renderWithRouter(<MoveToFolderDialog />)
+    act(() => useMoveToFolder.getState().showMany(files))
+    return view
+  }
   const folderSelect = () => screen.getByRole('combobox', { name: FOLDER_LABELS.moveLabel })
   const pick = async (name: string) => {
     await userEvent.click(folderSelect())
@@ -44,7 +49,9 @@ describe('MoveToFolderDialog', () => {
     const move = vi.spyOn(folderApi, 'moveFile')
     await open()
     await waitFor(() => expect(folderSelect()).toHaveTextContent('Alpha'))
-    expect(screen.getByRole('dialog', { name: FOLDER_LABELS.moveTitle })).toHaveAccessibleDescription(FOLDER_LABELS.moveText('book.pdf'))
+    expect(screen.getByRole('dialog', { name: FOLDER_LABELS.moveTitle })).toHaveAccessibleDescription(
+      FOLDER_LABELS.moveText('book.pdf'),
+    )
     await userEvent.click(screen.getByRole('button', { name: FOLDER_LABELS.move }))
     expect(move).not.toHaveBeenCalled()
     expect(useMoveToFolder.getState().file).toBeNull()
@@ -123,5 +130,48 @@ describe('MoveToFolderDialog', () => {
     await open()
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(useMoveToFolder.getState().file).toBeNull())
+  })
+
+  it('moves a mixed batch only after a target is selected and skips files already there', async () => {
+    const move = vi
+      .spyOn(folderApi, 'moveFile')
+      .mockImplementation(async (id, folderId) => makeFile({ id, folder_id: folderId }))
+    const files = [makeFile({ id: 'one', folder_id: 'f1' }), makeFile({ id: 'two', folder_id: 'f2' })]
+    await openMany(files)
+    await waitFor(() => expect(folderSelect()).toBeEnabled())
+    expect(screen.getByRole('button', { name: FOLDER_LABELS.move })).toBeDisabled()
+    fireEvent.submit(document.getElementById('move-to-folder') as HTMLFormElement)
+    expect(move).not.toHaveBeenCalled()
+    await pick('Beta')
+    await userEvent.click(screen.getByRole('button', { name: FOLDER_LABELS.move }))
+    await waitFor(() => expect(useMoveToFolder.getState().files).toEqual([]))
+    expect(move).toHaveBeenCalledTimes(1)
+    expect(move).toHaveBeenCalledWith('one', 'f2')
+  })
+
+  it('closes a same-folder batch without sending redundant moves', async () => {
+    const move = vi.spyOn(folderApi, 'moveFile')
+    await openMany([makeFile({ id: 'one', folder_id: 'f1' }), makeFile({ id: 'two', folder_id: 'f1' })])
+    await waitFor(() => expect(folderSelect()).toHaveTextContent('Alpha'))
+    await userEvent.click(screen.getByRole('button', { name: FOLDER_LABELS.move }))
+    await waitFor(() => expect(useMoveToFolder.getState().files).toEqual([]))
+    expect(move).not.toHaveBeenCalled()
+  })
+
+  it('keeps a failed batch open so the remaining move can be retried', async () => {
+    const move = vi
+      .spyOn(folderApi, 'moveFile')
+      .mockRejectedValueOnce(new TypeError('offline'))
+      .mockImplementation(async (id, folderId) => makeFile({ id, folder_id: folderId }))
+    await openMany([makeFile({ id: 'one', folder_id: 'f1' }), makeFile({ id: 'two', folder_id: 'f2' })])
+    await waitFor(() => expect(folderSelect()).toBeEnabled())
+    await pick('Beta')
+    await userEvent.click(screen.getByRole('button', { name: FOLDER_LABELS.move }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(FOLDER_LABELS.moveFailed)
+    expect(useMoveToFolder.getState().files).toHaveLength(2)
+    await userEvent.click(screen.getByRole('button', { name: FOLDER_LABELS.move }))
+    await waitFor(() => expect(useMoveToFolder.getState().files).toEqual([]))
+    expect(move).toHaveBeenCalledTimes(2)
+    expect(move.mock.calls.map(([id]) => id)).toEqual(['one', 'one'])
   })
 })

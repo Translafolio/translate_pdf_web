@@ -41,6 +41,11 @@ export default {
     position: 'relative',
     display: 'flex',
     alignItems: 'center',
+    borderRadius: 'md',
+    transition: 'background 120ms ease-out',
+    "&[data-drop-target='true']": {
+      background: 'colorPalette.subtle',
+    },
     '& > a': {
       flex: '1',
       minWidth: '0',
@@ -76,6 +81,14 @@ export default {
     gap: '1',
     padding: '0 {spacing.3}',
     color: 'fg.muted',
+    fontSize: 'sm',
+  }),
+  moveProblem: css({
+    margin: '0',
+    padding: '{spacing.2} {spacing.3}',
+    borderRadius: 'md',
+    background: 'red.subtle',
+    color: 'red.fg',
     fontSize: 'sm',
   }),
   loadingRow: css({

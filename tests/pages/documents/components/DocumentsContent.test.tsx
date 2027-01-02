@@ -7,6 +7,15 @@ import { renderWithRouter } from '@support/renderWithRouter'
 import DocumentsContent, { type DocumentsContentProps } from '@/pages/documents/components/DocumentsContent'
 import { DOCUMENTS_COPY } from '@/pages/documents/constants/documentsCopy'
 
+vi.mock('@/shared/components/documents/PdfThumbnail', () => ({ default: () => null }))
+const seen = vi.hoisted(() => ({ mosaic: undefined as unknown }))
+vi.mock('@/shared/components/documents/DocumentMosaic', () => ({
+  default: (props: { files: Array<{ name: string }> }) => {
+    seen.mosaic = props
+    return <p>mosaic view</p>
+  },
+}))
+
 const source = (changes: Partial<DocumentsContentProps['source']> = {}): DocumentsContentProps['source'] => ({
   isPending: false,
   error: null,
@@ -19,13 +28,39 @@ const source = (changes: Partial<DocumentsContentProps['source']> = {}): Documen
 })
 const open = (props: Partial<DocumentsContentProps> = {}) => {
   mockGet()
-  return renderWithRouter(<DocumentsContent source={source()} reason="library" onShowAll={vi.fn()} onClearFilters={vi.fn()} onFile={vi.fn()} {...props} />)
+  return renderWithRouter(
+    <DocumentsContent
+      source={source()}
+      reason="library"
+      onShowAll={vi.fn()}
+      onClearFilters={vi.fn()}
+      onFile={vi.fn()}
+      {...props}
+    />,
+  )
 }
 
 describe('DocumentsContent', () => {
   it('lists the documents', async () => {
     await open()
     expect(screen.getByText('alpha.pdf')).toBeInTheDocument()
+  })
+
+  it('shows distinct pages after another cursor page is loaded', async () => {
+    const files = Array.from({ length: 11 }, (_, index) => makeFile({ id: `file-${index}`, name: `file-${index}.pdf` }))
+    await open({ source: source({ files }), pageKey: 'library' })
+    expect(screen.getByText('file-0.pdf')).toBeInTheDocument()
+    expect(screen.queryByText('file-10.pdf')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByText('file-10.pdf')).toBeInTheDocument()
+    expect(screen.queryByText('file-0.pdf')).not.toBeInTheDocument()
+    expect(screen.getByLabelText(DOCUMENTS_COPY.title)).toHaveTextContent('2 / 2')
+  })
+
+  it('shows the mosaic when selected', async () => {
+    await open({ view: 'mosaic' })
+    expect(screen.getByText('mosaic view')).toBeInTheDocument()
+    expect(seen.mosaic).toMatchObject({ files: [{ name: 'alpha.pdf' }] })
   })
 
   it('shows placeholders while the first page loads', async () => {

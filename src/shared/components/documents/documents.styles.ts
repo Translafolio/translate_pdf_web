@@ -55,6 +55,81 @@ export default {
       color: 'colorPalette.fg',
       textDecoration: 'underline',
     },
+    '&:active': {
+      cursor: 'grabbing',
+    },
+  }),
+  selection: css({
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: '40px',
+    minHeight: '40px',
+    '& input': {
+      width: '4',
+      height: '4',
+      accentColor: 'colorPalette.solid',
+    },
+  }),
+  mosaic: css({
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 220px), 1fr))',
+    gap: '3',
+  }),
+  mosaicCard: css({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '3',
+    minWidth: '0',
+    padding: '3',
+    borderRadius: 'lg',
+    background: 'bg.muted',
+    '&[data-selected=true]': {
+      background: 'colorPalette.subtle',
+    },
+  }),
+  mosaicTop: css({
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '2',
+  }),
+  mosaicName: css({
+    display: 'flex',
+    alignItems: 'center',
+    gap: '2',
+    minWidth: '0',
+  }),
+  mosaicIcon: css({
+    display: 'grid',
+    flexShrink: '0',
+    placeItems: 'center',
+    width: '8',
+    height: '8',
+    borderRadius: 'md',
+    background: 'colorPalette.subtle',
+    color: 'colorPalette.solid',
+    '& svg': {
+      width: '4',
+      height: '4',
+    },
+  }),
+  mosaicDetails: css({
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '{spacing.1} {spacing.3}',
+    color: 'fg.muted',
+    fontSize: 'sm',
+    fontVariantNumeric: 'tabular-nums',
+  }),
+  selectionToolbar: css({
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: '2',
+    padding: '{spacing.2} {spacing.3}',
+    borderRadius: 'lg',
+    background: 'bg.subtle',
   }),
   muted: css({
     color: 'fg.muted',
@@ -93,6 +168,20 @@ export default {
   thumbnailSkeleton: css({
     position: 'absolute',
     inset: '0',
+  }),
+  thumbnailMini: css({
+    flexShrink: '0',
+    width: '32px',
+    height: '40px',
+    aspectRatio: 'auto',
+    borderRadius: 'sm',
+    '& img': {
+      objectFit: 'contain',
+    },
+    '& > svg': {
+      width: '16px',
+      height: '16px',
+    },
   }),
   dropArea: css({
     position: 'relative',

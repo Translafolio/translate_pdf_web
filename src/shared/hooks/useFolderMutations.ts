@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import type { Folder, PdfFile } from '../models/api'
+import type { Folder } from '../models/api'
 import { updateCachedFiles } from '../utils/api/fileCache'
 import { createFolder, deleteFolder, isNotFound, moveFile, renameFolder } from '../utils/api/folders'
 import { queryKeys } from '../utils/api/queryKeys'
@@ -9,8 +9,7 @@ const byName = (a: Folder, b: Folder) => a.name.localeCompare(b.name, undefined,
 const updateFolders = (queryClient: QueryClient, change: (folders: Folder[]) => Folder[]) =>
   queryClient.setQueryData<Folder[]>(queryKeys.folders, (folders) => folders && change(folders))
 
-const refreshFolders = (queryClient: QueryClient) =>
-  void queryClient.invalidateQueries({ queryKey: queryKeys.folders })
+const refreshFolders = (queryClient: QueryClient) => void queryClient.invalidateQueries({ queryKey: queryKeys.folders })
 
 /** Fetches the folders and the file lists again, after files changed folder. */
 const refreshLibrary = (queryClient: QueryClient) => {
@@ -50,19 +49,19 @@ export const useDeleteFolder = () => {
   })
 }
 
-type MoveFile = { file: PdfFile; folderId: string | null }
+export type MoveFile = { fileId: string; previousFolderId: string | null; folderId: string | null }
 
 /** Moves a document to a folder, or out of its folder with null. */
 export const useMoveFile = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ file, folderId }: MoveFile) => moveFile(file.id, folderId),
-    onSuccess: (moved, { file }) => {
+    mutationFn: ({ fileId, folderId }: MoveFile) => moveFile(fileId, folderId),
+    onSuccess: (moved, { previousFolderId }) => {
       updateCachedFiles(queryClient, (cached) => (cached.id === moved.id ? moved : cached))
-      if (file.folder_id !== moved.folder_id) {
+      if (previousFolderId !== moved.folder_id) {
         updateFolders(queryClient, (folders) =>
           folders.map((folder) => {
-            if (folder.id === file.folder_id) return { ...folder, file_count: Math.max(folder.file_count - 1, 0) }
+            if (folder.id === previousFolderId) return { ...folder, file_count: Math.max(folder.file_count - 1, 0) }
             if (folder.id === moved.folder_id) return { ...folder, file_count: folder.file_count + 1 }
             return folder
           }),

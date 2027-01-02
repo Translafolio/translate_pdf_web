@@ -1,6 +1,4 @@
-import { Link } from '@tanstack/react-router'
-import { FileText } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type DragEvent } from 'react'
 import { DOCUMENT_LABELS } from '../../constants/documentLabels'
 import { UI_LABELS } from '../../constants/uiLabels'
 import { useDocumentDownloads } from '../../hooks/useFileActions'
@@ -13,11 +11,18 @@ import InlineAlert from '../ui/InlineAlert'
 import Table, { type TableColumn } from '../ui/Table'
 import DeleteFileDialog from './DeleteFileDialog'
 import DocumentActionsMenu from './DocumentActionsMenu'
+import DocumentNameLink from './DocumentNameLink'
+import FileSelectionCheckbox from './FileSelectionCheckbox'
+import PdfThumbnail from './PdfThumbnail'
+import { startFileDrag } from '../../utils/files/fileDrag'
 import styles from './documents.styles'
 
 export type DocumentTableProps = {
   files: PdfFile[]
+  selectedFiles?: PdfFile[]
   caption?: string
+  selectedIds?: ReadonlySet<string>
+  onToggleSelected?: (file: PdfFile, checked: boolean) => void
   /** Compact shows only name, upload time, translated pages and actions, as on the dashboard. */
   variant?: 'full' | 'compact'
 }
@@ -37,14 +42,15 @@ const RelativeTime = ({ iso, now }: { iso: string; now: number }) => (
   </time>
 )
 
-const NameCell = ({ file }: { file: PdfFile }) => (
-  <span data-file-name className={styles.nameCell}>
-    <span className={styles.fileIcon} aria-hidden="true">
-      <FileText />
-    </span>
-    <Link to="/documents/$fileId" params={{ fileId: file.id }} className={styles.nameLink} title={file.name}>
-      {file.name}
-    </Link>
+const NameCell = ({ file, selectedFiles }: { file: PdfFile; selectedFiles?: PdfFile[] }) => (
+  <span
+    data-file-name
+    className={styles.nameCell}
+    draggable
+    onDragStart={(event: DragEvent<HTMLSpanElement>) => startFileDrag(event.dataTransfer, file, selectedFiles)}
+  >
+    <PdfThumbnail file={file} className={styles.thumbnailMini} />
+    <DocumentNameLink file={file} />
   </span>
 )
 
@@ -66,8 +72,35 @@ const ActionsCell = ({ file, context }: RowProps) => (
 
 const COMPACT_COLUMNS = new Set(['name', 'uploaded', 'translated', 'actions'])
 
-const buildColumns = (context: RowContext): TableColumn<PdfFile>[] => [
-  { id: 'name', header: DOCUMENT_LABELS.name, primary: true, cell: (file) => <NameCell file={file} /> },
+const buildColumns = (
+  context: RowContext,
+  selectedFiles?: PdfFile[],
+  selectedIds?: ReadonlySet<string>,
+  onToggleSelected?: (file: PdfFile, checked: boolean) => void,
+): TableColumn<PdfFile>[] => [
+  ...(onToggleSelected
+    ? [
+        {
+          id: 'selection',
+          header: DOCUMENT_LABELS.selection,
+          hideHeader: true,
+          align: 'start' as const,
+          cell: (file: PdfFile) => (
+            <FileSelectionCheckbox
+              file={file}
+              checked={selectedIds?.has(file.id) ?? false}
+              onChange={(checked) => onToggleSelected(file, checked)}
+            />
+          ),
+        },
+      ]
+    : []),
+  {
+    id: 'name',
+    header: DOCUMENT_LABELS.name,
+    primary: true,
+    cell: (file) => <NameCell file={file} selectedFiles={selectedFiles} />,
+  },
   {
     id: 'pages',
     header: DOCUMENT_LABELS.pages,
@@ -106,16 +139,28 @@ const buildColumns = (context: RowContext): TableColumn<PdfFile>[] => [
 ]
 
 /** Files with how much of each is translated, and row actions. Becomes cards on narrow containers. */
-const DocumentTable = ({ files, caption = DOCUMENT_LABELS.tableCaption, variant = 'full' }: DocumentTableProps) => {
+const DocumentTable = ({
+  files,
+  selectedFiles,
+  caption = DOCUMENT_LABELS.tableCaption,
+  variant = 'full',
+  selectedIds,
+  onToggleSelected,
+}: DocumentTableProps) => {
   const now = useNow()
   const downloads = useDocumentDownloads()
   const [toDelete, setToDelete] = useState<PdfFile | null>(null)
-  const allColumns = buildColumns({
-    now,
-    onDownloadOriginal: downloads.original,
-    onDownloadTranslation: downloads.translation,
-    onDelete: setToDelete,
-  })
+  const allColumns = buildColumns(
+    {
+      now,
+      onDownloadOriginal: downloads.original,
+      onDownloadTranslation: downloads.translation,
+      onDelete: setToDelete,
+    },
+    selectedFiles,
+    selectedIds,
+    onToggleSelected,
+  )
   const columns = variant === 'compact' ? allColumns.filter((column) => COMPACT_COLUMNS.has(column.id)) : allColumns
 
   return (

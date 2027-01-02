@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import type { DocumentsSearch } from '../../../app/searchParams'
+import DocumentViewToggle from '../../../shared/components/documents/DocumentViewToggle'
 import Button from '../../../shared/components/ui/Button'
 import SegmentedControl from '../../../shared/components/ui/SegmentedControl'
 import { DOCUMENTS_COPY, STATUS_OPTIONS, type StatusOption } from '../constants/documentsCopy'
@@ -19,6 +20,10 @@ const DocumentsToolbar = ({ search, countLabel, onChange }: DocumentsToolbarProp
       options={STATUS_OPTIONS}
       value={search.status ?? 'all'}
       onValueChange={(value) => onChange({ ...search, status: value === 'all' ? undefined : value })}
+    />
+    <DocumentViewToggle
+      value={search.view ?? 'list'}
+      onChange={(view) => onChange({ ...search, view: view === 'list' ? undefined : view })}
     />
     {search.q ? (
       <span className={styles.query}>

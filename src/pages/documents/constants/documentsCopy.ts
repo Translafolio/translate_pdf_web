@@ -13,7 +13,6 @@ export const DOCUMENTS_COPY = {
   resultsFor: (query: string) => `Results for “${query}”`,
   clearSearch: 'Clear search',
   clearFilters: 'Clear filters',
-  loadMore: 'Load more',
   loadFailed: "Couldn't load your documents",
   retry: 'Try again',
   emptyTitle: 'Drop a PDF here to translate it',
@@ -31,7 +30,8 @@ export const DOCUMENTS_COPY = {
   showAll: 'Show all documents',
   noMatchTitle: 'No documents match',
   noMatchText: 'Try another name or status.',
-  count: (loaded: number, more: boolean) => `${loaded}${more ? '+' : ''} ${loaded === 1 && !more ? 'document' : 'documents'}`,
+  count: (loaded: number, more: boolean) =>
+    `${loaded}${more ? '+' : ''} ${loaded === 1 && !more ? 'document' : 'documents'}`,
 } as const
 
 export const STATUS_OPTIONS: { value: StatusOption; label: string }[] = [

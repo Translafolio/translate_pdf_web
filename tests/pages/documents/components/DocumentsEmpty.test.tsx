@@ -11,12 +11,15 @@ const open = (reason: EmptyReason) => {
 }
 
 describe('DocumentsEmpty', () => {
-  it('invites a first PDF when the library is empty, and hands over the one dropped', async () => {
+  it('invites a first PDF when the library is empty, and hands over all dropped PDFs', async () => {
     const { onFile } = open('library')
     expect(screen.getByText(DOCUMENTS_COPY.emptyTitle)).toBeInTheDocument()
-    const file = new File(['x'], 'first.pdf', { type: 'application/pdf' })
-    await userEvent.upload(document.querySelector('input[type="file"]') as HTMLInputElement, file)
-    expect(onFile).toHaveBeenCalledWith(file)
+    const files = [
+      new File(['x'], 'first.pdf', { type: 'application/pdf' }),
+      new File(['y'], 'second.pdf', { type: 'application/pdf' }),
+    ]
+    await userEvent.upload(document.querySelector('input[type="file"]') as HTMLInputElement, files)
+    expect(onFile).toHaveBeenCalledWith(files)
   })
 
   it('offers to clear the filters when nothing matches', async () => {
@@ -26,10 +29,13 @@ describe('DocumentsEmpty', () => {
     expect(onClearFilters).toHaveBeenCalledOnce()
   })
 
-  it.each(['folder', 'unsorted', 'missing-folder'] as const)('says why the %s shows nothing, and shows all documents', async (reason) => {
-    const { onShowAll } = open(reason)
-    expect(screen.getByText(DOCUMENTS_COPY.emptyFolders[reason].title)).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: DOCUMENTS_COPY.showAll }))
-    expect(onShowAll).toHaveBeenCalledOnce()
-  })
+  it.each(['folder', 'unsorted', 'missing-folder'] as const)(
+    'says why the %s shows nothing, and shows all documents',
+    async (reason) => {
+      const { onShowAll } = open(reason)
+      expect(screen.getByText(DOCUMENTS_COPY.emptyFolders[reason].title)).toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: DOCUMENTS_COPY.showAll }))
+      expect(onShowAll).toHaveBeenCalledOnce()
+    },
+  )
 })

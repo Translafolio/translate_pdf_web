@@ -1,13 +1,16 @@
 import { HardDrive, SearchX } from 'lucide-react'
+import type { LibraryView } from '../../../app/searchParams'
 import DeleteFileDialog from '../../../shared/components/documents/DeleteFileDialog'
 import Button from '../../../shared/components/ui/Button'
 import EmptyState from '../../../shared/components/ui/EmptyState'
 import InlineAlert from '../../../shared/components/ui/InlineAlert'
+import PagedList from '../../../shared/components/ui/PagedList'
 import Skeleton from '../../../shared/components/ui/Skeleton'
 import type { PdfFile } from '../../../shared/models/api'
 import { errorMessage } from '../../../shared/utils/api/errorMessage'
 import { STORAGE_COPY } from '../constants/storageCopy'
 import styles from '../StoragePage.styles'
+import StorageMosaic from './StorageMosaic'
 import StorageTable from './StorageTable'
 
 const SKELETON_ROWS = 6
@@ -19,7 +22,13 @@ export type StorageContentProps = {
   rows: PdfFile[]
   /** Documents before the name filter. */
   totalCount: number
+  matchingCount: number
   totalBytes: number
+  view?: LibraryView
+  pageKey?: string
+  selectedFiles?: PdfFile[]
+  selectedIds?: ReadonlySet<string>
+  onToggleSelected?: (file: PdfFile, checked: boolean) => void
   toDelete: PdfFile | null
   onDelete: (file: PdfFile | null) => void
   onRetry: () => void
@@ -32,7 +41,13 @@ const StorageContent = ({
   error,
   rows,
   totalCount,
+  matchingCount,
   totalBytes,
+  view = 'list',
+  pageKey = 'storage',
+  selectedFiles,
+  selectedIds,
+  onToggleSelected,
   toDelete,
   onDelete,
   onRetry,
@@ -66,7 +81,7 @@ const StorageContent = ({
   if (totalCount === 0) {
     return <EmptyState icon={<HardDrive />} title={STORAGE_COPY.emptyTitle} description={STORAGE_COPY.emptyText} />
   }
-  if (rows.length === 0) {
+  if (matchingCount === 0) {
     return (
       <EmptyState
         icon={<SearchX />}
@@ -78,7 +93,29 @@ const StorageContent = ({
   }
   return (
     <>
-      <StorageTable files={rows} total={totalBytes} onDelete={onDelete} />
+      <PagedList key={pageKey} items={rows} label={STORAGE_COPY.caption}>
+        {(pageRows) =>
+          view === 'mosaic' ? (
+            <StorageMosaic
+              files={pageRows}
+              total={totalBytes}
+              selectedFiles={selectedFiles}
+              selectedIds={selectedIds}
+              onToggleSelected={onToggleSelected}
+              onDelete={onDelete}
+            />
+          ) : (
+            <StorageTable
+              files={pageRows}
+              total={totalBytes}
+              selectedFiles={selectedFiles}
+              selectedIds={selectedIds}
+              onToggleSelected={onToggleSelected}
+              onDelete={onDelete}
+            />
+          )
+        }
+      </PagedList>
       <DeleteFileDialog file={toDelete} onClose={() => onDelete(null)} />
     </>
   )

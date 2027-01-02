@@ -15,10 +15,13 @@ export const STORAGE_COPY = {
   usageFailed: "Couldn't load your storage totals",
   search: 'Search by name',
   sort: 'Sort by',
-  count: (shown: number, total: number) =>
-    shown === total ? `${total} ${total === 1 ? 'document' : 'documents'}` : `${shown} of ${total} documents`,
+  count: (shown: number, total: number) => {
+    if (shown === total) return `${total} ${total === 1 ? 'document' : 'documents'}`
+    return `${shown} of ${total} documents`
+  },
   caption: 'Your documents and their sizes',
   columns: {
+    select: 'Select',
     name: 'Name',
     size: 'Size',
     pages: 'Pages',

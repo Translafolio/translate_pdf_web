@@ -25,6 +25,6 @@ export const updateCachedFiles = (queryClient: QueryClient, change: (file: PdfFi
     }))
     queryClient.setQueryData<InfiniteData<FilePage>>(key, { ...list, pages })
   }
-  queryClient.setQueryData<PdfFile[]>(queryKeys.allFiles, (files) => files?.map(change))
+  queryClient.setQueriesData<PdfFile[]>({ queryKey: queryKeys.allFiles }, (files) => files?.map(change))
   queryClient.setQueriesData<PdfFile>({ queryKey: queryKeys.fileDetails }, (file) => file && change(file))
 }

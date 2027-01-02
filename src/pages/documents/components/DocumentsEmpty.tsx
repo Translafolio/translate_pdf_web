@@ -21,7 +21,7 @@ export type DocumentsEmptyProps = {
   reason: EmptyReason
   onShowAll: () => void
   onClearFilters: () => void
-  onFile: (file: File) => void
+  onFile: (files: File[]) => void
 }
 
 /** What the documents page says when there is nothing to list, with the next step. */
@@ -30,11 +30,7 @@ const DocumentsEmpty = ({ reason, onShowAll, onClearFilters, onFile }: Documents
     return (
       <Card>
         <EmptyState icon={<Files />} title={DOCUMENTS_COPY.emptyTitle} description={DOCUMENTS_COPY.emptyText} />
-        <Dropzone
-          title={DOCUMENTS_COPY.emptyDropTitle}
-          accept="application/pdf,.pdf"
-          onFiles={([file]) => onFile(file)}
-        />
+        <Dropzone title={DOCUMENTS_COPY.emptyDropTitle} accept="application/pdf,.pdf" multiple onFiles={onFile} />
       </Card>
     )
   }
