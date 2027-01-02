@@ -1,3 +1,4 @@
+import PagedList from '../../../../shared/components/ui/PagedList'
 import { X } from 'lucide-react'
 import ExistingFileField from '../../../../shared/components/translate/ExistingFileField'
 import FileField from '../../../../shared/components/translate/FileField'
@@ -6,7 +7,6 @@ import IconButton from '../../../../shared/components/ui/IconButton'
 import InlineAlert from '../../../../shared/components/ui/InlineAlert'
 import SegmentedControl from '../../../../shared/components/ui/SegmentedControl'
 import { TRANSLATE_LABELS } from '../../../../shared/constants/translateLabels'
-import { useAllFiles } from '../../../../shared/hooks/useFiles'
 import { formatBytes } from '../../../../shared/utils/format'
 import FileRow from '../../components/FileRow'
 import MoveButtons from '../../components/MoveButtons'
@@ -30,17 +30,10 @@ const describe = (source: PdfSource) =>
 
 /** One PDF, dropped or picked from the documents. */
 const SingleSource = ({ pdfs }: { pdfs: PdfSources }) => {
-  const files = useAllFiles(pdfs.kind === 'stored')
   const [source] = pdfs.sources
 
   if (pdfs.kind === 'stored') {
-    return (
-      <ExistingFileField
-        files={files}
-        fileId={source?.kind === 'stored' ? source.file.id : ''}
-        onFileChange={pdfs.addStored}
-      />
-    )
+    return <ExistingFileField selected={source?.kind === 'stored' ? source.file : null} onFileChange={pdfs.addStored} />
   }
   return (
     <FileField
@@ -57,17 +50,16 @@ const SingleSource = ({ pdfs }: { pdfs: PdfSources }) => {
 
 /** Several PDFs from both places, in the order they are joined. */
 const SourceList = ({ pdfs }: { pdfs: PdfSources }) => {
-  const files = useAllFiles(pdfs.kind === 'stored')
   const { sources } = pdfs
 
   return (
     <>
       {pdfs.kind === 'stored' ? (
-        <ExistingFileField files={files} fileId="" onFileChange={pdfs.addStored} />
+        <ExistingFileField selected={null} onFileChange={pdfs.addStored} />
       ) : (
         <Dropzone
           title={PDF_TOOLS_COPY.dropTitleMany}
-          description={TRANSLATE_LABELS.dropHint}
+          description="Add up to 20 PDFs, then arrange them in merge order."
           accept={ACCEPT}
           multiple
           onFiles={pdfs.addUploads}
@@ -75,29 +67,33 @@ const SourceList = ({ pdfs }: { pdfs: PdfSources }) => {
       )}
       {pdfs.problem ? <InlineAlert tone="warning" title={pdfs.problem} /> : null}
       {sources.length === 0 ? null : (
-        <ol className={styles.files} aria-label={PDF_TOOLS_COPY.files}>
-          {sources.map((source, index) => (
-            <li key={source.id}>
-              <FileRow name={source.file.name} meta={describe(source)}>
-                <span className={styles.fileActions}>
-                  <MoveButtons
-                    name={source.file.name}
-                    index={index}
-                    count={sources.length}
-                    onMove={(step) => pdfs.move(source.id, step)}
-                  />
-                  <IconButton
-                    size="sm"
-                    variant="ghost"
-                    label={TOOL_RUN_COPY.remove(source.file.name)}
-                    icon={<X />}
-                    onClick={() => pdfs.remove(source.id)}
-                  />
-                </span>
-              </FileRow>
-            </li>
-          ))}
-        </ol>
+        <PagedList items={sources} label="Merge files">
+          {(visible) => (
+            <ol className={styles.files} aria-label={PDF_TOOLS_COPY.files}>
+              {visible.map((source) => (
+                <li key={source.id}>
+                  <FileRow name={source.file.name} meta={describe(source)}>
+                    <span className={styles.fileActions}>
+                      <MoveButtons
+                        name={source.file.name}
+                        index={sources.indexOf(source)}
+                        count={sources.length}
+                        onMove={(step) => pdfs.move(source.id, step)}
+                      />
+                      <IconButton
+                        size="sm"
+                        variant="ghost"
+                        label={TOOL_RUN_COPY.remove(source.file.name)}
+                        icon={<X />}
+                        onClick={() => pdfs.remove(source.id)}
+                      />
+                    </span>
+                  </FileRow>
+                </li>
+              ))}
+            </ol>
+          )}
+        </PagedList>
       )}
     </>
   )

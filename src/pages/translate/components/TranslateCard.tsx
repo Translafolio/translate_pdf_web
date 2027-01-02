@@ -18,7 +18,8 @@ const TranslateCard = ({ stored }: { stored: PdfFile | null }) => {
   const router = useRouter()
   const canGoBack = useCanGoBack()
   const settings = useLlmSettings()
-  const [upload] = useState(() => useDroppedPdf.getState().file)
+  const [drop] = useState(() => useDroppedPdf.getState())
+  const [count, setCount] = useState(stored ? 0 : drop.stored.length || drop.files.length)
 
   // The dropped PDF belongs to this visit only.
   useEffect(() => () => useDroppedPdf.getState().setFile(null), [])
@@ -36,7 +37,14 @@ const TranslateCard = ({ stored }: { stored: PdfFile | null }) => {
   return (
     <Card className={styles.card}>
       <ModelSettingsNotice settings={settings}>{TRANSLATE_LABELS.settingsText}</ModelSettingsNotice>
-      <TranslateForm id={formId} stored={stored} upload={stored ? null : upload} onSubmitted={showProgress} />
+      <TranslateForm
+        id={formId}
+        stored={stored}
+        upload={stored ? null : drop.file}
+        batch={stored ? [] : drop.stored.length ? drop.stored : drop.files}
+        onCount={setCount}
+        onSubmitted={showProgress}
+      />
       <footer className={styles.actions}>
         <Button
           type="submit"
@@ -46,7 +54,7 @@ const TranslateCard = ({ stored }: { stored: PdfFile | null }) => {
           // Without saved models the run would be refused (`llm_settings_required`).
           disabled={settings.data === null}
         >
-          {TRANSLATE_LABELS.submit}
+          {count > 1 ? `Translate ${count} files` : TRANSLATE_LABELS.submit}
         </Button>
         <Button onClick={leave}>{TRANSLATE_LABELS.cancel}</Button>
       </footer>

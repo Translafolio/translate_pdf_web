@@ -6,7 +6,7 @@ const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files'
  * Drop a file anywhere on a page to translate it (PLAN.md §5.2). Spread
  * `handlers` on the page's container and show an overlay while `isDragging`.
  */
-export const usePdfDrop = (onFile: (file: File) => void) => {
+export const usePdfDrop = (onFile: (file: File | File[]) => void) => {
   const [isDragging, setIsDragging] = useState(false)
   // dragenter and dragleave fire for every child, so count them.
   const depth = useRef(0)
@@ -32,7 +32,7 @@ export const usePdfDrop = (onFile: (file: File) => void) => {
       depth.current = 0
       setIsDragging(false)
       const file = event.dataTransfer.files[0]
-      if (file) onFile(file)
+      if (file) onFile(event.dataTransfer.files.length > 1 ? Array.from(event.dataTransfer.files) : file)
     },
   }
 

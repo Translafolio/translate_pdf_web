@@ -1,3 +1,4 @@
+vi.mock('@/pages/tools/pdf/components/PdfSourcePreview', () => ({ default: () => null }))
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -10,7 +11,13 @@ import { makeFile } from '@support/factories'
 
 type Seen = {
   source?: { pdfs: unknown; multiple: boolean }
-  option?: { tool: { id: string }; settings: { text: string }; pageCount: unknown; error: string | null; onChange: (settings: unknown) => void }
+  option?: {
+    tool: { id: string }
+    settings: { text: string }
+    pageCount: unknown
+    error: string | null
+    onChange: (settings: unknown) => void
+  }
   result?: { file: File; note?: string; onUsed: () => void }
   sourcesOptions?: { multiple: boolean; countPages: boolean }
 }
@@ -49,12 +56,23 @@ vi.mock('@/pages/tools/components/ToolResult', () => ({
 }))
 
 const tool = (id: PdfToolId) => PDF_TOOLS.find((candidate) => candidate.id === id)!
-const upload = (name: string, pageCount: PdfSource['pageCount'] = 10, size = 100): PdfSource => ({ id: name, kind: 'upload', file: new File(['x'.repeat(size)], name, { type: 'application/pdf' }), pageCount })
-const stored = (id: string, name: string): PdfSource => ({ id, kind: 'stored', file: makeFile({ id, name, page_count: 5, size_bytes: 4000 }) as never, pageCount: 5 })
+const upload = (name: string, pageCount: PdfSource['pageCount'] = 10, size = 100): PdfSource => ({
+  id: name,
+  kind: 'upload',
+  file: new File(['x'.repeat(size)], name, { type: 'application/pdf' }),
+  pageCount,
+})
+const stored = (id: string, name: string): PdfSource => ({
+  id,
+  kind: 'stored',
+  file: makeFile({ id, name, page_count: 5, size_bytes: 4000 }) as never,
+  pageCount: 5,
+})
 const guard = { markUnused: vi.fn(), markUsed: vi.fn(), leave: vi.fn((action: () => void) => action()) }
 const onClose = vi.fn()
 const send = vi.fn()
-const show = (id: PdfToolId = 'extract') => render(<PdfToolFlow tool={tool(id)} guard={guard as never} onClose={onClose} />)
+const show = (id: PdfToolId = 'extract') =>
+  render(<PdfToolFlow tool={tool(id)} guard={guard as never} onClose={onClose} />)
 const action = (id: PdfToolId = 'extract') => screen.getByRole('button', { name: tool(id).action })
 const submit = (container: HTMLElement) => fireEvent.submit(container.querySelector('form') as HTMLFormElement)
 const pdfBlob = () => new Blob(['result'], { type: 'application/pdf' })
@@ -118,7 +136,12 @@ describe('PdfToolFlow', () => {
 
     it('starts with the settings empty', () => {
       show()
-      expect(request).toHaveBeenCalledWith('extract', pdfs.sources, { text: '', level: 'medium', angle: '90', turn: 'all' })
+      expect(request).toHaveBeenCalledWith('extract', pdfs.sources, {
+        text: '',
+        level: 'medium',
+        angle: '90',
+        turn: 'all',
+      })
     })
   })
 

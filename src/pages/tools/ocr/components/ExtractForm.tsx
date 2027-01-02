@@ -13,7 +13,6 @@ import SegmentedControl from '../../../../shared/components/ui/SegmentedControl'
 import StepSlider from '../../../../shared/components/ui/StepSlider'
 import { DOCUMENT_TYPE_OPTIONS, OCR_QUALITY_OPTIONS } from '../../../../shared/constants/runLabels'
 import { TRANSLATE_LABELS } from '../../../../shared/constants/translateLabels'
-import { useAllFiles } from '../../../../shared/hooks/useFiles'
 import { useLlmSettings } from '../../../../shared/hooks/useTranslateReferenceData'
 import type { PdfFile } from '../../../../shared/models/api'
 import { OCR_COPY } from '../constants/ocrCopy'
@@ -51,23 +50,24 @@ const ExtractForm = ({ stored }: { stored: PdfFile | null }) => {
     mode: 'onTouched',
     defaultValues: defaults,
   })
-  const [source, upload, fileId, pagesMode, pageCount, ocrEngine] = useWatch({
+  const [source, upload, pageList, skipPages, pageCount, ocrEngine] = useWatch({
     control,
-    name: ['source', 'upload', 'fileId', 'pagesMode', 'pageCount', 'ocrEngine'],
+    name: ['source', 'upload', 'pageList', 'skipPages', 'pageCount', 'ocrEngine'],
   })
-  const files = useAllFiles(source === 'existing')
+  const [chosen, setChosen] = useState<PdfFile | null>(null)
+  const selected = chosen ?? stored
   const picture = readsPicture({ source, upload })
   const usesModel = ocrEngine === 'llm_ocr'
 
   const chooseFile = (file: PdfFile) => {
+    setChosen(file)
     setValue('fileId', file.id, { shouldValidate: true })
     setValue('pageCount', file.page_count)
-    setValue('pageTo', String(file.page_count))
   }
 
   const chooseSource = (next: ExtractFormValues['source']) => {
     setValue('source', next)
-    const file = next === 'existing' ? files.data?.find((candidate) => candidate.id === fileId) : undefined
+    const file = next === 'existing' ? selected : null
     setValue('pageCount', file?.page_count ?? null)
   }
 
@@ -93,13 +93,19 @@ const ExtractForm = ({ stored }: { stored: PdfFile | null }) => {
           onValueChange={chooseSource}
         />
         {source === 'existing' ? (
-          <ExistingFileField files={files} fileId={fileId} onFileChange={chooseFile} error={errors.fileId?.message} />
+          <ExistingFileField selected={selected} onFileChange={chooseFile} error={errors.fileId?.message} />
         ) : (
           <div className={styles.group}>
             <FileField
               stored={null}
               upload={upload}
-              onUploadChange={(file) => setValue('upload', file, { shouldValidate: file !== null })}
+              onPageCount={(count) => {
+                setValue('pageCount', count)
+              }}
+              onUploadChange={(file) => {
+                setValue('pageCount', null)
+                setValue('upload', file, { shouldValidate: file !== null })
+              }}
               error={errors.upload?.message}
               drop={DROP}
             />
@@ -150,10 +156,10 @@ const ExtractForm = ({ stored }: { stored: PdfFile | null }) => {
         />
         {picture ? null : (
           <PagesField
-            mode={pagesMode}
-            onModeChange={(mode) => setValue('pagesMode', mode)}
             pageCount={pageCount}
-            inputs={{ pageFrom: register('pageFrom'), pageTo: register('pageTo'), pageList: register('pageList') }}
+            pageList={pageList}
+            skipPages={skipPages}
+            inputs={{ pageList: register('pageList'), skipPages: register('skipPages') }}
             errors={errors}
           />
         )}

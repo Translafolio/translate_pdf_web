@@ -20,6 +20,9 @@ export default {
     },
   }),
   canvasArea: css({
+    display: 'grid',
+    gap: '4',
+    gridTemplateColumns: 'minmax(0,1fr)',
     '@container (min-width: 720px)': {
       gridRow: 'span 2',
       gridColumn: '2',
@@ -190,10 +193,15 @@ export default {
   }),
   canvasBar: css({
     display: 'flex',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: '3',
   }),
   field: css({
+    minWidth: '0',
+    flex: '1',
+    '& input': { minWidth: '0', width: '100%', color: 'fg', accentColor: 'colorPalette.solid' },
+    '& input[type=number]': { bg: 'bg.muted', rounded: 'md', px: '3', py: '2' },
     display: 'flex',
     flexDirection: 'column',
     gap: '2',

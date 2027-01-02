@@ -9,7 +9,12 @@ import { makeFile } from '@support/factories'
 import { mockGet } from '@support/mockApi'
 import { renderPage } from '@support/renderPage'
 
-type FormProps = { stored: { id: string } | null; upload: File | null; onSubmitted: (fileId: string | null) => void; id: string }
+type FormProps = {
+  stored: { id: string } | null
+  upload: File | null
+  onSubmitted: (fileId: string | null) => void
+  id: string
+}
 
 vi.mock('@/shared/components/translate/TranslateForm', () => ({
   default: ({ id, stored, upload, onSubmitted }: FormProps) => (
@@ -34,6 +39,11 @@ beforeEach(() => {
 })
 
 describe('TranslateCard', () => {
+  it('counts selected documents', async () => {
+    useDroppedPdf.getState().setStored([makeFile(), makeFile()])
+    await open()
+    expect(await screen.findByText('Translate 2 files')).toBeVisible()
+  })
   it('starts an empty form, and the dropped PDF fills it', async () => {
     useDroppedPdf.getState().setFile(new File(['x'], 'dropped.pdf', { type: 'application/pdf' }))
     await open()

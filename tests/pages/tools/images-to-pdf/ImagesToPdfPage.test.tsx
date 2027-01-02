@@ -11,7 +11,12 @@ type Seen = {
   list: ImageList
   preview: { list: ImageList; setup: Record<string, string> }
   settings: { setup: Record<string, string>; defaultName: string; onChange: (setup: Record<string, string>) => void }
-  actions: { state: { status: string; file?: File; error?: unknown }; imageCount: number; onCreate: (translate: boolean) => void; onCancel: () => void }
+  actions: {
+    state: { status: string; file?: File; error?: unknown }
+    imageCount: number
+    onCreate: (translate: boolean) => void
+    onCancel: () => void
+  }
   result: { file: File; onUsed: () => void } | null
   guard: { isAsking: boolean }
 }
@@ -68,7 +73,9 @@ const back = () => screen.getByRole('button', { name: IMAGES_COPY.back })
 beforeEach(() => {
   seen.result = null
   let counter = 0
-  vi.spyOn(crypto, 'randomUUID').mockImplementation(() => `id-${++counter}` as `${string}-${string}-${string}-${string}-${string}`)
+  vi.spyOn(crypto, 'randomUUID').mockImplementation(
+    () => `id-${++counter}` as `${string}-${string}-${string}-${string}-${string}`,
+  )
 })
 afterEach(() => {
   vi.clearAllMocks()
@@ -80,7 +87,8 @@ describe('ImagesToPdfPage', () => {
     await show()
     expect(screen.getByRole('heading', { level: 1, name: IMAGES_COPY.title })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: IMAGES_COPY.settings })).toBeInTheDocument()
-    for (const text of ['images-panel', 'page-preview', 'page-settings', 'create-actions']) expect(screen.getByText(text)).toBeInTheDocument()
+    for (const text of ['images-panel', 'page-preview', 'page-settings', 'create-actions'])
+      expect(screen.getByText(text)).toBeInTheDocument()
   })
 
   it('starts empty, on an A4 page, with the default name', async () => {
@@ -112,7 +120,9 @@ describe('ImagesToPdfPage', () => {
     await show()
     addImages('a.png', 'b.png')
     for (let turn = 0; turn < 5; turn += 1) act(() => seen.list.rotate('id-1'))
-    act(() => seen.settings.onChange({ ...seen.settings.setup, size: 'letter', orientation: 'landscape', margin: 'large' }))
+    act(() =>
+      seen.settings.onChange({ ...seen.settings.setup, size: 'letter', orientation: 'landscape', margin: 'large' }),
+    )
     await create(false)
     expect(make).toHaveBeenCalledWith(
       [
@@ -178,12 +188,14 @@ describe('ImagesToPdfPage', () => {
     addImages('a.png')
     await create(false)
     expect(seen.actions.state.status).toBe('running')
-    for (const text of ['images-panel', 'page-preview', 'page-settings']) expect(screen.getByText(text).closest('[inert]')).not.toBeNull()
+    for (const text of ['images-panel', 'page-preview', 'page-settings'])
+      expect(screen.getByText(text).closest('[inert]')).not.toBeNull()
   })
 
   it('lets the panels be used when nothing is running', async () => {
     await show()
-    for (const text of ['images-panel', 'page-preview', 'page-settings']) expect(screen.getByText(text).closest('[inert]')).toBeNull()
+    for (const text of ['images-panel', 'page-preview', 'page-settings'])
+      expect(screen.getByText(text).closest('[inert]')).toBeNull()
   })
 
   it('passes the progress of the upload on', async () => {

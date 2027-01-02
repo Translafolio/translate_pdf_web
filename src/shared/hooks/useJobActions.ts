@@ -12,6 +12,7 @@ import { isSettingsProblem } from '../utils/api/isSettingsProblem'
 import { queryKeys } from '../utils/api/queryKeys'
 import { isAbortError } from '../utils/api/sendWithProgress'
 import { uploadPdf } from '../utils/api/uploadPdf'
+import { storedSession } from '../utils/storage/storedSession'
 import { requestDetails } from '../utils/errorDetails'
 import { shortLanguage } from '../utils/runs/documentStatus'
 import { isRunSettled } from '../utils/runs/runEvents'
@@ -25,17 +26,43 @@ const failureFor = (error: unknown): JobFailure => ({
   needsSettings: isSettingsProblem(error),
 })
 
+let nextBatch = 0
 const jobs = () => useJobs.getState()
+
+type SubmissionBatch = { id: string; session: string | undefined }
+const canContinue = (batch: SubmissionBatch) =>
+  Boolean(jobs().batches[batch.id]) && storedSession.get()?.expiresAt === batch.session
+
+// The API shares three running slots between translation and OCR. Only a
+// refusal for capacity is safe to retry. Keep the uploaded file and job id.
+const requestSlot = async (
+  jobId: string,
+  fileId: string,
+  options: RunOptions,
+  batch?: SubmissionBatch,
+): Promise<Run> => {
+  try {
+    return await unwrap(
+      apiClient.POST('/files/{file_id}/runs', { params: { path: { file_id: fileId } }, body: options }),
+    )
+  } catch (error) {
+    if (!batch || !isApiError(error) || error.code !== 'too_many_active_runs') throw error
+    jobs().setNotice(jobId, 'Waiting for an available translation slot.')
+    await new Promise((resolve) => window.setTimeout(resolve, Math.max(5, error.retryAfterSeconds ?? 10) * 1000))
+    if (!canContinue(batch)) throw new DOMException('Queue stopped', 'AbortError')
+    jobs().setNotice(jobId, null)
+    return requestSlot(jobId, fileId, options, batch)
+  }
+}
 
 const createRun = async (
   queryClient: QueryClient,
   jobId: string,
   fileId: string,
   options: RunOptions,
+  batch?: SubmissionBatch,
 ): Promise<Run> => {
-  const run = await unwrap(
-    apiClient.POST('/files/{file_id}/runs', { params: { path: { file_id: fileId } }, body: options }),
-  )
+  const run = await requestSlot(jobId, fileId, options, batch)
   jobs().setRun(jobId, run, !isRunSettled(run))
   void queryClient.invalidateQueries({ queryKey: queryKeys.runs })
   void queryClient.invalidateQueries({ queryKey: queryKeys.files })
@@ -47,6 +74,7 @@ const uploadThenRun = async (
   jobId: string,
   file: File,
   options: RunOptions,
+  batch?: SubmissionBatch,
 ): Promise<Run> => {
   const controller = new AbortController()
   uploads.set(jobId, controller)
@@ -58,7 +86,8 @@ const uploadThenRun = async (
     })
     jobs().setFile(jobId, stored)
     void queryClient.invalidateQueries({ queryKey: queryKeys.files })
-    return await createRun(queryClient, jobId, stored.id, options)
+    if (batch && !canContinue(batch)) throw new DOMException('Queue stopped', 'AbortError')
+    return await createRun(queryClient, jobId, stored.id, options, batch)
   } finally {
     uploads.delete(jobId)
   }
@@ -83,11 +112,35 @@ const retryOptions = (job: Job): RunOptions | null => {
   return { ...job.run.options, llm: null }
 }
 
+type BatchEntry = { source: JobSource; options: RunOptions }
+
+// Each upload and run creation must finish before the next submission starts.
+const submitInOrder = async (
+  entries: BatchEntry[],
+  begin: (source: JobSource, options: RunOptions, batch: SubmissionBatch) => Promise<Run | null>,
+) => {
+  const batch = { id: String(++nextBatch), session: storedSession.get()?.expiresAt }
+  jobs().setRemaining(batch.id, entries.length)
+  const submit = async (index: number): Promise<void> => {
+    if (!canContinue(batch)) return
+    const { source, options } = entries[index]
+    await begin(source, options, batch)
+    if (!canContinue(batch)) return
+    jobs().setRemaining(batch.id, entries.length - index - 1)
+    return submit(index + 1)
+  }
+  try {
+    await submit(0)
+  } finally {
+    jobs().setRemaining(batch.id, 0)
+  }
+}
+
 /** Starts, retries, cancels and downloads translations shown in the toasts (PLAN.md §5.2). */
 export const useJobActions = () => {
   const queryClient = useQueryClient()
 
-  const begin = (source: JobSource, options: RunOptions) => {
+  const begin = (source: JobSource, options: RunOptions, batch?: SubmissionBatch) => {
     const jobId = jobs().add({
       fileName: source.file.name,
       fileId: source.kind === 'stored' ? source.file.id : null,
@@ -96,10 +149,12 @@ export const useJobActions = () => {
     })
     const work =
       source.kind === 'upload'
-        ? uploadThenRun(queryClient, jobId, source.file, options)
-        : createRun(queryClient, jobId, source.file.id, options)
+        ? uploadThenRun(queryClient, jobId, source.file, options, batch)
+        : createRun(queryClient, jobId, source.file.id, options, batch)
     return execute(work, jobId)
   }
+
+  const startBatch = (entries: BatchEntry[]) => submitInOrder(entries, begin)
 
   const start = (source: JobSource, options: RunOptions) => void begin(source, options)
 
@@ -121,7 +176,8 @@ export const useJobActions = () => {
       void execute(createRun(queryClient, job.id, job.fileId, options), job.id)
       return
     }
-    if (job.source?.kind === 'upload') void execute(uploadThenRun(queryClient, job.id, job.source.file, options), job.id)
+    if (job.source?.kind === 'upload')
+      void execute(uploadThenRun(queryClient, job.id, job.source.file, options), job.id)
   }
 
   const cancel = async (job: Job) => {
@@ -137,7 +193,10 @@ export const useJobActions = () => {
     } catch (error) {
       // Already finished: the stream brings the final state.
       if (isApiError(error) && error.code === 'run_finished') return
-      jobs().setNotice(job.id, JOB_LABELS.cancelFailed, { failedAction: RUN_LABELS.cancelTranslation, details: requestDetails(error) })
+      jobs().setNotice(job.id, JOB_LABELS.cancelFailed, {
+        failedAction: RUN_LABELS.cancelTranslation,
+        details: requestDetails(error),
+      })
     }
   }
 
@@ -165,11 +224,18 @@ export const useJobActions = () => {
     )
     const existing = jobs().jobs.find((job) => job.run?.id === run.id)
     if (existing) jobs().setRun(existing.id, updated, true)
-    else jobs().add({ fileName: file.name, fileId: file.id, source: { kind: 'stored', file }, options: null, run: updated })
+    else
+      jobs().add({
+        fileName: file.name,
+        fileId: file.id,
+        source: { kind: 'stored', file },
+        options: null,
+        run: updated,
+      })
     void queryClient.invalidateQueries({ queryKey: queryKeys.runs })
     void queryClient.invalidateQueries({ queryKey: queryKeys.files })
     return updated
   }
 
-  return { start, rerun, retry, cancel, download, render }
+  return { startBatch, start, rerun, retry, cancel, download, render }
 }

@@ -47,26 +47,29 @@ describe('parsePageList', () => {
 })
 
 describe('selectedPages', () => {
-  const values = { pagesMode: 'all' as const, pageFrom: '1', pageTo: '3', pageList: '2, 5' }
-
-  it('is null for all pages', () => {
-    expect(selectedPages(values)).toBeNull()
+  const values = { pageList: '', skipPages: '', pageCount: 150 }
+  it('uses the entire document by default', () => expect(selectedPages(values)).toBeNull())
+  it('combines ranges, overlaps and specific pages', () => {
+    expect(selectedPages({ ...values, pageCount: 500, pageList: '10-15, 30/50, 100, 150, 14–17' })).toEqual([
+      ...pagesBetween(10, 17),
+      ...pagesBetween(30, 50),
+      100,
+      150,
+    ])
   })
-
-  it('lists the pages of a range', () => {
-    expect(selectedPages({ ...values, pagesMode: 'range' })).toEqual([1, 2, 3])
+  it('subtracts skips last without requiring ranges to be split', () => {
+    expect(selectedPages({ ...values, pageList: '1-100,110,120', skipPages: '50, 56' })).toEqual([
+      ...pagesBetween(1, 49),
+      ...pagesBetween(51, 55),
+      ...pagesBetween(57, 100),
+      110,
+      120,
+    ])
   })
-
-  it('is null for a range with a missing end', () => {
-    expect(selectedPages({ ...values, pagesMode: 'range', pageTo: '' })).toBeNull()
-    expect(selectedPages({ ...values, pagesMode: 'range', pageFrom: 'x' })).toBeNull()
+  it('subtracts from all pages or from an explicit list before page count arrives', () => {
+    expect(selectedPages({ ...values, pageCount: 5, skipPages: '2-4' })).toEqual([1, 5])
+    expect(selectedPages({ ...values, pageCount: null, pageList: '2,4', skipPages: '4' })).toEqual([2])
   })
-
-  it('lists the pages of a list', () => {
-    expect(selectedPages({ ...values, pagesMode: 'list' })).toEqual([2, 5])
-  })
-
-  it('is null for a list that does not parse', () => {
-    expect(selectedPages({ ...values, pagesMode: 'list', pageList: 'oops' })).toBeNull()
-  })
+  it('never sends invalid input as an all-page request', () =>
+    expect(() => selectedPages({ ...values, pageList: '2-1' })).toThrow(RangeError))
 })

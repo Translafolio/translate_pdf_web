@@ -13,6 +13,9 @@ type NewJob = {
 }
 
 type JobsState = {
+  batches: Record<string, number>
+  setRemaining: (batch: string, remaining: number) => void
+  stopPending: () => void
   /** Oldest first. */
   jobs: Job[]
   /** What screen readers hear: only step changes and end states (PLAN.md §5.2). */
@@ -53,6 +56,15 @@ const withAnnouncement = (state: JobsState, jobs: Job[], id: string) => {
 /** Translations the user started in this tab, shown as bottom-right toasts. */
 export const useJobs = create<JobsState>()((set) => ({
   jobs: [],
+  batches: {},
+  setRemaining: (batch, remaining) =>
+    set((state) => {
+      const batches = { ...state.batches }
+      if (remaining > 0) batches[batch] = remaining
+      else delete batches[batch]
+      return { batches }
+    }),
+  stopPending: () => set({ batches: {} }),
   announcement: '',
 
   add: (job) => {
@@ -104,7 +116,13 @@ export const useJobs = create<JobsState>()((set) => ({
   stopFollowing: (id) => set((state) => ({ jobs: updateJob(state.jobs, id, (job) => ({ ...job, following: false })) })),
 
   fail: (id, failure) =>
-    set((state) => withAnnouncement(state, updateJob(state.jobs, id, (job) => ({ ...job, upload: null, failure })), id)),
+    set((state) =>
+      withAnnouncement(
+        state,
+        updateJob(state.jobs, id, (job) => ({ ...job, upload: null, failure })),
+        id,
+      ),
+    ),
 
   setNotice: (id, notice, noticeDetails) =>
     set((state) => ({ jobs: updateJob(state.jobs, id, (job) => ({ ...job, notice, noticeDetails })) })),
@@ -133,5 +151,5 @@ export const useJobs = create<JobsState>()((set) => ({
 
   dismiss: (id) => set((state) => ({ jobs: state.jobs.filter((job) => job.id !== id) })),
 
-  reset: () => set({ jobs: [], announcement: '' }),
+  reset: () => set({ jobs: [], batches: {}, announcement: '' }),
 }))

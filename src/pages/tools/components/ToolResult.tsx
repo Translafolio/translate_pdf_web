@@ -1,6 +1,7 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { CircleCheck, Download, FolderCheck, Languages } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
+import PdfSourcePreview from '../pdf/components/PdfSourcePreview'
 import Button from '../../../shared/components/ui/Button'
 import { buttonClasses } from '../../../shared/components/ui/buttonClasses'
 import InlineAlert from '../../../shared/components/ui/InlineAlert'
@@ -52,6 +53,7 @@ export type ToolResultProps = {
 /** The new file and what to do with it. A ZIP can only be downloaded. */
 const ToolResult = ({ file, note, onUsed, children }: ToolResultProps) => {
   const titleId = useId()
+  const navigate = useNavigate()
   const translate = useTranslatePdf()
   const { state, save } = useSaveDocument()
   const canBeDocument = isPdf(file)
@@ -63,6 +65,15 @@ const ToolResult = ({ file, note, onUsed, children }: ToolResultProps) => {
 
   const saveDocument = async () => {
     if (await save(file)) onUsed()
+  }
+
+  const sendToOcr = async () => {
+    const open = (fileId: string) => {
+      onUsed()
+      void navigate({ to: '/tools/ocr', search: { file: fileId } })
+    }
+    if (state.status === 'saved') open(state.stored.file.id)
+    else await save(file, (stored) => open(stored.file.id))
   }
 
   const sendToTranslate = () => {
@@ -79,6 +90,14 @@ const ToolResult = ({ file, note, onUsed, children }: ToolResultProps) => {
         </h2>
         {note ? <p className={styles.note}>{note}</p> : null}
       </div>
+      {canBeDocument ? (
+        <PdfSourcePreview
+          path={file}
+          name={file.name}
+          tool="merge"
+          settings={{ text: '', level: 'medium', angle: '90', turn: 'all' }}
+        />
+      ) : null}
       <FileRow name={file.name} meta={formatBytes(file.size)} archive={!canBeDocument} />
       <div className={styles.actions}>
         <Button variant="primary" leadingIcon={<Download />} onClick={download}>
@@ -93,6 +112,9 @@ const ToolResult = ({ file, note, onUsed, children }: ToolResultProps) => {
               onClick={() => void saveDocument()}
             >
               {TOOL_RUN_COPY.save}
+            </Button>
+            <Button loading={state.status === 'saving'} onClick={() => void sendToOcr()}>
+              Continue to OCR
             </Button>
             <Button variant="ai" leadingIcon={<Languages />} onClick={sendToTranslate}>
               {TOOL_RUN_COPY.translate}

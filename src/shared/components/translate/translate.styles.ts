@@ -128,7 +128,7 @@ export default {
   }),
   pageRange: css({
     display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))',
     gap: '3',
     alignItems: 'start',
   }),
