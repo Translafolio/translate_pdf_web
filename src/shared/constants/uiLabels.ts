@@ -2,6 +2,8 @@
 export const UI_LABELS = {
   close: 'Close',
   loading: 'Loading',
+  retry: 'Try again',
+  loadMore: 'Load more',
   showPassword: 'Show password',
   hidePassword: 'Hide password',
   search: 'Search',

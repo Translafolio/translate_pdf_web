@@ -9,7 +9,11 @@ const few: SelectOption[] = [
   { value: 'b', label: 'Beta' },
   { value: 'c', label: 'Gamma', disabled: true },
 ]
-const many: SelectOption[] = Array.from({ length: 12 }, (_, index) => ({ value: `v${index}`, label: `Language ${index}`, description: index === 0 ? 'Default' : undefined }))
+const many: SelectOption[] = Array.from({ length: 12 }, (_, index) => ({
+  value: `v${index}`,
+  label: `Language ${index}`,
+  description: index === 0 ? 'Default' : undefined,
+}))
 
 describe('SearchSelect', () => {
   const open = async (props: Partial<React.ComponentProps<typeof SearchSelect>> = {}) => {
@@ -18,6 +22,48 @@ describe('SearchSelect', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Language' }))
     return { onValueChange, search: screen.getByRole('combobox', { name: 'Search language' }) }
   }
+
+  it('uses server results unchanged, reports loading and errors, and exposes cursor loading', async () => {
+    const remote = {
+      query: 'not-in-label',
+      onQueryChange: vi.fn(),
+      loading: true,
+      hasMore: true,
+      onLoadMore: vi.fn(),
+      onRetry: vi.fn(),
+    }
+    const props = {
+      label: 'Files',
+      options: few,
+      value: 'elsewhere',
+      selectedOption: { value: 'elsewhere', label: 'Chosen.pdf' },
+      onValueChange: vi.fn(),
+      remote,
+    }
+    const view = render(<SearchSelect {...props} />)
+    expect(screen.getByRole('button', { name: 'Files' })).toHaveTextContent('Chosen.pdf')
+    await userEvent.click(screen.getByRole('button', { name: 'Files' }))
+    expect(remote.onQueryChange).toHaveBeenCalledWith('')
+    expect(screen.getAllByRole('option')).toHaveLength(3)
+    expect(screen.getByRole('status')).toHaveTextContent('Loading')
+    expect(screen.getByRole('button', { name: 'Load more' })).toBeDisabled()
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'new search' } })
+    expect(remote.onQueryChange).toHaveBeenCalledWith('new search')
+    view.rerender(<SearchSelect {...props} remote={{ ...remote, loading: false }} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Load more' }))
+    expect(remote.onLoadMore).toHaveBeenCalledOnce()
+    view.rerender(
+      <SearchSelect {...props} options={[]} remote={{ ...remote, loading: false, error: 'Search unavailable' }} />,
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent('Search unavailable')
+    expect(screen.queryByText('No matches')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(remote.onRetry).toHaveBeenCalledOnce()
+    view.rerender(<SearchSelect {...props} options={[]} remote={{ ...remote, loading: true }} />)
+    expect(screen.queryByText('No matches')).not.toBeInTheDocument()
+    view.rerender(<SearchSelect {...props} options={[]} remote={{ ...remote, loading: false, hasMore: false }} />)
+    expect(screen.getByText('No matches')).toBeInTheDocument()
+  })
 
   it('opens with a search field and the chosen one active', async () => {
     const { search } = await open()
@@ -90,7 +136,19 @@ describe('SearchSelect', () => {
   })
 
   it('opens a short list with a search field when asked, with a placeholder, hint and error', async () => {
-    render(<SearchSelect label="Language" options={few} onValueChange={vi.fn()} placeholder="Choose" hint="Any" error="Required" hideLabel disabled={false} className="x" />)
+    render(
+      <SearchSelect
+        label="Language"
+        options={few}
+        onValueChange={vi.fn()}
+        placeholder="Choose"
+        hint="Any"
+        error="Required"
+        hideLabel
+        disabled={false}
+        className="x"
+      />,
+    )
     const trigger = screen.getByRole('button', { name: 'Language' })
     expect(trigger).toHaveTextContent('Choose')
     expect(trigger).toHaveAttribute('data-placeholder')

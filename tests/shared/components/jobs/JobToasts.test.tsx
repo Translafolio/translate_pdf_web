@@ -10,7 +10,14 @@ import JobToasts from '@/shared/components/jobs/JobToasts'
 
 // Added to the store, then read back, so the toasts act on real jobs.
 const addJob = (changes: Partial<Job> & { run?: Run | null } = {}) => {
-  const { run, fileName, fileId, options, source } = { run: null, fileName: 'book.pdf', fileId: 'file-1', options: null, source: null, ...changes }
+  const { run, fileName, fileId, options, source } = {
+    run: null,
+    fileName: 'book.pdf',
+    fileId: 'file-1',
+    options: null,
+    source: null,
+    ...changes,
+  }
   const id = useJobs.getState().add({ fileName, fileId, source, options, run })
   useJobs.setState((state) => ({
     jobs: state.jobs.map((job) => (job.id === id ? { ...job, ...changes, id, run } : job)),
@@ -23,7 +30,8 @@ beforeEach(() => useJobs.getState().reset())
 afterEach(() => vi.useRealTimers())
 
 describe('JobToasts', () => {
-  const addMany = (count: number) => Array.from({ length: count }, (_, index) => addJob({ fileName: `book-${index}.pdf` }))
+  const addMany = (count: number) =>
+    Array.from({ length: count }, (_, index) => addJob({ fileName: `book-${index}.pdf` }))
   const names = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
 
   it('shows every toast of a short stack, with what screen readers hear', async () => {
@@ -58,4 +66,13 @@ describe('JobToasts', () => {
     expect(screen.getByRole('button', { name: new RegExp(JOB_LABELS.expand) })).toBeInTheDocument()
     expect(screen.queryByRole('heading')).not.toBeInTheDocument()
   })
+})
+it('cancels the waiting files across batches without clearing active jobs', async () => {
+  useJobs.getState().setRemaining('a', 2)
+  useJobs.getState().setRemaining('b', 1)
+  addJob()
+  await renderWithRouter(<JobToasts />)
+  await userEvent.click(screen.getByText('Cancel waiting translations (3)'))
+  expect(screen.queryByText(/Cancel waiting/)).toBeNull()
+  expect(useJobs.getState().jobs).toHaveLength(1)
 })

@@ -8,7 +8,9 @@ const inputStyle = css({
   background: 'transparent',
   color: 'fg',
   outline: 'none',
+  // The parent control supplies the focus ring around the input and its icons.
   '&:focus-visible': {
+    outline: 'none',
     boxShadow: 'none',
   },
   '&::placeholder': {
@@ -64,7 +66,7 @@ export default {
     transition: 'background-color 160ms ease-out',
     '&:hover': { background: 'bg.emphasized' },
     '&:focus-within': {
-      boxShadow: 'inset 0 0 0 1.5px {colors.colorPalette.focusRing}, 0 0 0 4px {colors.colorPalette.muted}',
+      boxShadow: 'inset 0 0 0 2px {colors.colorPalette.focusRing}',
     },
     "&[data-invalid='true']": {
       boxShadow: 'inset 0 0 0 1.5px {colors.red.fg}',
@@ -101,7 +103,7 @@ export default {
     textAlign: 'start',
     cursor: 'pointer',
     '&:focus-visible': {
-      boxShadow: 'inset 0 0 0 1.5px {colors.colorPalette.focusRing}, 0 0 0 4px {colors.colorPalette.muted}',
+      boxShadow: 'inset 0 0 0 2px {colors.colorPalette.focusRing}',
     },
     '&[data-placeholder]': {
       color: 'fg.muted',
@@ -113,6 +115,7 @@ export default {
     whiteSpace: 'nowrap',
   }),
   segmented: css({
+    flexWrap: 'wrap',
     display: 'inline-flex',
     gap: '2px',
     padding: '3px',

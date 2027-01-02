@@ -9,12 +9,18 @@ describe('Select', () => {
     { value: 'b', label: 'Beta' },
     { value: 'c', label: 'Gamma', disabled: true },
   ]
-  const many: SelectOption[] = Array.from({ length: 12 }, (_, index) => ({ value: `v${index}`, label: `Language ${index}`, description: index === 0 ? 'Default' : undefined }))
+  const many: SelectOption[] = Array.from({ length: 12 }, (_, index) => ({
+    value: `v${index}`,
+    label: `Language ${index}`,
+    description: index === 0 ? 'Default' : undefined,
+  }))
 
   describe('a short list', () => {
     it('picks an option from the list', async () => {
       const onValueChange = vi.fn()
-      render(<Select label="Quality" options={few} value="a" onValueChange={onValueChange} hint="Pick one" className="x" />)
+      render(
+        <Select label="Quality" options={few} value="a" onValueChange={onValueChange} hint="Pick one" className="x" />,
+      )
       const trigger = screen.getByRole('combobox', { name: 'Quality' })
       expect(trigger).toHaveTextContent('Alpha')
       expect(trigger).toHaveAccessibleDescription('Pick one')
@@ -26,7 +32,16 @@ describe('Select', () => {
     })
 
     it('shows a placeholder, an error, and can be disabled', () => {
-      const { rerender } = render(<Select label="Quality" hideLabel options={few} onValueChange={vi.fn()} placeholder="Choose" error="Required" />)
+      const { rerender } = render(
+        <Select
+          label="Quality"
+          hideLabel
+          options={few}
+          onValueChange={vi.fn()}
+          placeholder="Choose"
+          error="Required"
+        />,
+      )
       const trigger = screen.getByRole('combobox', { name: 'Quality' })
       expect(trigger).toHaveTextContent('Choose')
       expect(trigger).toHaveAttribute('aria-invalid', 'true')
@@ -42,6 +57,22 @@ describe('Select', () => {
       const { rerender } = render(<Select label="Language" options={many} onValueChange={vi.fn()} />)
       expect(screen.getByRole('button', { name: 'Language' })).toBeInTheDocument()
       rerender(<Select label="Language" options={few} searchable onValueChange={vi.fn()} />)
+      expect(screen.getByRole('button', { name: 'Language' })).toBeInTheDocument()
+      rerender(
+        <Select
+          label="Language"
+          options={few}
+          remote={{
+            query: '',
+            onQueryChange: vi.fn(),
+            loading: false,
+            hasMore: false,
+            onLoadMore: vi.fn(),
+            onRetry: vi.fn(),
+          }}
+          onValueChange={vi.fn()}
+        />,
+      )
       expect(screen.getByRole('button', { name: 'Language' })).toBeInTheDocument()
       rerender(<Select label="Language" options={few} onValueChange={vi.fn()} />)
       expect(screen.getByRole('combobox', { name: 'Language' })).toBeInTheDocument()

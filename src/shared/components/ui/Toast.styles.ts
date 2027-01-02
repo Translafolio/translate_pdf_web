@@ -65,12 +65,16 @@ export default {
     pointerEvents: 'none',
     '@media (max-width: 767px)': {
       right: '3',
-      bottom: '3',
+      bottom: 'calc(80px + env(safe-area-inset-bottom))',
       left: '3',
       width: 'auto',
     },
   }),
   list: css({
+    maxHeight: 'calc(100dvh - 120px - env(safe-area-inset-bottom))',
+    overflowY: 'auto',
+    overscrollBehavior: 'contain',
+    '& > li:empty': { display: 'none' },
     display: 'flex',
     flexDirection: 'column',
     gap: '3',

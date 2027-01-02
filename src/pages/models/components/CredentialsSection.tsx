@@ -1,3 +1,4 @@
+import PagedList from '../../../shared/components/ui/PagedList'
 import { KeyRound, Plus } from 'lucide-react'
 import { useState } from 'react'
 import Button from '../../../shared/components/ui/Button'
@@ -41,7 +42,11 @@ const CredentialList = ({ credentials, onAdd, onEdit, onDelete }: CredentialList
         error={credentials.error}
         tone="danger"
         title={MODELS_COPY.credentialsFailed}
-        action={<Button size="sm" onClick={() => void credentials.refetch()}>{MODELS_COPY.retry}</Button>}
+        action={
+          <Button size="sm" onClick={() => void credentials.refetch()}>
+            {MODELS_COPY.retry}
+          </Button>
+        }
       >
         {errorMessage(credentials.error)}
       </InlineAlert>
@@ -62,11 +67,15 @@ const CredentialList = ({ credentials, onAdd, onEdit, onDelete }: CredentialList
     )
   }
   return (
-    <ul className={styles.cards}>
-      {credentials.data.map((credential) => (
-        <CredentialCard key={credential.id} credential={credential} onEdit={onEdit} onDelete={onDelete} />
-      ))}
-    </ul>
+    <PagedList items={credentials.data} label="Credentials">
+      {(visible) => (
+        <ul className={styles.cards}>
+          {visible.map((credential) => (
+            <CredentialCard key={credential.id} credential={credential} onEdit={onEdit} onDelete={onDelete} />
+          ))}
+        </ul>
+      )}
+    </PagedList>
   )
 }
 
@@ -95,7 +104,11 @@ const CredentialsSection = ({ credentials }: CredentialsSectionProps) => {
         onEdit={(credential) => setEditing({ credential })}
         onDelete={setDeleting}
       />
-      <CredentialDialog open={editing !== null} credential={editing?.credential ?? null} onClose={() => setEditing(null)} />
+      <CredentialDialog
+        open={editing !== null}
+        credential={editing?.credential ?? null}
+        onClose={() => setEditing(null)}
+      />
       <DeleteCredentialDialog credential={deleting} onClose={() => setDeleting(null)} />
     </section>
   )

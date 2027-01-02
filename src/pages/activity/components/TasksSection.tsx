@@ -1,3 +1,4 @@
+import PagedList from '../../../shared/components/ui/PagedList'
 import { History } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 import type { RunStatusFilter } from '../../../app/searchParams'
@@ -29,7 +30,11 @@ const TasksSection = ({ history, status, now }: TasksSectionProps) => {
         error={history.error}
         tone="danger"
         title={ACTIVITY_COPY.failed}
-        action={<Button size="sm" onClick={history.refetch}>{ACTIVITY_COPY.retry}</Button>}
+        action={
+          <Button size="sm" onClick={history.refetch}>
+            {ACTIVITY_COPY.retry}
+          </Button>
+        }
       >
         {errorMessage(history.error)}
       </InlineAlert>
@@ -53,7 +58,9 @@ const TasksSection = ({ history, status, now }: TasksSectionProps) => {
   return (
     <>
       {history.complete ? null : <p className={styles.muted}>{ACTIVITY_COPY.partial(all.length)}</p>}
-      <TasksTable runs={runs} now={now} onCanceled={history.refetch} />
+      <PagedList items={runs} key={status} label="Tasks">
+        {(visible) => <TasksTable runs={visible} now={now} onCanceled={history.refetch} />}
+      </PagedList>
     </>
   )
 }

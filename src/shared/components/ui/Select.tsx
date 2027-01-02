@@ -30,10 +30,26 @@ export type SelectProps = {
   className?: string
   /** Always open with a search field, however short the list. */
   searchable?: boolean
+  /** A selected option retained while a server search replaces the visible options. */
+  selectedOption?: SelectOption
+  /** Server-side search and cursor pagination; supplied options are already filtered. */
+  remote?: {
+    query: string
+    onQueryChange: (query: string) => void
+    loading: boolean
+    hasMore: boolean
+    onLoadMore: () => void
+    error?: string
+    onRetry: () => void
+  }
 }
 
 const Select = ({ searchable = false, ...props }: SelectProps) =>
-  searchable || props.options.length > SEARCH_THRESHOLD ? <SearchSelect {...props} /> : <ListSelect {...props} />
+  searchable || props.remote || props.options.length > SEARCH_THRESHOLD ? (
+    <SearchSelect {...props} />
+  ) : (
+    <ListSelect {...props} />
+  )
 
 /** A short list, picked from directly. */
 const ListSelect = ({
@@ -85,9 +101,7 @@ const ListSelect = ({
                 >
                   <span className={overlay.itemBody}>
                     <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>
-                    {option.description ? (
-                      <span className={overlay.itemDescription}>{option.description}</span>
-                    ) : null}
+                    {option.description ? <span className={overlay.itemDescription}>{option.description}</span> : null}
                   </span>
                   <RadixSelect.ItemIndicator className={overlay.itemIndicator}>
                     <Check />

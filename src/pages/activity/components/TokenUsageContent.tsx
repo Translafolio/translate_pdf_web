@@ -1,3 +1,4 @@
+import PagedList from '../../../shared/components/ui/PagedList'
 import { Cpu } from 'lucide-react'
 import Button from '../../../shared/components/ui/Button'
 import EmptyState from '../../../shared/components/ui/EmptyState'
@@ -60,7 +61,9 @@ const TokenUsageContent = ({ usage, isPending, error, onRetry }: TokenUsageConte
   const note = unreportedNote(sumTokenUsage(usage))
   return (
     <>
-      <TokenUsageTable usage={usage} />
+      <PagedList items={usage} label="Token usage">
+        {(visible) => <TokenUsageTable usage={visible} />}
+      </PagedList>
       {note ? <p className={styles.muted}>{note}</p> : null}
     </>
   )
