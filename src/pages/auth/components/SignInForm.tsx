@@ -31,7 +31,7 @@ const END_NOTICES: Partial<Record<SessionEndReason, { tone: 'success' | 'warning
 const USERNAME_LABEL = 'Username'
 const PASSWORD_LABEL = 'Password'
 const REMEMBER_LABEL = 'Remember me'
-const REMEMBER_DESCRIPTION = "Stay signed in for 90 days instead of 7. Skip this on a shared computer."
+const REMEMBER_DESCRIPTION = 'Stay signed in for 90 days instead of 7. Skip this on a shared computer.'
 const SUBMIT_LABEL = 'Sign in'
 const FAILED_TITLE = "Couldn't sign you in"
 const SIGN_UP_PROMPT = 'New here?'
@@ -129,6 +129,9 @@ const SignInForm = () => {
           {isLockedOut ? retryLabel(countdown.secondsLeft) : SUBMIT_LABEL}
         </Button>
       </form>
+      <p className={styles.footer}>
+        <Link to="/forgot-password">Forgot your password?</Link>
+      </p>
       <p className={styles.footer}>
         {SIGN_UP_PROMPT} <Link to="/register">{SIGN_UP_LINK}</Link>
       </p>

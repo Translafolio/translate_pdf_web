@@ -4,6 +4,7 @@ import type { ProblemCode } from '../models/api'
 export const PROBLEM_MESSAGES: Record<ProblemCode, string> = {
   unauthenticated: 'Your session ended. Sign in again.',
   invalid_login: "That username and password don't match.",
+  invalid_reset_link: 'This reset link is invalid or has expired. Request a new one.',
   too_many_attempts: 'Too many attempts. Wait a moment, then try again.',
   signup_disabled: 'Creating accounts is turned off on this server.',
   username_taken: 'That username is taken.',
@@ -24,20 +25,23 @@ export const PROBLEM_MESSAGES: Record<ProblemCode, string> = {
   invalid_image: "One of the pictures can't be used. Send PNG, JPEG or WebP pictures that aren't damaged.",
   folder_name_taken: 'You already have a folder with that name.',
   too_many_folders: 'You have 500 folders, the most an account can have. Delete one first.',
-  unknown_language: "Choose a language from the supported languages list.",
-  page_out_of_range: "The page range goes beyond the document. Check the first and last page numbers.",
-  run_active: 'A translation or text extraction of this document is still running. Wait for it to finish, or cancel it first.',
+  unknown_language: 'Choose a language from the supported languages list.',
+  page_out_of_range: 'The page range goes beyond the document. Check the first and last page numbers.',
+  run_active:
+    'A translation or text extraction of this document is still running. Wait for it to finish, or cancel it first.',
   run_finished: 'That has already finished.',
   too_many_active_runs: 'You have too many translations and text extractions running. Wait for one to finish.',
   too_many_streams: 'Too many live updates are open. Close a tab and try again.',
   result_not_ready: "The result isn't ready yet.",
   result_unavailable: 'The translated PDF is gone. Translate the file again to recreate it.',
   unavailable: 'The server is busy or restarting. Try again in a moment.',
-  internal_error: 'The server couldn’t finish the request. Try again in a moment. If it keeps failing, share the error code with support.',
+  internal_error:
+    'The server couldn’t finish the request. Try again in a moment. If it keeps failing, share the error code with support.',
 }
 
 export const NETWORK_ERROR_MESSAGE = "Can't reach the server. Check your connection and try again."
-export const UNKNOWN_ERROR_MESSAGE = 'The request failed for an unknown reason. Try again, then reload the page if the problem continues.'
+export const UNKNOWN_ERROR_MESSAGE =
+  'The request failed for an unknown reason. Try again, then reload the page if the problem continues.'
 
 /** Only show known validation reasons. Never echo arbitrary server text. */
 export const PDF_MESSAGES = new Map([

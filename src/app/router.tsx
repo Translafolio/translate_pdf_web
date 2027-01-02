@@ -54,6 +54,18 @@ const signUpRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/auth/SignUpPage')),
 })
 
+const forgotPasswordRoute = createRoute({
+  getParentRoute: () => authRoute,
+  path: '/forgot-password',
+  component: lazyRouteComponent(() => import('../pages/auth/ForgotPasswordPage')),
+})
+
+const resetPasswordRoute = createRoute({
+  getParentRoute: () => authRoute,
+  path: '/reset-password',
+  component: lazyRouteComponent(() => import('../pages/auth/ResetPasswordPage')),
+})
+
 /** Signed-in pages inside the app shell. Others are sent to sign in first. */
 const appRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -140,7 +152,7 @@ const oldModelsRoute = createRoute({
 const accountRoute = appChild('/settings/account', () => import('../pages/settings/account/AccountSettingsPage'))
 
 const routeTree = rootRoute.addChildren([
-  authRoute.addChildren([signInRoute, signUpRoute]),
+  authRoute.addChildren([signInRoute, signUpRoute, forgotPasswordRoute, resetPasswordRoute]),
   appRoute.addChildren([
     dashboardRoute,
     documentsRoute,

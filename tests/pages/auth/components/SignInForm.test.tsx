@@ -13,9 +13,12 @@ const session = { expires_at: '2999-01-01T00:00:00Z' }
 
 /** Answers `POST /sessions`; a Failure is the error response. */
 const mockSignIn = (answer: unknown = session) =>
-  spyApi('POST').mockImplementation(() => (answer instanceof Failure ? apiFailed(answer.status, answer.code, answer.details) : apiOk(answer)))
+  spyApi('POST').mockImplementation(() =>
+    answer instanceof Failure ? apiFailed(answer.status, answer.code, answer.details) : apiOk(answer),
+  )
 
-const open = (url = '/login') => renderPage(<SignInForm />, { path: '/login', url, validateSearch: validateSignInSearch })
+const open = (url = '/login') =>
+  renderPage(<SignInForm />, { path: '/login', url, validateSearch: validateSignInSearch })
 const fillIn = async () => {
   await userEvent.type(screen.getByLabelText('Username'), 'jose')
   await userEvent.type(screen.getByLabelText('Password'), 'a-long-password')
@@ -53,7 +56,11 @@ describe('SignInForm', () => {
     await fillIn()
     await userEvent.click(screen.getByRole('checkbox', { name: /Remember me/ }))
     await submit()
-    await waitFor(() => expect(post).toHaveBeenCalledWith('/sessions', { body: { username: 'jose', password: 'a-long-password', remember_me: true } }))
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith('/sessions', {
+        body: { username: 'jose', password: 'a-long-password', remember_me: true },
+      }),
+    )
     await waitFor(() => expect(router.state.location.href).toBe('/documents?q=x'))
   })
 
@@ -104,6 +111,7 @@ describe('SignInForm', () => {
   it('links to the sign-up page', async () => {
     await open()
     expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', '/register')
+    expect(screen.getByRole('link', { name: 'Forgot your password?' })).toHaveAttribute('href', '/forgot-password')
   })
 
   describe('after too many attempts', () => {
